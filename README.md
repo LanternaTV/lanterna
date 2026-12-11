@@ -5,6 +5,12 @@
 <p align="center"><b>An English home screen, remote, voice and settings companion for the XGIMI RS 30 Ultra Max (China firmware).</b><br>
 No root. Nothing flashed. Every change can be undone. Free and open source (GPL-3.0).</p>
 
+<p align="center">
+<a href="https://github.com/LanternaTV/lanterna/releases/latest"><img src="https://img.shields.io/github/v/release/LanternaTV/lanterna?label=download&color=e63946" alt="Latest release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-GPL--3.0-555" alt="GPL-3.0"></a>
+<a href="https://ko-fi.com/ursonor99"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" height="28"></a>
+</p>
+
 <p align="center"><a href="https://github.com/LanternaTV/lanterna/releases/latest">Download</a> ·
 <a href="docs/SETUP.md">Setup guide</a> · <a href="#features">Features</a> · <a href="#voice-commands">Voice commands</a> ·
 <a href="#configuration-reference">Configuration</a> · <a href="#safety-and-undo">Safety</a> · <a href="https://lanternatv.github.io/">Website</a> · <a href="https://ko-fi.com/ursonor99">Support</a></p>
