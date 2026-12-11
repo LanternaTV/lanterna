@@ -4,7 +4,7 @@
 
 ## What it does
 - Home screen: five layouts (Cinema, Posters, Minimal, Metro, Classic) plus a Liquid Glass style; clock, weather, inputs, apps; 16 accent colours; lantern opening animation.
-- Continue watching: Trakt Continue watching and Up next on Home with progress; one press resumes in Nuvio or any Stremio-style player; finish detection logs to Trakt and asks for a rating; title sheet over any app.
+- Continue watching: Trakt Continue watching and Up next on Home with progress; one press opens the exact episode in Stremio, or the show in Nuvio with Resume ready; finish detection logs to Trakt and asks for a rating; title sheet over any app.
 - YouTube: New from subscriptions (your own Google client), optional Recommended and Continue watching; plays in SmartTube, TizenTube or any YouTube app.
 - Smart search and picker: natural-language requests ("something funny under two hours", "a Korean thriller") become three picks from TMDB and the watchlist; Trending in the user's chosen country.
 - Voice: hold the remote's mic button and speak English. Open-ended commands (open or search inside any app, play/continue a title, HDMI, volume, sleep timers, XGIMI pages). Offline with NVIDIA Canary 180M via sherpa-onnx (optional 199 MB voice pack), or online with Groq Whisper; a language model repairs misheard commands.

@@ -34,7 +34,7 @@ rooted or flashed, the firmware stays untouched so official updates keep working
 <td width="50%"><img src="docs/assets/shots/pick.webp" alt="Picked for you: something funny under two hours"><br><sub><b>"Something funny under two hours"</b>: three picks, ▶ for more</sub></td>
 </tr>
 <tr>
-<td><img src="docs/assets/shots/title.webp" alt="Title sheet with Trakt rating and actions"><br><sub><b>Continue watching</b>: Trakt progress, resumes in Nuvio, rate when it ends</sub></td>
+<td><img src="docs/assets/shots/title.webp" alt="Title sheet with Trakt rating and actions"><br><sub><b>Continue watching</b>: Trakt progress, opens the episode in Stremio or Nuvio, rate when it ends</sub></td>
 <td><img src="docs/assets/shots/quick.webp" alt="Quick panel"><br><sub><b>Quick panel</b>: favourites, volume, brightness, sleep, over anything</sub></td>
 </tr>
 </table>
@@ -58,7 +58,7 @@ Things Lanterna does that, as far as we know, no other Android TV launcher does:
 | | |
 |---|---|
 | **Talk to it like a person** | Hold the mic button and say what you want: *"continue Jailer"*, *"search TizenTube for cooking"*, *"find jazz in VLC"*, *"sleep after this episode"*. Commands are open-ended, not a fixed list: Lanterna searches inside the app you name, and a language model repairs what the microphone misheard (*"play jailer in new view"* → play *Jailer* in **Nuvio**). Works offline too. |
-| **Continue watching that opens where you left off** | Your Trakt progress sits on Home with the episode and percentage. One press resumes it in **Nuvio** (or any Stremio-style player). When it ends, Lanterna notices, logs it to Trakt and offers a one-press rating. |
+| **Continue watching that opens where you left off** | Your Trakt progress sits on Home with the episode and percentage. One press opens that exact episode in **Stremio**, or the show in **Nuvio** with its Resume button ready. When it ends, Lanterna notices, logs it to Trakt and offers a one-press rating. |
 | **YouTube on the home screen** | *New from subscriptions*, plus optional *Recommended* and *Continue watching*, as rows next to your movies. Plays in SmartTube, TizenTube or any YouTube app; hold OK to pick another. |
 | **Search that understands wishes** | *"Something funny under two hours"*, *"a Korean thriller"*, *"90s sci-fi"* → three picks from TMDB and your watchlist, ▶ for three more. Search by remote, voice or your phone's keyboard. |
 | **Walks XGIMI's own menu for you** | Pick a setting in English and Lanterna opens XGIMI Settings and moves the cursor to exactly that row, by looking at the screen: it screenshots the menu, finds the cursor, reads the Chinese with on-device OCR and presses ▲ ▼. It never changes a value. |

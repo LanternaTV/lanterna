@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lanterna — English launcher, voice and remote for the XGIMI RS 30 Ultra Max (China firmware)</title>
-<meta name="description" content="Lanterna is a free, open-source English home screen for the China-firmware XGIMI RS 30 Ultra Max: open-ended English voice commands, Trakt continue watching that resumes in Nuvio, YouTube on Home, a smart movie picker, remote button remapping and English over XGIMI's Chinese settings. No root, fully reversible.">
+<meta name="description" content="Lanterna is a free, open-source English home screen for the China-firmware XGIMI RS 30 Ultra Max: open-ended English voice commands, Trakt continue watching that opens in Stremio or Nuvio, YouTube on Home, a smart movie picker, remote button remapping and English over XGIMI's Chinese settings. No root, fully reversible.">
 <meta name="keywords" content="XGIMI RS 30 Ultra Max, XGIMI RS30, XGIMI English, XGIMI China firmware English, XGIMI launcher, Android TV launcher, projector launcher, XGIMI remote remap, XGIMI voice English, XGIMI settings English, Nuvio launcher, Trakt launcher">
 <meta name="google-site-verification" content="VA1dntVmSlOLbFOSd32rVvLDvxsS_2Kj2OgFMk3lQ8Y" />
 <link rel="canonical" href="https://lanternatv.github.io/">
@@ -29,8 +29,8 @@
   "license": "https://www.gnu.org/licenses/gpl-3.0.html",
   "url": "https://lanternatv.github.io/",
   "screenshot": ["https://lanternatv.github.io/assets/shots/cinema.webp?v=20261211c", "https://lanternatv.github.io/assets/shots/xgimi-page.webp?v=20261211c", "https://lanternatv.github.io/assets/shots/pick.webp?v=20261211c"],
-  "description": "English home screen for the China-firmware XGIMI RS 30 Ultra Max: open-ended English voice commands (offline or online), Trakt continue watching that resumes in Nuvio, YouTube rows, a natural-language movie picker, remote button remapping, a quick panel, and English over XGIMI's Chinese settings. No root, every change reversible.",
-  "featureList": ["Open-ended English voice commands that search inside any app, offline or online", "Trakt continue watching on Home that resumes in Nuvio", "YouTube subscriptions, recommended and continue watching on Home", "Natural-language movie and show picker", "Country setting for local trending rows", "Walks XGIMI's settings menu to the chosen row using on-device OCR", "Live English overlay on XGIMI's Chinese settings", "Remote button remapping with short press and hold", "Quick panel with favourites", "Guided first-run setup", "Phone remote at lanterna.local", "Picture score and true 4K test patterns"]
+  "description": "English home screen for the China-firmware XGIMI RS 30 Ultra Max: open-ended English voice commands (offline or online), Trakt continue watching that opens in Stremio or Nuvio, YouTube rows, a natural-language movie picker, remote button remapping, a quick panel, and English over XGIMI's Chinese settings. No root, every change reversible.",
+  "featureList": ["Open-ended English voice commands that search inside any app, offline or online", "Trakt continue watching on Home that opens in Stremio or Nuvio", "YouTube subscriptions, recommended and continue watching on Home", "Natural-language movie and show picker", "Country setting for local trending rows", "Walks XGIMI's settings menu to the chosen row using on-device OCR", "Live English overlay on XGIMI's Chinese settings", "Remote button remapping with short press and hold", "Quick panel with favourites", "Guided first-run setup", "Phone remote at lanterna.local", "Picture score and true 4K test patterns"]
 }
 </script>
 <script type="application/ld+json">
@@ -41,7 +41,7 @@
     {"@type":"Question","name":"How do I get English on a China-firmware XGIMI RS 30 Ultra Max?","acceptedAnswer":{"@type":"Answer","text":"Install Lanterna from a USB stick with XGIMI's File Manager (or with adb) and follow its guided setup. It replaces the Chinese home screen, pins your apps to English, shows XGIMI's settings in English with an optional live English overlay on XGIMI's own menus, and adds English voice control. No root or flashing is needed and everything can be undone."}},
     {"@type":"Question","name":"Can I remap the XGIMI remote buttons?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lanterna remaps every button the firmware delivers except the arrows and OK, on a short press and on a hold: apps, HDMI inputs, any XGIMI settings page, media keys, the quick panel and more."}},
     {"@type":"Question","name":"Does the XGIMI voice button work in English?","acceptedAnswer":{"@type":"Answer","text":"With Lanterna, yes. Hold the mic button and speak English. Recognition runs offline on the projector with an optional voice pack, or online with a free Groq key. Commands are open-ended: open or search inside any app, play or continue a title in Nuvio, switch HDMI, set sleep timers, open XGIMI pages."}},
-    {"@type":"Question","name":"Can Lanterna show Trakt continue watching and open it in Nuvio?","acceptedAnswer":{"@type":"Answer","text":"Yes. With a free Trakt app and sign-in, your in-progress movies and episodes appear on Home with progress, and one press resumes them in Nuvio or another Stremio-style player."}},
+    {"@type":"Question","name":"Can Lanterna show Trakt continue watching and open it in Stremio or Nuvio?","acceptedAnswer":{"@type":"Answer","text":"Yes. With a free Trakt app and sign-in, your in-progress movies and episodes appear on Home with progress. One press opens the exact episode in Stremio, or the show in Nuvio with its Resume button ready."}},
     {"@type":"Question","name":"Does Lanterna break XGIMI updates?","acceptedAnswer":{"@type":"Answer","text":"No. It is an ordinary app: it never modifies the system, never disables XGIMI apps and keeps an undo for every change it makes."}},
     {"@type":"Question","name":"Is Lanterna free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lanterna is free and open source under the GPL-3.0 licence, with no account, ads or tracking."}}
   ]
@@ -351,7 +351,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="txt reveal">
       <span class="badge">Trakt × Nuvio</span>
       <h3>Pick up exactly where you left off</h3>
-      <p>Your in-progress movies and episodes sit at the top of Home with their artwork and progress. One press and the episode resumes in Nuvio, no hunting through menus.</p>
+      <p>Your in-progress movies and episodes sit at the top of Home with their artwork and progress. Press OK and Stremio opens that exact episode, or Nuvio opens the show with Resume ready. No hunting through menus.</p>
       <ul class="dots">
         <li>Continue watching and Up next from Trakt, with episode and percentage</li>
         <li>Opens in Nuvio or any Stremio-style player you choose</li>
@@ -673,7 +673,7 @@ cycler([...document.querySelectorAll('#steps li')], [...document.querySelectorAl
 const wave = document.getElementById('wave');
 for (let k = 0; k < 22; k++) { const b = document.createElement('i'); b.style.animationDelay = (k * 0.07 % 1) + 's'; b.style.animationDuration = (0.7 + (k * 37 % 50) / 100) + 's'; wave.appendChild(b); }
 const demo = [
-  ['continue Jailer', 'Resumes Jailer in Nuvio', 'Checks Continue watching first'],
+  ['continue Jailer', 'Opens Jailer in your player', 'Checks Continue watching first'],
   ['search TizenTube for cooking', 'Opens TizenTube and searches “cooking”', 'Searches inside the app you name'],
   ['something funny under two hours', 'Three comedy picks under 2 h', 'From TMDB and your watchlist'],
   ['play jailer in new view', 'Plays Jailer in Nuvio', 'Misheard words fixed by the language model'],

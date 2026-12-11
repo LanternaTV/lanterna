@@ -301,7 +301,7 @@ object Discover {
             val prog = cached(c, "prog_$tid", 15 * 60_000L) { trakt(c, "/shows/$tid/progress/watched?hidden=false&specials=false") } ?: return@mapNotNull null
             val next = JSONObject(prog).optJSONObject("next_episode") ?: return@mapNotNull null
             Item(s.optString("title"), "Next: S%dE%d".format(next.optInt("season"), next.optInt("number")), "series",
-                ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null)
+                ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, season = next.optInt("season"), episode = next.optInt("number"))
         }
     }
 
@@ -576,8 +576,13 @@ object Discover {
 
     private const val PLAYER = "open_titles_in"
     private fun nuvioUri(type: String, imdb: String) = Uri.parse("nuvio://detail/$type/$imdb")
-    /** Stremio's own detail link (also understood by Nuvio). Movies repeat the id as the video id. */
-    private fun stremioUri(type: String, imdb: String) = Uri.parse("stremio:///detail/$type/$imdb" + if (type == "movie") "/$imdb" else "")
+    /**
+     * Stremio's own detail link (also understood by Nuvio). Movies repeat the id as the video id; for an episode the
+     * video id is "imdb:season:episode", which opens that episode's streams directly. (Nuvio ignores the episode
+     * part and shows its own "Resume SxEy" button instead.)
+     */
+    private fun stremioUri(type: String, imdb: String, season: Int = 0, episode: Int = 0) = Uri.parse("stremio:///detail/$type/$imdb" +
+        when { type == "movie" -> "/$imdb"; season > 0 && episode > 0 -> "/$imdb:$season:$episode"; else -> "" })
     private fun handles(c: Context, pkg: String?, uri: Uri) =
         c.packageManager.queryIntentActivities(Intent(Intent.ACTION_VIEW, uri).apply { if (pkg != null) setPackage(pkg) }, 0)
 
@@ -598,16 +603,16 @@ object Discover {
     fun setPlayer(c: Context, pkg: String) = p(c).edit().putString(PLAYER, pkg).apply()
     fun playerName(c: Context) = player(c)?.let { label(c, it) } ?: "no app"
 
-    private fun titleIntent(c: Context, type: String, imdb: String): Intent? {
+    private fun titleIntent(c: Context, type: String, imdb: String, season: Int = 0, episode: Int = 0): Intent? {
         val pkg = player(c) ?: return null
-        val uri = if (handles(c, pkg, nuvioUri(type, imdb)).isNotEmpty()) nuvioUri(type, imdb) else stremioUri(type, imdb)
+        val uri = if (handles(c, pkg, nuvioUri(type, imdb)).isNotEmpty()) nuvioUri(type, imdb) else stremioUri(type, imdb, season, episode)
         return Intent(Intent.ACTION_VIEW, uri).setPackage(pkg)
     }
 
     /** Opens the title's page in the chosen app from any context (voice). Blocking; returns an error or null. */
     fun openTitle(c: Context, it: Item): String? {
         val imdb = runCatching { imdbFor(c, it) }.getOrNull() ?: return "Couldn't find “${it.title}” on IMDb"
-        val i = titleIntent(c, it.type, imdb)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return "No app installed that opens movies (Nuvio, Stremio…)"
+        val i = titleIntent(c, it.type, imdb, it.season, it.episode)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return "No app installed that opens movies (Nuvio, Stremio…)"
         return runCatching { c.startActivity(i); null }.getOrElse { "${playerName(c)} didn't open" }
     }
 
