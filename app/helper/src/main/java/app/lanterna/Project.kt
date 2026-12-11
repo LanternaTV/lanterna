@@ -6,7 +6,7 @@ package app.lanterna
 object Project {
     const val NAME = "Lanterna"
     const val SOURCE_URL = "https://github.com/LanternaTV/lanterna"
-    const val DONATE_URL = ""        // e.g. https://ko-fi.com/<you>
+    const val DONATE_URL = "https://ko-fi.com/ursonor99"
     const val UPI_ID = ""            // e.g. name@bank (shown as a UPI QR for supporters in India)
     /** Where the optional offline voice pack is downloaded from (file names are appended). */
     const val VOICE_PACK_URL = "https://github.com/LanternaTV/lanterna/releases/download/voice-pack-1/" // release assets

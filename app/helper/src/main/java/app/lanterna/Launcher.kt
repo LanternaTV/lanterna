@@ -2718,7 +2718,7 @@ class LauncherSettingsActivity : Activity() {
                 col.addView(Ui.text(c, label, 14f, Ui.TEXT).apply { setPadding(0, dp(8), 0, 0) })
                 box.addView(col)
             }
-            if (Project.DONATE_URL.isNotEmpty()) qr("Card / PayPal", Project.DONATE_URL)
+            if (Project.DONATE_URL.isNotEmpty()) qr("Ko-fi · card or PayPal", Project.DONATE_URL)
             if (Project.UPI_ID.isNotEmpty()) qr("UPI (India)", "upi://pay?pa=${Project.UPI_ID}&pn=Lanterna&cu=INR")
             AlertDialog.Builder(c).setTitle("Support Lanterna").setView(box).setPositiveButton("Close", null).show()
         }

@@ -7,7 +7,7 @@ No root. Nothing flashed. Every change can be undone. Free and open source (GPL-
 
 <p align="center"><a href="https://github.com/LanternaTV/lanterna/releases/latest">Download</a> ·
 <a href="docs/SETUP.md">Setup guide</a> · <a href="#features">Features</a> · <a href="#voice-commands">Voice commands</a> ·
-<a href="#configuration-reference">Configuration</a> · <a href="#safety-and-undo">Safety</a> · <a href="https://lanternatv.github.io/">Website</a></p>
+<a href="#configuration-reference">Configuration</a> · <a href="#safety-and-undo">Safety</a> · <a href="https://lanternatv.github.io/">Website</a> · <a href="https://ko-fi.com/ursonor99">Support</a></p>
 
 ---
 
@@ -341,6 +341,11 @@ LANTERNA_SIGNING=~/.lanterna-release/release.properties scripts/release.sh   # s
 ```
 
 The app is 32-bit (armeabi-v7a), minSdk 28, targetSdk 34. Package: `app.lanterna`.
+
+## Support
+
+Lanterna is free and always will be. If it made your projector better, you can buy me a coffee on
+[Ko-fi](https://ko-fi.com/ursonor99). Bug reports and pull requests help just as much.
 
 ## Licence and credits
 Lanterna is free software under the **GNU GPL v3.0** (see `LICENSE`).
