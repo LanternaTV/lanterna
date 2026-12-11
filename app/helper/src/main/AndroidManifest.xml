@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- Granted by the guided setup; the app works without them, minus those features. -->
+    <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- Sideloaded app: list every installed app for the home screen and key actions. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <!-- Status line (Wi-Fi / Ethernet) on the home screen. Normal permission, auto-granted. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Voice: offline English commands. Asked at runtime the first time Voice opens. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Settings → Get apps: installs a few apps from their official GitHub releases through Android's installer (you confirm each). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- INTERNET: the projector's own ADB (127.0.0.1), the phone remote on the home network, and the services you set up
+         (TMDB, Trakt, Groq, Google/YouTube, Open-Meteo, Wikimedia pictures, the optional voice pack download). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Lets the phone remote answer to http://lanterna.local:8765 on the home network (mDNS, local only). -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:banner="@drawable/banner"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+        android:allowBackup="false">
+
+        <activity android:name=".HomeActivity" android:exported="true"
+            android:launchMode="singleTask" android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Off by default. Turned on from "Undo & safety" only if you want the Home button to open this app. -->
+        <activity-alias android:name=".HomeAlias" android:targetActivity=".HomeActivity"
+            android:enabled="true" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity android:name=".LauncherSettingsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".LanguageActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".KeysActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".KeyTestActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ReportActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".AdbActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".UndoActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".AllAppsActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".SetupFlowActivity" android:exported="false" android:screenOrientation="landscape" android:launchMode="singleTask" />
+        <activity android:name=".TimeActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".TraktLoginActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".YouTubeLoginActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".XgimiEnglishActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".VoiceActivity" android:exported="false" android:screenOrientation="landscape" />
+        <!-- Side panel over whatever is playing. Own task so it can open from any app via a remapped button. -->
+        <activity android:name=".QuickPanelActivity" android:exported="false" android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="app.lanterna.quick"
+            android:launchMode="singleTask" android:excludeFromRecents="true" />
+
+        <activity android:name=".PatternsActivity" android:exported="false" android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" android:taskAffinity="app.lanterna.quick" android:excludeFromRecents="true" />
+        <activity android:name=".PictureCheckActivity" android:exported="false" android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="app.lanterna.quick" android:excludeFromRecents="true" />
+        <activity android:name=".PictureChoiceActivity" android:exported="false" android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="app.lanterna.picture"
+            android:launchMode="singleTask" android:excludeFromRecents="true" />
+
+        <!-- Trakt: one title's watchlist / rating sheet (over any app), and search. -->
+        <activity android:name=".TitleActivity" android:exported="false" android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="app.lanterna.quick" android:excludeFromRecents="true" />
+        <activity android:name=".TraktSearchActivity" android:exported="false" android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" android:taskAffinity="app.lanterna.quick" android:excludeFromRecents="true"
+            android:windowSoftInputMode="adjustNothing" />
+
+        <receiver android:name=".SleepReceiver" android:exported="false" />
+        <receiver android:name=".InstallResultReceiver" android:exported="false" />
+        <receiver android:name=".AfterBootReceiver" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
+        </receiver>
+
+        <service android:name=".KeyRemapService" android:exported="false"
+            android:label="@string/remap_service_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/key_remap_service" />
+        </service>
+        <service
+            android:name=".ScreensaverDream"
+            android:exported="true"
+            android:label="Lanterna pictures"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <activity
+            android:name=".ScreensaverPreview"
+            android:exported="false"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+        <service
+            android:name=".MediaListener"
+            android:exported="true"
+            android:label="Lanterna pause card"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+        <!-- Privacy: ML Kit (on-device text recognition for the English overlay) bundles Google's usage reporting
+             (datatransport). Removing it keeps recognition working on the device and stops those reports. -->
+        <service android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery" tools:node="remove" />
+        <service android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" tools:node="remove" />
+        <receiver android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver" tools:node="remove" />
+        <activity
+            android:name=".PickActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+    </application>
+</manifest>

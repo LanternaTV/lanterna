@@ -1,0 +1,21 @@
+# Lanterna
+
+> Free, open-source (GPL-3.0) English home screen and companion app for the China-firmware XGIMI RS 30 Ultra Max projector (Android 14, 32-bit). No root, nothing flashed, every change reversible. Website: https://lanternatv.github.io/ . Public download and source: coming soon.
+
+## What it does
+- Home screen: five layouts (Cinema, Posters, Minimal, Metro, Classic) plus a Liquid Glass style; clock, weather, inputs, apps; 16 accent colours; lantern opening animation.
+- Continue watching: Trakt Continue watching and Up next on Home with progress; one press resumes in Nuvio or any Stremio-style player; finish detection logs to Trakt and asks for a rating; title sheet over any app.
+- YouTube: New from subscriptions (your own Google client), optional Recommended and Continue watching; plays in SmartTube, TizenTube or any YouTube app.
+- Smart search and picker: natural-language requests ("something funny under two hours", "a Korean thriller") become three picks from TMDB and the watchlist; Trending in the user's chosen country.
+- Voice: hold the remote's mic button and speak English. Open-ended commands (open or search inside any app, play/continue a title, HDMI, volume, sleep timers, XGIMI pages). Offline with NVIDIA Canary 180M via sherpa-onnx (optional 199 MB voice pack), or online with Groq Whisper; a language model repairs misheard commands.
+- English for XGIMI's settings: a 173-row English map of XGIMI's Chinese settings; a locator that opens XGIMI Settings and moves the cursor to the chosen row using on-device OCR (only ▲ ▼, never changes values); an optional live English overlay painted over XGIMI's Chinese menus.
+- Remote: remap every button the firmware delivers (except arrows and OK) on short press and hold; quick panel with favourites, volume, brightness, sleep and tabs.
+- Setup: guided first-run setup on the projector (permissions, key service, Home button, apps pinned to English, time zone from Wi-Fi country, home look, extras).
+- Also: phone remote at lanterna.local (no app), "sleep after this", laser-hours saver, picture score, true 4K test patterns.
+
+## Key facts
+- Device: XGIMI RS 30 Ultra Max, China firmware (tested v1.1.47), Android 14, armeabi-v7a
+- Install: from a USB stick with XGIMI's File Manager (or adb install), then the guided setup inside the app
+- Minimal use needs no accounts; optional free keys: TMDB, Trakt, Groq, Google
+- Never disables XGIMI apps, never writes picture settings, never moves lens motors; uninstalling returns Home to XGIMI
+- Independent project, not affiliated with XGIMI

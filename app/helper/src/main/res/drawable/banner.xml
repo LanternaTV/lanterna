@@ -1,0 +1,2 @@
+<!-- Lanterna TV banner (320 × 180 dp): lantern + wordmark, 640 × 360 bitmap. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/banner_art" android:gravity="fill" />

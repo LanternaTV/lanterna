@@ -1,0 +1,358 @@
+{
+  "_comment": "Home tiles, quick-panel buttons and key-remap targets. A shortcut shows only if one of its candidates resolves on this device. kind: activity (default) | service | broadcast. 'data' = XGIMI settings page path, sent to com.android.newsettings' exported SettingService exactly as XGIMI's own home does (ActionServiceConfig). 'extras' = string extras. verified = opened OK on the RS 30 Ultra Max (v1.1.47) from adb on 2026-11-18.",
+  "shortcuts": [
+    {
+      "id": "quick_panel",
+      "label": "Quick panel",
+      "icon": "dashboard",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "app.lanterna",
+          "class": "app.lanterna.QuickPanelActivity"
+        }
+      ]
+    },
+    {
+      "id": "xgimi_quick",
+      "label": "XGIMI quick menu",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.misckey.MISCKEY",
+          "package": "com.android.newsettings",
+          "data": "Misckey://com.xgimi.misckey.main/mainPage"
+        }
+      ]
+    },
+    {
+      "id": "xgimi_settings",
+      "label": "System settings",
+      "icon": "settings",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings"
+        }
+      ]
+    },
+    {
+      "id": "settings_en",
+      "label": "Settings in English",
+      "icon": "settings",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "app.lanterna",
+          "class": "app.lanterna.XgimiEnglishActivity"
+        }
+      ]
+    },
+    {
+      "id": "hdmi1",
+      "label": "HDMI 1",
+      "icon": "hdmi",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "com.xgimi.xhplayer",
+          "class": "com.xgimi.xhplayer.InputActivity",
+          "extras": {
+            "sw": "HDMI1"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hdmi2",
+      "label": "HDMI 2",
+      "icon": "hdmi",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "com.xgimi.xhplayer",
+          "class": "com.xgimi.xhplayer.InputActivity",
+          "extras": {
+            "sw": "HDMI2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "inputs",
+      "label": "Input source",
+      "icon": "hdmi",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.signalSource/"
+        }
+      ]
+    },
+    {
+      "id": "wifi",
+      "label": "Wi-Fi",
+      "icon": "wifi",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.net/wifi"
+        }
+      ]
+    },
+    {
+      "id": "bluetooth",
+      "label": "Bluetooth",
+      "icon": "bluetooth",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.bluetooth"
+        }
+      ]
+    },
+    {
+      "id": "picture_mode",
+      "label": "Picture mode",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.image/mode"
+        }
+      ]
+    },
+    {
+      "id": "picture_adjust",
+      "label": "Picture settings",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.image/mode_setting"
+        }
+      ]
+    },
+    {
+      "id": "keystone",
+      "label": "Keystone",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.picture/keyStone"
+        }
+      ]
+    },
+    {
+      "id": "auto_keystone",
+      "label": "Auto-correct picture",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.picture/autokeyStone"
+        }
+      ]
+    },
+    {
+      "id": "brightness",
+      "label": "Brightness",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.brightness/brightness_misckey"
+        }
+      ]
+    },
+    {
+      "id": "iris",
+      "label": "Iris",
+      "icon": "brightness",
+      "verified": false,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.picture/iris_ring_adjustment"
+        }
+      ]
+    },
+    {
+      "id": "brightness_iris",
+      "label": "Brightness or Iris",
+      "icon": "brightness",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "app.lanterna",
+          "class": "app.lanterna.PictureChoiceActivity"
+        }
+      ]
+    },
+    {
+      "id": "zoom",
+      "label": "Tilt shift",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.picture/zoom"
+        }
+      ]
+    },
+    {
+      "id": "sound_output",
+      "label": "Sound output",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.sound/soundOutput"
+        }
+      ]
+    },
+    {
+      "id": "sound_effects",
+      "label": "Sound effects",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.sound/soundEffects"
+        }
+      ]
+    },
+    {
+      "id": "system_info",
+      "label": "About projector",
+      "icon": "tune",
+      "verified": true,
+      "candidates": [
+        {
+          "kind": "service",
+          "action": "com.xgimi.settings.SETTINGS",
+          "package": "com.android.newsettings",
+          "data": "Settings://com.xgimi.settings.system/systemInfo"
+        }
+      ]
+    },
+    {
+      "id": "mirroring",
+      "label": "Screen mirroring",
+      "icon": "cast",
+      "verified": false,
+      "candidates": [
+        {
+          "package": "com.xgimi.wirelessscreen"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "label": "File Manager",
+      "icon": "folder",
+      "verified": false,
+      "candidates": [
+        {
+          "package": "com.xgimi.filemanager"
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "label": "Voice",
+      "icon": "mic",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "app.lanterna",
+          "class": "app.lanterna.VoiceActivity"
+        }
+      ]
+    },
+    {
+      "id": "xgimi_home",
+      "label": "XGIMI home",
+      "verified": false,
+      "candidates": [
+        {
+          "package": "com.xgimi.home"
+        }
+      ]
+    },
+    {
+      "id": "language",
+      "label": "Language",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "app.lanterna",
+          "class": "app.lanterna.LanguageActivity"
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "label": "Remote buttons",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "app.lanterna",
+          "class": "app.lanterna.KeysActivity"
+        }
+      ]
+    },
+    {
+      "id": "trakt_search",
+      "label": "Movies & shows",
+      "icon": "star",
+      "verified": true,
+      "candidates": [
+        {
+          "package": "app.lanterna",
+          "class": "app.lanterna.TraktSearchActivity"
+        }
+      ]
+    }
+  ]
+}

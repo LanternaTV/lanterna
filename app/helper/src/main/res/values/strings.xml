@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lanterna</string>
+    <string name="remap_service_name">Lanterna key remapper</string>
+    <string name="remap_service_desc">Turns remote buttons into shortcuts you choose. It reads only key presses, not screen content.</string>
+</resources>

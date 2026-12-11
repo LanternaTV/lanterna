@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://lanternatv.github.io/sitemap.xml

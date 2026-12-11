@@ -1,0 +1,14 @@
+app/keystore/
+keystore.properties
+*.jks
+*.keystore
+build/
+.gradle/
+.kotlin/
+local.properties
+release/
+voice-pack/
+*.apk
+.DS_Store
+.idea/
+keys.txt
