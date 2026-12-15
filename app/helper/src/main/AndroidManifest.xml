@@ -53,6 +53,7 @@
         <activity android:name=".KeysActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".KeyTestActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".ReportActivity" android:exported="false" android:screenOrientation="landscape" />
+        <activity android:name=".ModelInfoActivity" android:exported="false" android:screenOrientation="landscape" android:launchMode="singleTask" />
         <activity android:name=".AdbActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".UndoActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".AllAppsActivity" android:exported="false" android:screenOrientation="landscape" />

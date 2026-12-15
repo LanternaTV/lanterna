@@ -41,9 +41,9 @@ body:
     attributes:
       label: Device info
       description: |
-        Attach the .zip from `scripts/collect-model-info.sh` (best), or the Device report from Lanterna
-        (Settings → Device & ADB → Device report → save to USB). Check the files first; they leave out serial numbers,
-        network names and addresses, but screenshots show whatever was on screen.
+        Attach the .zip from Lanterna (Settings → Device & ADB → Help support your model → Save zip; on your phone:
+        phone remote → ☰ → Download model info), or from `scripts/collect-model-info.sh` if Lanterna won't install.
+        It leaves out serial numbers, network names and addresses, but the pictures show whatever was on screen.
     validations:
       required: true
   - type: checkboxes

@@ -176,6 +176,7 @@
 <div class="sheet" id="sheet" hidden><div class="box">
   <h3>Lanterna</h3>
   <button id="bkDown">Download settings backup</button>
+  <button id="miDown">Download model info</button>
   <label>Restore settings from a backup<input type="file" id="bkFile" accept="application/json,.json" hidden></label>
   <button id="forget">Forget this phone</button>
   <button id="sheetClose" style="background:none">Close</button>
@@ -437,8 +438,19 @@
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' }));
       a.download = 'lanterna-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
-      toast('Backup saved (it holds your API keys, keep it private)');
+      toast('Backup saved (keys and sign-ins stay on the projector)');
     } catch (e) { toast('Backup failed'); }
+  };
+  $('#miDown').onclick = async () => {
+    try {
+      const r = await fetch('/api/modelinfo', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Token': token || '' }, body: '{}' });
+      if (r.status === 401) { showPair(); return; }
+      if (!r.ok) { toast('Nothing yet. On the projector: Settings → Device & ADB → Help support your model → Save zip'); return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(await r.blob());
+      a.download = 'lanterna-model-info-' + new Date().toISOString().slice(0, 10) + '.zip'; a.click();
+      toast('Saved. Attach it to a New model issue on GitHub');
+    } catch (e) { toast('Download failed'); }
   };
   $('#bkFile').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;

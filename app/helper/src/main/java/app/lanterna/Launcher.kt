@@ -406,6 +406,7 @@ class HomeActivity : Activity() {
             what == "english" -> startActivity(Intent(c, XgimiEnglishActivity::class.java))
             what == "quick" -> startActivity(Intent(c, QuickPanelActivity::class.java))
             what == "keys" -> startActivity(Intent(c, KeysActivity::class.java))
+            what == "modelinfo" -> startActivity(Intent(c, ModelInfoActivity::class.java))
             what.startsWith("pick:") -> startActivity(Intent(c, PickActivity::class.java).putExtra("q", what.removePrefix("pick:")))
             what == "title" -> Discover.io.execute { Discover.localTrending(c, "movie").firstOrNull()?.let { runOnUiThread { Track.open(c, it) } } }
             else -> return false
@@ -2699,7 +2700,7 @@ class LauncherSettingsActivity : Activity() {
         val k = card()
         row(k, "Language", "System and per-app language", chevron()) { startActivity(Intent(c, LanguageActivity::class.java)) }
         row(k, "ADB (network debugging)", if (AdbState.enabled(c)) "On — reachable on your Wi-Fi" else "Off", chevron()) { startActivity(Intent(c, AdbActivity::class.java)) }
-        row(k, "Device report", "Model, firmware, hardware — save to USB", chevron()) { startActivity(Intent(c, ReportActivity::class.java)) }
+        row(k, "Help support your model", "Collect what's needed to support another XGIMI model", chevron()) { startActivity(Intent(c, ModelInfoActivity::class.java)) }
         row(k, "About", "Lanterna ${packageManager.getPackageInfo(packageName, 0).versionName} · free and open source", chevron()) {
             AlertDialog.Builder(c).setTitle("Lanterna")
                 .setMessage("A clean English home screen and tools for the XGIMI RS 30 Ultra Max. Everything it changes is reversible under Restore & undo." +

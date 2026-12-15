@@ -74,6 +74,9 @@ class KeyRemapService : AccessibilityService() {
     private val ARTEMIS = "com.limelight.noir"
 
     private fun handleKey(e: KeyEvent): Boolean {
+        // "Help support your model": while it records the remote, every key is recorded and goes nowhere else.
+        if (runCatching { ModelInfo.onKey(this, e) }.getOrDefault(false)) return true
+        if (e.action == KeyEvent.ACTION_UP) runCatching { ModelInfo.onKeyMoved(this) }
         runCatching { LiveEnglish.onKey(this, e) }   // English over XGIMI Settings: hide while the page moves
         // Picture off (idle timer): the first press only turns the light back on.
         if (e.action == KeyEvent.ACTION_DOWN && LightSaver.isOff) { LightSaver.wake(this); swallowUp = e.keyCode; return true }
@@ -131,6 +134,8 @@ class KeyRemapService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
             runCatching { LiveEnglish.onWindow(this) }
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
+            runCatching { ModelInfo.onWindow(this, if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) event.packageName?.toString() else null, event.className?.toString()) }
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             Media.track(this, event.packageName)
             // App on screen (for "search X" in the current app). Our own voice overlay and quick panel also raise

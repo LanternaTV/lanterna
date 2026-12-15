@@ -176,6 +176,10 @@ object PhoneRemote {
             "/api/voice" -> voice(svc, body.optString("t"), res)
             "/api/voice/listen" -> if (body.optBoolean("stop")) Voice.hide() else Voice.phoneListening(svc, body.optString("t"))
             "/api/backup" -> return json(out, Backup.export(svc, secrets = false)) // keys and sign-ins stay on the projector
+            "/api/modelinfo" -> { // the zip from "Help support your model" (already stripped of identifying details)
+                val f = ModelInfo.latest(svc) ?: return json(out, JSONObject().put("error", "none"), 404)
+                return send(out, 200, "application/zip", f.readBytes())
+            }
             "/api/restore" -> runCatching { res.put("restored", Backup.restore(svc, body.getJSONObject("backup"))) }
                 .onFailure { res.put("error", "Not a Lanterna backup") }
             else -> return json(out, JSONObject().put("error", "not found"), 404)
