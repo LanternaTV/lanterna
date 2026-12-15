@@ -18,7 +18,7 @@ if [ -n "${1:-}" ]; then
   adb connect "$T" >/dev/null 2>&1
   ADB=(adb -s "$T")
 fi
-a() { "${ADB[@]}" "$@" 2>/dev/null; }
+a() { "${ADB[@]}" "$@" 2>/dev/null </dev/null; }   # </dev/null: adb shell would otherwise eat your answers to the prompts
 sh_() { a shell "$@" | tr -d '\r'; }
 
 if [ "$(sh_ echo ok)" != "ok" ]; then
@@ -77,7 +77,7 @@ echo "REMOTE BUTTONS: point the remote at the projector. When you press Enter he
 echo "Press each button ONCE, slowly, in this order, and write the same order in the issue:"
 echo "  power, up, down, left, right, OK, back, home, menu/settings, volume up, volume down, mic/voice,"
 echo "  then every other button on the remote (shortcut, focus, input, app keys...), and HOLD one of them for 2 seconds."
-read -r -p "Ready? Press Enter, then start pressing buttons... " _
+read -r -p "Ready? Press Enter, then start pressing buttons... " _ || true
 a shell timeout 60 getevent -lt > "$OUT/remote-presses.txt" 2>/dev/null || a shell 'getevent -lt & sleep 60; kill $!' > "$OUT/remote-presses.txt"
 sh_ logcat -d -s WindowManager:V InputDispatcher:V | tail -300 > "$OUT/key-log.txt"
 echo "Recorded $(grep -c 'EV_KEY' "$OUT/remote-presses.txt" 2>/dev/null || echo 0) key events."
@@ -89,15 +89,23 @@ echo "Do as many pages as you like (picture, sound, projection/keystone, input, 
 echo "Skip Wi-Fi and account pages: they show your network and account names."
 n=0
 while true; do
-  read -r -p "Page $((n + 1)) open? [Enter = capture, q = done] " ans
+  read -r -p "Page $((n + 1)) open? [Enter = capture, q = done] " ans || break
   [ "$ans" = "q" ] && break
+  [ "$n" -ge 60 ] && { echo "That's plenty, stopping at 60 pages."; break; }
   n=$((n + 1)); f=$(printf "%02d" "$n")
   sh_ dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | head -1 > "$OUT/pages/$f-screen.txt"
   sh_ uiautomator dump /sdcard/lanterna-page.xml >/dev/null
   a shell cat /sdcard/lanterna-page.xml > "$OUT/pages/$f-text.xml"
   a exec-out screencap -p > "$OUT/pages/$f.png"
   a shell rm -f /sdcard/lanterna-page.xml
-  echo "  saved page $f: $(sed 's/.* //; s/}$//' "$OUT/pages/$f-screen.txt")"
+  echo "  saved page $f: $(grep -oE '[A-Za-z0-9_.]+/[A-Za-z0-9_.$]+' "$OUT/pages/$f-screen.txt" | head -1)"
+done
+
+# Last pass over every text file: blank out any MAC/Bluetooth or IP address and the projector's own name that slipped through.
+find "$OUT" -type f \( -name '*.txt' -o -name '*.xml' -o -name '*.kl' \) -print0 | while IFS= read -r -d '' t; do
+  sed -E -i.bak -e 's/([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}/xx:xx:xx:xx:xx:xx/g' \
+    -e 's/(^|[^0-9.])(10|172|192|100)\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}([^0-9.]|$)/\1x.x.x.x\3/g' \
+    -e 's/^(device_name|bluetooth_name|lock_screen_owner_info)=.*/\1=(removed)/' "$t" && rm -f "$t.bak"
 done
 
 zip -qr "$OUT.zip" "$OUT" 2>/dev/null || tar -czf "$OUT.tar.gz" "$OUT"
