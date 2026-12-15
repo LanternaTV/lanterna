@@ -18,6 +18,9 @@ import java.util.Locale
  */
 object DeviceReport {
 
+    /** Lines that identify one particular projector or the owner's network are left out, so the report can be posted publicly. */
+    private val PRIVATE = Regex("serial|serialno|mac|addr|bssid|ssid|ipaddr|\\.ip\\]|hostname|uuid|imei|meid|iccid|device_?id|android_id|wifi.*(name|interface)|bt\\.name|bluetooth.*name|dhcp|net\\.dns|gsm\\.|ril\\.|wlan|ethaddr|cpuid|hw_id|chipid", RegexOption.IGNORE_CASE)
+
     fun fileName(): String =
         "lanterna-report-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(System.currentTimeMillis()) + ".txt"
 
@@ -29,7 +32,7 @@ object DeviceReport {
         sb.append("Lanterna device report\n")
         kv("report_version", 1)
         kv("generated", SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.US).format(System.currentTimeMillis()))
-        kv("app_version", "0.1.0")
+        kv("app_version", runCatching { c.packageManager.getPackageInfo(c.packageName, 0).versionName }.getOrDefault("?"))
 
         h("Build")
         for ((k, v) in listOf(
@@ -43,9 +46,9 @@ object DeviceReport {
         )) kv(k, v)
 
         h("System properties (getprop)")
-        sb.append(runReadOnly(listOf("getprop")) ?: "(could not run getprop)\n")
+        sb.append(runReadOnly(listOf("getprop"))?.lineSequence()?.filterNot { PRIVATE.containsMatchIn(it) }?.joinToString("\n") ?: "(could not run getprop)\n")
 
-        h("Security posture (read-only — tells us if the RSLocalize ADB method is even possible)")
+        h("Security posture (read-only)")
         kv("getenforce (SELinux)", runReadOnly(listOf("getenforce"))?.trim() ?: "(unavailable)")
         kv("ro.adb.secure", prop("ro.adb.secure"))
         kv("ro.xgimi.modelname", prop("ro.xgimi.modelname"))

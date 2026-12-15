@@ -291,7 +291,7 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 ## What it doesn't do (yet)
 
 - **One projector.** Built and tested on the RS 30 Ultra Max with Chinese firmware (Android 14). Other XGIMI models may
-  work in parts.
+  work in parts. Own a different one? [Here's how to help add it](docs/NEW-MODEL.md).
 - **XGIMI's settings stay Chinese underneath.** The English overlay is painted on top and catches up a second or two
   after each press.
 - **No app store listing.** You install it from a USB stick (or adb), and update it the same way.

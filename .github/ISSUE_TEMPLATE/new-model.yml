@@ -1,0 +1,55 @@
+name: Help support another XGIMI model
+description: Share what your projector looks like inside so Lanterna can support it
+title: "New model: "
+labels: ["new model"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping. Lanterna is built and tested on the China-firmware RS 30 Ultra Max; everything else needs
+        info from an owner. Nothing here changes your projector. See [docs/NEW-MODEL.md](https://github.com/LanternaTV/lanterna/blob/main/docs/NEW-MODEL.md) for the details.
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      description: As printed on the box or under the projector, e.g. Horizon Ultra, Mogo 3 Pro, RS 20
+    validations:
+      required: true
+  - type: dropdown
+    id: firmware
+    attributes:
+      label: Firmware region
+      options: ["China (Chinese menus)", "International (Google TV / Android TV)", "Not sure"]
+    validations:
+      required: true
+  - type: textarea
+    id: works
+    attributes:
+      label: What works and what doesn't
+      description: If you installed Lanterna, what worked (home screen, keys, voice, English settings, inputs) and what didn't.
+      placeholder: "Home screen works. The mic button does nothing. English settings opens the wrong page..."
+  - type: textarea
+    id: buttons
+    attributes:
+      label: Remote buttons
+      description: |
+        List every button on your remote in the order you pressed them during the script's "remote buttons" step,
+        and what each one does today. A photo of the remote helps too (drag it in here).
+      placeholder: "power, up, down, left, right, OK, back, home, settings, vol+, vol-, mic, focus key, input key, ..."
+  - type: textarea
+    id: files
+    attributes:
+      label: Device info
+      description: |
+        Attach the .zip from `scripts/collect-model-info.sh` (best), or the Device report from Lanterna
+        (Settings → Device & ADB → Device report → save to USB). Check the files first; they leave out serial numbers,
+        network names and addresses, but screenshots show whatever was on screen.
+    validations:
+      required: true
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Before posting
+      options:
+        - label: I looked through the files and screenshots and I'm happy to share them publicly
+          required: true
