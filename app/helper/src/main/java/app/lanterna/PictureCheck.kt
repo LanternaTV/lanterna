@@ -223,7 +223,7 @@ class PictureCheckActivity : Activity() {
         words.addView(Ui.text(c, PictureCheck.band(r.score), 20f, LABEL, medium = true))
         val all = r.geometry + r.picture
         val fixes = all.count { it.level == PictureCheck.Level.BAD || it.level == PictureCheck.Level.OK }
-        words.addView(Ui.text(c, (if (fixes == 0) "Nothing to fix" else "$fixes thing${if (fixes == 1) "" else "s"} you could improve") +
+        words.addView(Ui.text(c, (if (fixes == 0) "Nothing to fix" else "Things you could improve: $fixes") +
             " · ${r.score}% of the ideal picture", 13f, VALUE).apply { setPadding(0, dp(3), 0, 0) })
         words.addView(Ui.text(c, if (advanced) "Geometry, optics and picture settings · judged for a ${if (PictureCheck.bright(c)) "bright" else "dark"} room"
             else "Geometry and optics · turn on Advanced for picture settings",
@@ -264,7 +264,7 @@ class PictureCheckActivity : Activity() {
         if (it.fix != null && it.level != PictureCheck.Level.GOOD) card.addView(Ui.text(c, "OK → ${it.fixLabel ?: "Fix"}", 12f, LABEL, medium = true).apply { setPadding(dp(19), dp(8), 0, 0) })
         val focusable = it.fix != null && it.level != PictureCheck.Level.GOOD
         val v = Ui.focusFrame(c, card, 14, scale = 1.02f, innerOff = Ui.rounded(c, TILE, 14), innerOn = Ui.rounded(c, TILE_ON, 14),
-            id = "pc:${it.title}", ringColor = Color.WHITE, ringDp = 2) { if (focusable) fix(it.fix!!) else Toast.makeText(c, it.value, Toast.LENGTH_SHORT).show() }
+            id = "pc:${it.title}", ringColor = Color.WHITE, ringDp = 2) { if (focusable) fix(it.fix!!) else L.toast(c, it.value, Toast.LENGTH_SHORT).show() }
         body.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(4) })
     }
 
@@ -273,7 +273,7 @@ class PictureCheckActivity : Activity() {
         if (id.startsWith("patterns:")) { PatternsActivity.open(this, id.substringAfter(':')); finish(); return }
         val s = Shortcuts.find(this, id) ?: run { Ui.toast(this, "Not available"); return }
         finish()
-        h.postDelayed({ s.launch(applicationContext)?.let { Toast.makeText(applicationContext, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
+        h.postDelayed({ s.launch(applicationContext)?.let { L.toast(applicationContext, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
     }
 
     private fun chip(label: String, selected: Boolean, tag: String, run: () -> Unit): View {

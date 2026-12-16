@@ -274,7 +274,7 @@ object Ui {
         setStroke(1, 0x47E3E3DB, dp(c, 6).toFloat(), dp(c, 4).toFloat())
     }
 
-    fun toast(c: Context, m: String) = Toast.makeText(c, m, Toast.LENGTH_LONG).show()
+    fun toast(c: Context, m: String) = L.toast(c, m, Toast.LENGTH_LONG).show()
 }
 
 /**
@@ -445,8 +445,11 @@ class HomeActivity : Activity() {
 
     private var away = false
 
+    private var langEpoch = L.epoch
     override fun onResume() {
         super.onResume()
+        // Language changed in Settings: build Home again so nothing stays in the old language.
+        if (langEpoch != L.epoch) { langEpoch = L.epoch; recreate(); return }
         // keys.txt dropped in Android/data/app.lanterna/files: picked up by itself (the file is deleted after).
         if (Discover.keysFile(this).exists()) Ui.toast(this, Discover.importKeys(this))
         refresh(force = false)
@@ -901,7 +904,9 @@ class HomeActivity : Activity() {
         val (icon, words) = Weather.describe(w.code, w.day)
         val res = resources.getIdentifier("ic_$icon", "drawable", packageName)
         if (res != 0) wIcon?.setImageDrawable(getDrawable(res)!!.mutate().apply { setTint(0xFFB8B8B8.toInt()) })
-        wText?.text = "${w.temp}°  $words   ·   ${w.next}"
+        // "sunrise 06:34" → the chosen language ("Sonnenaufgang 06:34").
+        val next = Regex("^(sunrise|sunset)").replace(w.next) { m -> if (L.on) L.t(m.value.replaceFirstChar { it.uppercase() }) else m.value }
+        wText?.text = "${w.temp}°  ${L.t(words)}   ·   $next"
         box.visibility = View.VISIBLE
     }
 
@@ -1295,7 +1300,7 @@ class HomeActivity : Activity() {
         val items = mutableListOf("Open in ${Discover.playerName(c)}", "Hide from this Home")
         if (it.playbackId != 0L) items += "Remove from Continue watching (Trakt, all apps)"
         val rateAt = items.size; items += "Rate / watchlist on Trakt…"
-        AlertDialog.Builder(c).setTitle(it.title).setItems(items.toTypedArray()) { _, which ->
+        L.Builder(c).setTitle(it.title).setItems(items.toTypedArray()) { _, which ->
             when (which) {
                 0 -> Discover.open(c, it)
                 1 -> { Discover.hideHere(c, it); lastDiscover = 0L; loadDiscover(); Ui.toast(c, "Hidden: ${it.title}") }
@@ -1528,7 +1533,7 @@ object OptionsMenu {
 
     private fun rename(c: Context, pkg: String, current: String, onChanged: () -> Unit) {
         val input = EditText(c).apply { setText(current); inputType = InputType.TYPE_CLASS_TEXT; setSelectAllOnFocus(true) }
-        AlertDialog.Builder(c).setTitle("Rename").setView(input)
+        L.Builder(c).setTitle("Rename").setView(input)
             .setPositiveButton("Save") { _, _ -> Layout.rename(c, pkg, input.text.toString()); onChanged() }
             .setNeutralButton("Reset name") { _, _ -> Layout.rename(c, pkg, null); onChanged() }
             .setNegativeButton("Cancel", null).show()
@@ -1549,7 +1554,7 @@ object OptionsMenu {
             appendLine(if (sys) "Type: XGIMI system app" else "Type: installed by you")
             Recent.all(c)["app:$pkg"]?.let { appendLine("Last opened from Lanterna: ${Recent.ago(it)}") }
         }
-        AlertDialog.Builder(c).setTitle(label).setMessage(msg).setPositiveButton("OK", null)
+        L.Builder(c).setTitle(label).setMessage(msg).setPositiveButton("OK", null)
             .setNeutralButton("Open") { _, _ -> Actions.run(c, Action("app", pkg)) }.show()
     }
 }
@@ -1980,7 +1985,7 @@ class LauncherSettingsActivity : Activity() {
         val apps = Discover.players(c)
         if (apps.isEmpty()) { Ui.toast(c, "No app installed that opens movie pages (Nuvio, Stremio…)"); return }
         val cur = apps.indexOfFirst { it.first == Discover.player(c) }
-        AlertDialog.Builder(c).setTitle("Open movies & shows in")
+        L.Builder(c).setTitle("Open movies & shows in")
             .setSingleChoiceItems(apps.map { it.second }.toTypedArray(), cur) { d, which -> Discover.setPlayer(c, apps[which].first); d.dismiss(); rebuildKeep() }
             .setNegativeButton("Cancel", null).show()
     }
@@ -2092,7 +2097,7 @@ class LauncherSettingsActivity : Activity() {
         toggle(k, "Keep ADB on afterwards", "Off is safer: this projector's ADB has no password, so while it's on anything on your Wi-Fi can control the projector.",
             Store.prefs(c).getBoolean(Setup.KEEP_ADB, false)) { on ->
             if (!on) { Store.prefs(c).edit().putBoolean(Setup.KEEP_ADB, false).apply(); return@toggle }
-            AlertDialog.Builder(c).setTitle("Keep ADB on?")
+            L.Builder(c).setTitle("Keep ADB on?")
                 .setMessage("This projector's ADB has no password. While it's on, any phone, computer or app on your Wi-Fi can take full control of the projector: install apps, read files, see the screen.\n\nOnly turn this on while you're using a computer with it, on a network you trust, and turn it off afterwards.")
                 .setPositiveButton("Keep it on") { _, _ -> Store.prefs(c).edit().putBoolean(Setup.KEEP_ADB, true).apply(); rebuildKeep() }
                 .setNegativeButton("Cancel") { _, _ -> rebuildKeep() }.show()
@@ -2107,21 +2112,21 @@ class LauncherSettingsActivity : Activity() {
     private fun runShellThen(title: String, cmds: List<String>, after: (() -> Unit)?) {
         val c = this
         val msg = Ui.text(c, "Starting…", 15f, Ui.TEXT).apply { setPadding(dp(24), dp(20), dp(24), dp(20)) }
-        val dlg = AlertDialog.Builder(c).setTitle(title).setView(msg).setCancelable(false).create()
+        val dlg = L.Builder(c).setTitle(title).setView(msg).setCancelable(false).create()
         dlg.show()
         Thread {
             val errors = Setup.shell(c, cmds) { line -> runOnUiThread { msg.text = line } }
             runOnUiThread {
                 dlg.dismiss()
                 if (errors.isEmpty()) { if (after != null) after() else Ui.toast(c, "Done") }
-                else AlertDialog.Builder(c).setTitle("Didn't work").setMessage(errors.joinToString("\n\n")).setPositiveButton("OK", null).show()
+                else L.Builder(c).setTitle("Didn't work").setMessage(errors.joinToString("\n\n")).setPositiveButton("OK", null).show()
                 rebuildKeep()
             }
         }.start()
     }
 
     private fun confirmUndo(s: Setup.Step) {
-        AlertDialog.Builder(this).setTitle("Undo: ${s.title}?").setMessage(s.what)
+        L.Builder(this).setTitle("Undo: ${s.title}?").setMessage(s.what)
             .setPositiveButton("Undo") { _, _ -> runSteps(listOf(s), undo = true) }
             .setNegativeButton("Cancel", null).show()
     }
@@ -2133,14 +2138,14 @@ class LauncherSettingsActivity : Activity() {
         val work = steps.filter { it.id != "time" || undo }
         if (work.isEmpty()) { if (needTime) startActivity(Intent(c, TimeActivity::class.java)); return }
         val msg = Ui.text(c, "Starting…", 15f, Ui.TEXT).apply { setPadding(dp(24), dp(20), dp(24), dp(20)) }
-        val dlg = AlertDialog.Builder(c).setTitle(if (undo) "Undoing" else "Setting up").setView(msg).setCancelable(false).create()
+        val dlg = L.Builder(c).setTitle(if (undo) "Undoing" else "Setting up").setView(msg).setCancelable(false).create()
         dlg.show()
         Thread {
             val errors = Setup.run(c, work, undo) { line -> runOnUiThread { msg.text = line } }
             runOnUiThread {
                 dlg.dismiss()
                 if (errors.isEmpty()) Ui.toast(c, if (undo) "Undone" else "Done")
-                else AlertDialog.Builder(c).setTitle("Some steps didn't work").setMessage(errors.joinToString("\n\n")).setPositiveButton("OK", null).show()
+                else L.Builder(c).setTitle("Some steps didn't work").setMessage(errors.joinToString("\n\n")).setPositiveButton("OK", null).show()
                 rebuildKeep()
                 if (needTime) startActivity(Intent(c, TimeActivity::class.java))
             }
@@ -2169,7 +2174,7 @@ class LauncherSettingsActivity : Activity() {
         val pk = card()
         row(pk, "Home layout", HomePrefs.LAYOUTS[HomePrefs.layout(c)] + "", chevron()) {
             val keys = HomePrefs.LAYOUTS.keys.toList()
-            AlertDialog.Builder(c).setTitle("Home layout")
+            L.Builder(c).setTitle("Home layout")
                 .setSingleChoiceItems(arrayOf("Cinema — spotlight artwork top-right, content rows",
                     "Posters — tall poster cards in every row, smaller spotlight",
                     "Minimal — no artwork: a big clock, weather, your apps and Continue watching",
@@ -2178,10 +2183,10 @@ class LauncherSettingsActivity : Activity() {
                     HomePrefs.setLayout(c, keys[w]); d.dismiss(); rebuildKeep()
                 }.setNegativeButton("Cancel", null).show()
         }
-        row(pk, "Accent colour", Metro.accentKey(c).replaceFirstChar { it.uppercase() } + " · ◀ ▶ to change · Lantern matches the logo", chevron(),
+        row(pk, "Accent colour", "${Metro.accentKey(c).replaceFirstChar { it.uppercase() }} · ◀ ▶ to change · Lantern matches the logo", chevron(),
             step = { d -> Store.prefs(c).edit().putString(Metro.ACCENT, cyc(Metro.ACCENTS.keys.toList(), Metro.accentKey(c), d)).apply() }) {
             val keys = Metro.ACCENTS.keys.toList()
-            AlertDialog.Builder(c).setTitle("Metro accent")
+            L.Builder(c).setTitle("Metro accent")
                 .setSingleChoiceItems(keys.map { it.replaceFirstChar { ch -> ch.uppercase() } }.toTypedArray(), keys.indexOf(Metro.accentKey(c))) { d, w ->
                     Store.prefs(c).edit().putString(Metro.ACCENT, keys[w]).apply(); d.dismiss(); rebuildKeep()
                 }.setNegativeButton("Cancel", null).show()
@@ -2189,11 +2194,19 @@ class LauncherSettingsActivity : Activity() {
         row(pk, "Style", if (HomePrefs.glass(c)) "Liquid Glass · frosted panels over the artwork" else "Standard (original)", chevron(),
             step = { _ -> Store.prefs(c).edit().putString("ui_style", if (HomePrefs.glass(c)) "standard" else "glass").apply() }) {
             val keys = listOf("standard", "glass")
-            AlertDialog.Builder(c).setTitle("Style")
+            L.Builder(c).setTitle("Style")
                 .setSingleChoiceItems(arrayOf("Standard — solid black panels (original)",
                     "Liquid Glass — the artwork melts into frosted glass, glass tiles and buttons"),
                     if (HomePrefs.glass(c)) 1 else 0) { d, w ->
                     Store.prefs(c).edit().putString("ui_style", keys[w]).apply(); d.dismiss(); rebuildKeep()
+                }.setNegativeButton("Cancel", null).show()
+        }
+        row(pk, "Language", L.name(c), chevron()) {
+            val langs = L.LANGS
+            L.Builder(c).setTitle("Language")
+                .setSingleChoiceItems(langs.map { it.second }.toTypedArray(), langs.indexOfFirst { it.first == L.current(c) }.coerceAtLeast(0)) { d, w ->
+                    d.dismiss(); if (langs[w].first == L.current(c)) return@setSingleChoiceItems
+                    L.set(c, langs[w].first); recreate()
                 }.setNegativeButton("Cancel", null).show()
         }
         toggle(pk, "English over XGIMI settings", "Reads XGIMI's Chinese menus and shows English on top (about 1–2 s after each press). Only while XGIMI Settings is open.", LiveEnglish.enabled(c)) { LiveEnglish.setEnabled(c, it) }
@@ -2201,14 +2214,14 @@ class LauncherSettingsActivity : Activity() {
         row(pk, "Play opening animation", "See it now", chevron()) { startActivity(Intent(c, HomeActivity::class.java).putExtra("play_intro", true).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
         row(pk, "Weather", Weather.place(c)?.let { "$it · temperature, sky and sunrise/sunset next to the clock (Open-Meteo)" } ?: "Off · choose your city", chevron()) {
             val input = android.widget.EditText(c).apply { hint = "City, e.g. Pune"; setSingleLine(); setText(Weather.place(c)?.substringBefore(",") ?: "") }
-            val b = AlertDialog.Builder(c).setTitle("Weather for").setView(android.widget.FrameLayout(c).apply { setPadding(dp(24), dp(8), dp(24), 0); addView(input) })
+            val b = L.Builder(c).setTitle("Weather for").setView(android.widget.FrameLayout(c).apply { setPadding(dp(24), dp(8), dp(24), 0); addView(input) })
                 .setPositiveButton("Search") { _, _ ->
                     val q = input.text.toString().trim(); if (q.isEmpty()) return@setPositiveButton
                     Thread {
                         val found = Weather.search(q)
                         runOnUiThread {
                             if (found.isEmpty()) { Ui.toast(c, "No city called \"$q\" — check the spelling or the internet"); return@runOnUiThread }
-                            AlertDialog.Builder(c).setTitle("Which one?").setItems(found.map { it.name }.toTypedArray()) { _, w ->
+                            L.Builder(c).setTitle("Which one?").setItems(found.map { it.name }.toTypedArray()) { _, w ->
                                 Weather.set(c, found[w]); Ui.toast(c, "Weather: ${found[w].name}"); rebuildKeep()
                             }.setNegativeButton("Cancel", null).show()
                         }
@@ -2220,7 +2233,7 @@ class LauncherSettingsActivity : Activity() {
         row(pk, "Motion", Motion.STYLES[Motion.style(c)] + " · how Home moves when you press a button", chevron(),
             step = { d -> Motion.set(c, Motion.KEY, cyc(Motion.STYLES.keys.toList(), Motion.style(c), d)) }) {
             val keys = Motion.STYLES.keys.toList()
-            AlertDialog.Builder(c).setTitle("Motion")
+            L.Builder(c).setTitle("Motion")
                 .setSingleChoiceItems(arrayOf("Classic — the original look", "Smooth — softer easing, text glides in, rows rise in",
                     "Cinematic — smooth + artwork push-in and cards swing in from the side", "Off — no animation (fastest)"), keys.indexOf(Motion.style(c))) { d, w ->
                     Motion.set(c, Motion.KEY, keys[w]); d.dismiss(); rebuildKeep()
@@ -2229,14 +2242,14 @@ class LauncherSettingsActivity : Activity() {
         row(pk, "Focus style", Motion.FOCUS_STYLES[Motion.focusStyle(c)] + "", chevron(),
             step = { d -> Motion.set(c, Motion.FOCUS, cyc(Motion.FOCUS_STYLES.keys.toList(), Motion.focusStyle(c), d)) }) {
             val keys = Motion.FOCUS_STYLES.keys.toList()
-            AlertDialog.Builder(c).setTitle("Selected card looks like")
+            L.Builder(c).setTitle("Selected card looks like")
                 .setSingleChoiceItems(keys.map { Motion.FOCUS_STYLES[it] }.toTypedArray(), keys.indexOf(Motion.focusStyle(c))) { d, w ->
                     Motion.set(c, Motion.FOCUS, keys[w]); d.dismiss(); rebuildKeep()
                 }.setNegativeButton("Cancel", null).show()
         }
         row(pk, "Default setup", DefaultSetup.savedAt(c).takeIf { it > 0 }?.let { "Saved " + java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(it)) +
             " · layout, theme, app rows, remote buttons, motion" } ?: "Not saved yet", chevron()) {
-            AlertDialog.Builder(c).setTitle("Default setup")
+            L.Builder(c).setTitle("Default setup")
                 .setItems(arrayOf("Go back to the default setup", "Save how it is now as the default")) { _, w ->
                     if (w == 0) { if (DefaultSetup.restore(c)) Ui.toast(c, "Default setup restored") else Ui.toast(c, "No default saved yet") }
                     else { DefaultSetup.save(c); Ui.toast(c, "Saved as the default") }
@@ -2262,14 +2275,14 @@ class LauncherSettingsActivity : Activity() {
             XgimiScreensaver.OURS -> "Lanterna pictures (nature, aerial, art)"; else -> XgimiScreensaver.label(c, m) }
         row(pk, "When idle", idleName(idleMode) + if (idleMode == "off") "" else " · after $idleMin min without a button press", chevron()) {
             val modes = XgimiScreensaver.installed(c).map { it.first } + "picture_off" + "off"
-            AlertDialog.Builder(c).setTitle("When the projector is idle")
+            L.Builder(c).setTitle("When the projector is idle")
                 .setSingleChoiceItems(modes.map { idleName(it) }.toTypedArray(), modes.indexOf(idleMode)) { d, w ->
                     d.dismiss(); applyIdle(modes[w], idleMin)
                 }.setNegativeButton("Cancel", null).show()
         }
         if (idleMode != "off") row(pk, "Idle timer", "$idleMin minutes" + if (idleMode == "picture_off") " (only when nothing is playing)" else "", chevron()) {
             val ch = listOf(2, 5, 10, 15, 30, 60)
-            AlertDialog.Builder(c).setTitle("Start after")
+            L.Builder(c).setTitle("Start after")
                 .setSingleChoiceItems(ch.map { if (it < 60) "$it minutes" else "1 hour" }.toTypedArray(), ch.indexOf(idleMin)) { d, w ->
                     d.dismiss(); applyIdle(idleMode, ch[w])
                 }.setNegativeButton("Cancel", null).show()
@@ -2278,7 +2291,7 @@ class LauncherSettingsActivity : Activity() {
             row(pk, "Pictures", Screensaver.kindsLabel(c), chevron()) {
                 val keys = Screensaver.KINDS.keys.toList()
                 val on = keys.map { it in Screensaver.kinds(c) }.toBooleanArray()
-                AlertDialog.Builder(c).setTitle("Show pictures of")
+                L.Builder(c).setTitle("Show pictures of")
                     .setMultiChoiceItems(keys.map { Screensaver.KINDS[it]!!.first }.toTypedArray(), on) { _, w, v -> on[w] = v }
                     .setPositiveButton("Save") { _, _ ->
                         val pick = keys.filterIndexed { i, _ -> on[i] }.toSet()
@@ -2294,7 +2307,7 @@ class LauncherSettingsActivity : Activity() {
         if (PauseCard.on(c)) row(pk, "Info card in apps", PauseCard.apps(c).filter { it !in PauseCard.offApps(c) }.joinToString { Discover.label(c, it) ?: it }.ifBlank { "None" }, chevron()) {
             val apps = PauseCard.apps(c)
             val on = apps.map { it !in PauseCard.offApps(c) }.toBooleanArray()
-            AlertDialog.Builder(c).setTitle("Show the info card in")
+            L.Builder(c).setTitle("Show the info card in")
                 .setMultiChoiceItems(apps.map { Discover.label(c, it) ?: it }.toTypedArray(), on) { _, w, v -> on[w] = v }
                 .setPositiveButton("Save") { _, _ -> PauseCard.setOffApps(c, apps.filterIndexed { i, _ -> !on[i] }.toSet()); rebuildKeep() }
                 .setNegativeButton("Cancel", null).show()
@@ -2337,7 +2350,7 @@ class LauncherSettingsActivity : Activity() {
         }
         row(k, "Time zone & clock", Clock.zoneLabel(c), chevron()) { startActivity(Intent(c, TimeActivity::class.java)) }
         row(k, "Reset home layout", "Favourites, order, names and hidden apps back to default", null) {
-            AlertDialog.Builder(c).setTitle("Reset home layout?")
+            L.Builder(c).setTitle("Reset home layout?")
                 .setMessage("Favourites, order, renamed and hidden apps go back to the defaults.")
                 .setPositiveButton("Reset") { _, _ -> Layout.reset(c); Ui.toast(c, "Layout reset"); rebuildKeep() }
                 .setNegativeButton("Cancel", null).show()
@@ -2348,7 +2361,7 @@ class LauncherSettingsActivity : Activity() {
         val c = this
         val k = card()
         val n = Rules.load(c).size
-        row(k, "Remap remote buttons", "$n mapping${if (n == 1) "" else "s"} · key service ${if (A11y.isRunning()) "running" else "off"}", chevron()) { startActivity(Intent(c, KeysActivity::class.java)) }
+        row(k, "Remap remote buttons", if (A11y.isRunning()) "Mappings: $n · key service running" else "Mappings: $n · key service off", chevron()) { startActivity(Intent(c, KeysActivity::class.java)) }
         row(k, "Button tester", "See the code each remote button sends", chevron()) { startActivity(Intent(c, KeyTestActivity::class.java)) }
         divider(k)
         row(k, "Tip", "Map a remote button to “Shortcut: Quick panel” to open it anywhere", null, onClick = null)
@@ -2376,7 +2389,7 @@ class LauncherSettingsActivity : Activity() {
             }, chevron()) {
             when {
                 VoicePack.inAssets(c) -> Unit
-                VoicePack.installed(c) -> AlertDialog.Builder(c).setTitle("Remove the offline voice pack?")
+                VoicePack.installed(c) -> L.Builder(c).setTitle("Remove the offline voice pack?")
                     .setMessage("Frees ${VoicePack.SIZE_MB} MB. Voice keeps working with an online key.")
                     .setPositiveButton("Remove") { _, _ -> VoicePack.remove(c); rebuildKeep() }.setNegativeButton("Cancel", null).show()
                 else -> {
@@ -2420,7 +2433,7 @@ class LauncherSettingsActivity : Activity() {
             addView(Ui.text(c, "Scan with your phone's camera", 16f, Ui.TEXT, medium = true).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, 0) })
             addView(Ui.text(c, "Or open http://${Mdns.HOST}:${PhoneRemote.PORT} (or $base) and enter code $code · valid for 3 minutes", 13f, Ui.SUBTLE).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
         }
-        AlertDialog.Builder(c).setTitle("Connect a phone").setView(box).setPositiveButton("Done") { _, _ -> rebuildKeep() }.show()
+        L.Builder(c).setTitle("Connect a phone").setView(box).setPositiveButton("Done") { _, _ -> rebuildKeep() }.show()
     }
 
     /** Settings → App actions: which app "YouTube" and "the web" mean, and how voice searches inside each app. */
@@ -2432,7 +2445,7 @@ class LauncherSettingsActivity : Activity() {
             step = { d -> AppActions.youtubeApps(c).takeIf { it.isNotEmpty() }?.let { AppActions.setYoutubeApp(c, cyc(it, yt, d)) } }) {
             val list = AppActions.youtubeApps(c)
             if (list.isEmpty()) { Ui.toast(c, "No app that plays YouTube links"); return@row }
-            AlertDialog.Builder(c).setTitle("“YouTube” means")
+            L.Builder(c).setTitle("“YouTube” means")
                 .setSingleChoiceItems(list.map { AppActions.label(c, it) }.toTypedArray(), list.indexOf(yt)) { d, w -> AppActions.setYoutubeApp(c, list[w]); d.dismiss(); rebuildKeep() }
                 .setNegativeButton("Cancel", null).show()
         }
@@ -2442,7 +2455,7 @@ class LauncherSettingsActivity : Activity() {
             step = { d -> AppActions.browsers(c).takeIf { it.isNotEmpty() }?.let { AppActions.setBrowser(c, cyc(it, br, d)) } }) {
             val list = AppActions.browsers(c)
             if (list.isEmpty()) { Ui.toast(c, "No web browser installed"); return@row }
-            AlertDialog.Builder(c).setTitle("Web browser")
+            L.Builder(c).setTitle("Web browser")
                 .setSingleChoiceItems(list.map { AppActions.label(c, it) }.toTypedArray(), list.indexOf(br)) { d, w -> AppActions.setBrowser(c, list[w]); d.dismiss(); rebuildKeep() }
                 .setNegativeButton("Cancel", null).show()
         }
@@ -2457,7 +2470,7 @@ class LauncherSettingsActivity : Activity() {
             else instOn.joinToString { it.second }, chevron()) {
             if (inst.isEmpty()) { Ui.toast(c, "No installed app asks to install apps"); return@row }
             val checked = inst.map { p -> instOn.any { it.first == p.first } }.toBooleanArray()
-            AlertDialog.Builder(c).setTitle("Can install apps and updates")
+            L.Builder(c).setTitle("Can install apps and updates")
                 .setMultiChoiceItems(inst.map { it.second }.toTypedArray(), checked) { _, w, v -> checked[w] = v }
                 .setPositiveButton("Save") { _, _ ->
                     val changes = inst.indices.filter { i -> checked[i] != instOn.any { it.first == inst[i].first } }
@@ -2493,7 +2506,7 @@ class LauncherSettingsActivity : Activity() {
             "off" to "No search, just open the app",
         )
         val cur = if (AppActions.isAuto(c, pkg)) 0 else opts.indexOfFirst { it.first == AppActions.method(c, pkg) }.let { if (it < 0) 5 else it }
-        AlertDialog.Builder(c).setTitle("Search in $label")
+        L.Builder(c).setTitle("Search in $label")
             .setSingleChoiceItems(opts.map { it.second }.toTypedArray(), cur) { d, w ->
                 d.dismiss()
                 if (opts[w].first != "custom") { AppActions.setMethod(c, pkg, opts[w].first); rebuildKeep(); return@setSingleChoiceItems }
@@ -2501,7 +2514,7 @@ class LauncherSettingsActivity : Activity() {
                     setSingleLine(); hint = "https://example.com/search?q={q}"
                     setText(AppActions.method(c, pkg).takeIf { it.startsWith("link:") }?.removePrefix("link:") ?: "")
                 }
-                AlertDialog.Builder(c).setTitle("Link for $label").setMessage("{q} is replaced by what you say.").setView(input)
+                L.Builder(c).setTitle("Link for $label").setMessage("{q} is replaced by what you say.").setView(input)
                     .setPositiveButton("Save") { _, _ ->
                         val v = input.text.toString().trim()
                         if ("{q}" in v) { AppActions.setMethod(c, pkg, "link:$v"); rebuildKeep() } else Ui.toast(c, "The link needs {q}")
@@ -2539,7 +2552,7 @@ class LauncherSettingsActivity : Activity() {
         row(k, "Country", Region.name(c) + (if (Region.chosen(c)) "" else " · from your time zone") +
             " · Trending in ${Region.name(c)} rows, YouTube region and voice hints", chevron()) {
             val codes = listOf(Region.OFF) + Region.all(c)
-            AlertDialog.Builder(c).setTitle("Country")
+            L.Builder(c).setTitle("Country")
                 .setSingleChoiceItems(codes.map { if (it == Region.OFF) "Off — no local trending rows" else Region.name(it) }.toTypedArray(),
                     codes.indexOf(Region.code(c))) { d, w -> Region.set(c, codes[w]); d.dismiss(); rebuildKeep() }
                 .setNegativeButton("Cancel", null).show()
@@ -2547,7 +2560,7 @@ class LauncherSettingsActivity : Activity() {
         divider(k)
         row(k, "TMDB key", Discover.mask(Discover.tmdbKey(c)) + " · free: themoviedb.org → Settings → API", pillButton("Type") {
             val input = EditText(c).apply { setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD }
-            AlertDialog.Builder(c).setTitle("TMDB API key (v3) or read token").setView(input)
+            L.Builder(c).setTitle("TMDB API key (v3) or read token").setView(input)
                 .setPositiveButton("Save") { _, _ -> Discover.setTmdb(c, input.text.toString()); Discover.clearCache(c); rebuildKeep() }
                 .setNegativeButton("Cancel", null).show()
         }, onClick = null)
@@ -2563,7 +2576,7 @@ class LauncherSettingsActivity : Activity() {
                 else startActivity(Intent(c, TraktLoginActivity::class.java))
             }, onClick = null)
         val nHidden = Discover.hidden(c).size
-        if (nHidden > 0) row(k, "Hidden from Continue watching", "$nHidden title${if (nHidden == 1) "" else "s"} (hold OK on a card to hide)",
+        if (nHidden > 0) row(k, "Hidden from Continue watching", "Titles: $nHidden (hold OK on a card to hide)",
             pillButton("Show again") { Discover.unhideAll(c); Ui.toast(c, "They'll be back next time you open Home"); rebuildKeep() }, onClick = null)
         row(k, "Refresh now", "Rows refresh by themselves every 3 hours", pillButton("Refresh") { Discover.clearCache(c); Ui.toast(c, "Will refresh next time you open Home") }, onClick = null)
     }
@@ -2611,7 +2624,7 @@ class LauncherSettingsActivity : Activity() {
         val c = this
         if (!AppStore.canInstall(c)) { Ui.toast(c, "Allow Lanterna to install apps first (top of this page)"); return }
         val msg = Ui.text(c, "Downloading ${app.name}…", 15f, Ui.TEXT).apply { setPadding(dp(24), dp(20), dp(24), dp(20)) }
-        val dlg = AlertDialog.Builder(c).setTitle(app.name).setView(msg).setCancelable(false).create()
+        val dlg = L.Builder(c).setTitle(app.name).setView(msg).setCancelable(false).create()
         dlg.show()
         Thread {
             val res = runCatching {
@@ -2621,7 +2634,7 @@ class LauncherSettingsActivity : Activity() {
             }
             runOnUiThread {
                 dlg.dismiss()
-                res.exceptionOrNull()?.let { AlertDialog.Builder(c).setTitle("Not installed").setMessage(it.message ?: "Something went wrong").setPositiveButton("OK", null).show() }
+                res.exceptionOrNull()?.let { L.Builder(c).setTitle("Not installed").setMessage(it.message ?: "Something went wrong").setPositiveButton("OK", null).show() }
             }
         }.start()
     }
@@ -2643,7 +2656,7 @@ class LauncherSettingsActivity : Activity() {
                 val sec = EditText(c).apply { setSingleLine(); hint = "GOCSPX-…"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD }
                 box.addView(Ui.text(c, "Client ID", 13f, Ui.SUBTLE)); box.addView(id)
                 box.addView(Ui.text(c, "Client secret (leave empty to keep)", 13f, Ui.SUBTLE).apply { setPadding(0, dp(10), 0, 0) }); box.addView(sec)
-                AlertDialog.Builder(c).setTitle("Google OAuth client").setView(box)
+                L.Builder(c).setTitle("Google OAuth client").setView(box)
                     .setPositiveButton("Save") { _, _ -> YouTube.setClient(c, id.text.toString(), sec.text.toString().ifBlank { YouTube.clientSecret(c) }); rebuildKeep() }
                     .setNegativeButton("Cancel", null).show()
             }, onClick = null)
@@ -2674,7 +2687,7 @@ class LauncherSettingsActivity : Activity() {
     private fun askKey() {
         val c = this
         val input = EditText(c).apply { setSingleLine(); hint = "gsk_…"; inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD }
-        AlertDialog.Builder(c).setTitle("Online voice API key").setView(input)
+        L.Builder(c).setTitle("Online voice API key").setView(input)
             .setPositiveButton("Save") { _, _ ->
                 val k = input.text.toString().trim()
                 if (k.isNotEmpty()) { CloudSpeech.setKey(c, k); CloudSpeech.setOn(c, true); Speech.release(); Ui.toast(c, "Online voice on") }
@@ -2689,7 +2702,7 @@ class LauncherSettingsActivity : Activity() {
         val model = EditText(c).apply { setSingleLine(); setText(CloudSpeech.model(c)) }
         box.addView(Ui.text(c, "Address (OpenAI-style, ends in /v1)", 13f, Ui.SUBTLE)); box.addView(base)
         box.addView(Ui.text(c, "Model", 13f, Ui.SUBTLE).apply { setPadding(0, dp(10), 0, 0) }); box.addView(model)
-        AlertDialog.Builder(c).setTitle("Online voice service").setView(box)
+        L.Builder(c).setTitle("Online voice service").setView(box)
             .setPositiveButton("Save") { _, _ -> CloudSpeech.setService(c, base.text.toString(), model.text.toString()); rebuildKeep() }
             .setNeutralButton("Groq default") { _, _ -> CloudSpeech.setService(c, CloudSpeech.DEFAULT_BASE, CloudSpeech.DEFAULT_MODEL); rebuildKeep() }
             .setNegativeButton("Cancel", null).show()
@@ -2702,14 +2715,14 @@ class LauncherSettingsActivity : Activity() {
         row(k, "ADB (network debugging)", if (AdbState.enabled(c)) "On — reachable on your Wi-Fi" else "Off", chevron()) { startActivity(Intent(c, AdbActivity::class.java)) }
         row(k, "Help support your model", "Collect what's needed to support another XGIMI model", chevron()) { startActivity(Intent(c, ModelInfoActivity::class.java)) }
         row(k, "About", "Lanterna ${packageManager.getPackageInfo(packageName, 0).versionName} · free and open source", chevron()) {
-            AlertDialog.Builder(c).setTitle("Lanterna")
+            L.Builder(c).setTitle("Lanterna")
                 .setMessage("A clean English home screen and tools for the XGIMI RS 30 Ultra Max. Everything it changes is reversible under Restore & undo." +
                     (if (Project.SOURCE_URL.isNotEmpty()) "\n\nSource: ${Project.SOURCE_URL}" else ""))
                 .setPositiveButton("OK", null).show()
         }
         toggle(k, "Diagnostics", "Keeps small trace files for bug reports (Android/data/app.lanterna/files). Off normally.", Diagnostics.on.also { Diagnostics.load(c) }) { Diagnostics.set(c, it) }
         row(k, "Credits & notices", "TMDB, speech model, libraries", chevron()) {
-            AlertDialog.Builder(c).setTitle("Credits").setMessage(Project.CREDITS).setPositiveButton("OK", null).show()
+            L.Builder(c).setTitle("Credits").setMessage(Project.CREDITS).setPositiveButton("OK", null).show()
         }
         if (Project.DONATE_URL.isNotEmpty() || Project.UPI_ID.isNotEmpty()) row(k, "Support Lanterna", "Scan with your phone to chip in · thank you", chevron()) {
             val box = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER; setPadding(dp(20), dp(12), dp(20), 0) }
@@ -2721,7 +2734,7 @@ class LauncherSettingsActivity : Activity() {
             }
             if (Project.DONATE_URL.isNotEmpty()) qr("Ko-fi · card or PayPal", Project.DONATE_URL)
             if (Project.UPI_ID.isNotEmpty()) qr("UPI (India)", "upi://pay?pa=${Project.UPI_ID}&pn=Lanterna&cu=INR")
-            AlertDialog.Builder(c).setTitle("Support Lanterna").setView(box).setPositiveButton("Close", null).show()
+            L.Builder(c).setTitle("Support Lanterna").setView(box).setPositiveButton("Close", null).show()
         }
     }
 
@@ -2735,7 +2748,7 @@ class LauncherSettingsActivity : Activity() {
         val last = Backup.local(c)
         row(b, "Restore settings", last?.let { "Last backup: " + Backup.describe(it) } ?: "No backup here yet. After a reinstall, restore from the phone remote's menu.", chevron()) {
             val o = Backup.local(c) ?: run { Ui.toast(c, "No backup found"); return@row }
-            AlertDialog.Builder(c).setTitle("Restore settings?").setMessage("Restores ${Backup.describe(o)}. Settings not in the backup stay as they are.")
+            L.Builder(c).setTitle("Restore settings?").setMessage("Restores ${Backup.describe(o)}. Settings not in the backup stay as they are.")
                 .setPositiveButton("Restore") { _, _ -> Ui.toast(c, "Restored ${Backup.restore(c, o)} settings"); rebuildKeep() }
                 .setNegativeButton("Cancel", null).show()
         }
@@ -2757,7 +2770,7 @@ class LauncherSettingsActivity : Activity() {
     }
 
     private fun restoreXgimi() {
-        AlertDialog.Builder(this).setTitle("Restore XGIMI launcher?")
+        L.Builder(this).setTitle("Restore XGIMI launcher?")
             .setMessage("Hands the Home button back to XGIMI's default (Chinese) launcher. Lanterna stays installed; you can switch back here anytime.")
             .setPositiveButton("Restore XGIMI") { _, _ ->
                 val home = Setup.STEPS.first { it.id == "home" }
@@ -2770,7 +2783,7 @@ class LauncherSettingsActivity : Activity() {
         val c = this
         val list = HomeRole.candidates(c)
         val labels = list.map { it.second } + "Ask me every time (Android's chooser)"
-        AlertDialog.Builder(c).setTitle("Default home app")
+        L.Builder(c).setTitle("Default home app")
             .setItems(labels.toTypedArray()) { _, i ->
                 if (i == list.size) {
                     runShellThen("Home app", listOf(HomeRole.ASK_CMD)) { HomeRole.showChooser(c) }
@@ -2785,7 +2798,7 @@ class LauncherSettingsActivity : Activity() {
     private fun pickShortcutTiles() {
         val list = Shortcuts.available(this).filter { it.id !in setOf("language", "keys", "xgimi_home") }
         val checked = list.map { Layout.isFav(this, "sc:${it.id}") }.toBooleanArray()
-        AlertDialog.Builder(this).setTitle("Shortcut tiles on Home")
+        L.Builder(this).setTitle("Shortcut tiles on Home")
             .setMultiChoiceItems(list.map { it.label }.toTypedArray(), checked) { _, i, on -> checked[i] = on }
             .setPositiveButton("Save") { _, _ ->
                 list.forEachIndexed { i, s -> if (Layout.isFav(this, "sc:${s.id}") != checked[i]) Layout.toggleFav(this, "sc:${s.id}") }

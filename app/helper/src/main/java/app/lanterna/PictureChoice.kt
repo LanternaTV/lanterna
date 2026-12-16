@@ -60,7 +60,7 @@ class PictureChoiceActivity : Activity() {
         val app = applicationContext
         finish()
         // XGIMI's pop-up opens over whatever was playing, once this card is gone.
-        h.postDelayed({ s.launch(app)?.let { Toast.makeText(app, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
+        h.postDelayed({ s.launch(app)?.let { L.toast(app, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {

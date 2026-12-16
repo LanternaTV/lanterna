@@ -25,6 +25,10 @@ decided. Lanterna began as a fix for one of these projectors and grew into a who
 English, puts your YouTube and continue-watching on Home, and lets every remote button do what you want. Nothing is
 rooted or flashed, the firmware stays untouched so official updates keep working, and everything can be undone.
 
+**Not only English.** Lanterna's own screens, the phone remote and the overlay on XGIMI's menus also come in Deutsch,
+Français, Español, Italiano, Português, Nederlands and Polski (Settings → Home screen → Language, or 🌐 on the first setup
+page). The translations are machine-made; corrections are welcome in [`i18n/`](i18n/). Voice commands stay English.
+
 
 <p align="center"><img src="docs/assets/shots/cinema.webp" alt="Cinema home screen" width="820"></p>
 

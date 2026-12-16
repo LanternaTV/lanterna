@@ -64,7 +64,7 @@ class KeysActivity : Page() {
         rules.forEach { r ->
             val text = "${keyName(r.keyCode)}  →  ${r.short.label}" + (r.long?.let { "   |  hold → ${it.label}" } ?: "")
             button(text) {
-                AlertDialog.Builder(this).setTitle(keyName(r.keyCode))
+                L.Builder(this).setTitle(keyName(r.keyCode))
                     .setItems(arrayOf("Change", "Delete")) { _, which ->
                         if (which == 0) pickActions(r.keyCode) else { Rules.remove(this, r.keyCode); refresh() }
                     }.show()
@@ -75,7 +75,7 @@ class KeysActivity : Page() {
 
     private fun captureKey() {
         KeyRemapService.passThrough = true
-        val dialog = AlertDialog.Builder(this)
+        val dialog = L.Builder(this)
             .setTitle("Press the remote button to remap")
             .setMessage("Arrows and OK keep working for moving around. Use the Cancel button to stop.")
             .setNegativeButton("Cancel", null)
@@ -102,7 +102,7 @@ class KeysActivity : Page() {
     }
 
     private fun pick(title: String, actions: List<Action>, done: (Action) -> Unit) {
-        AlertDialog.Builder(this).setTitle(title)
+        L.Builder(this).setTitle(title)
             .setItems(actions.map { it.label }.toTypedArray()) { _, i -> done(actions[i]) }
             .setNegativeButton("Cancel", null).show()
     }

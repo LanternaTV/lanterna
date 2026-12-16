@@ -114,7 +114,17 @@ class SetupFlowActivity : Activity() {
         buttons(
             "Start" to { go(1) },
             "Skip for now" to { skipAll() },
+            // In its own name, so someone who doesn't read English finds it.
+            "🌐  " + L.name(this) to { pickLanguage() },
         )
+    }
+
+    private fun pickLanguage() {
+        val langs = L.LANGS
+        L.Builder(this).setTitle("Language")
+            .setSingleChoiceItems(langs.map { it.second }.toTypedArray(), langs.indexOfFirst { it.first == L.current(this) }.coerceAtLeast(0)) { d, w ->
+                d.dismiss(); if (langs[w].first != L.current(this)) { L.set(this, langs[w].first); recreate() }
+            }.show()
     }
 
     private fun essentials() {

@@ -77,7 +77,7 @@ object Keystone {
 
     /** Confirm, run in the background, toast the result. */
     fun confirmRemove(a: Activity, after: (() -> Unit)? = null) {
-        AlertDialog.Builder(a)
+        L.Builder(a)
             .setTitle("Remove keystone?")
             .setMessage("Puts the picture back to a plain rectangle (digital keystone only).\n\n" +
                 "The lens, zoom and focus motors are not touched. To bring keystone back, run XGIMI's correction again " +
@@ -304,7 +304,7 @@ class XgimiEnglishActivity : Activity() {
             info.addView(Ui.text(this, it, 14f, 0xFFC4C4C4.toInt()).apply { setLineSpacing(0f, 1.2f) })
         }
         if (r.optInt("geo") == 1) info.addView(Ui.text(this, "Moves the picture (lens, focus or keystone)", 13f, 0xFFE0A040.toInt()).apply { setPadding(0, dp(18), 0, 0) })
-        if (r.has("open")) info.addView(Ui.text(this, "OK opens it  ·  hold OK to ${if (pinKey(r) in pins()) "unpin" else "pin"}", 12f, 0xFF5E5E5E.toInt()).apply { setPadding(0, dp(22), 0, 0) })
+        if (r.has("open")) info.addView(Ui.text(this, if (pinKey(r) in pins()) "OK opens it  ·  hold OK to unpin" else "OK opens it  ·  hold OK to pin", 12f, 0xFF5E5E5E.toInt()).apply { setPadding(0, dp(22), 0, 0) })
     }
 
     private fun header(title: String, sub: String) {

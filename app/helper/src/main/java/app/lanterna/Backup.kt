@@ -120,7 +120,7 @@ object Uninstall {
     }.getOrDefault(false)
 
     fun confirm(a: android.app.Activity, pkg: String, label: String) {
-        android.app.AlertDialog.Builder(a).setTitle("Uninstall $label?")
+        L.Builder(a).setTitle("Uninstall $label?")
             .setMessage("Removes the app and its data from the projector. You'd need its APK to install it again.")
             .setPositiveButton("Uninstall") { _, _ ->
                 val app = a.applicationContext

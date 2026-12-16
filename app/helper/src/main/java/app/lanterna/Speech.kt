@@ -442,7 +442,7 @@ object Voice {
             ).apply { gravity = Gravity.BOTTOM or Gravity.START; x = dp(64); y = dp(40) }
             // A fade on the root (runs in this overlay window) and the text easing up a little.
             root.alpha = 0f
-            runCatching { wm.addView(root, lp); view = root; addedAt = SystemClock.uptimeMillis() }
+            runCatching { wm.addView(root, lp); L.hook(root); view = root; addedAt = SystemClock.uptimeMillis() }
             root.animate().alpha(1f).setDuration(180).start()
             col.translationY = dp(8).toFloat()
             col.animate().translationY(0f).setDuration(260).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
@@ -479,7 +479,7 @@ object Voice {
                 PixelFormat.TRANSLUCENT,
             ).apply { gravity = Gravity.TOP }
             root.alpha = 0f
-            runCatching { wm.addView(root, lp); view = root; addedAt = SystemClock.uptimeMillis() }
+            runCatching { wm.addView(root, lp); L.hook(root); view = root; addedAt = SystemClock.uptimeMillis() }
             root.animate().alpha(1f).setDuration(220).start()
             col.translationY = -dp(10).toFloat()
             col.animate().translationY(0f).setDuration(260).setInterpolator(android.view.animation.DecelerateInterpolator()).start()

@@ -243,7 +243,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
         fun name(i: Int) = when (opts[i]) { 0 -> "off"; -1 -> "after this"; else -> "${opts[i]} min" }
         lateinit var sleepVal: TextView
         val sl = chip("q:sleep", "sleep", left?.let { "$it min left" } ?: name(cur), step = null) {
-            android.app.AlertDialog.Builder(a).setTitle("Sleep timer")
+            L.Builder(a).setTitle("Sleep timer")
                 .setSingleChoiceItems(opts.indices.map { name(it).replaceFirstChar { ch -> ch.uppercase() } }.toTypedArray(), cur) { d, w ->
                     applySleep(opts[w]); sleepVal.text = name(w); d.dismiss()
                 }.setNegativeButton("Cancel", null).show()
@@ -454,7 +454,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
         fun name(i: Int) = when (opts[i]) { 0 -> "Off"; -1 -> "After this"; else -> "${opts[i]} min" }
         lateinit var sv: TextView
         val sl = gChip("q:sleep", "Sleep", left?.let { "$it min left" } ?: name(cur), cw, step = null) {
-            android.app.AlertDialog.Builder(a).setTitle("Sleep timer")
+            L.Builder(a).setTitle("Sleep timer")
                 .setSingleChoiceItems(opts.indices.map { name(it) }.toTypedArray(), cur) { d, w -> applySleep(opts[w]); sv.text = name(w); d.dismiss() }
                 .setNegativeButton("Cancel", null).show()
         }
@@ -664,13 +664,13 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
         }
     }.getOrDefault("speaker")
 
-    private fun toast(m: String) = Toast.makeText(a.applicationContext, m, Toast.LENGTH_SHORT).show()
+    private fun toast(m: String) = L.toast(a.applicationContext, m, Toast.LENGTH_SHORT).show()
 
     /** XGIMI's own pop-up opens over whatever was playing, so the panel closes first. */
     private fun shortcut(id: String) {
         val s = Shortcuts.find(c, id) ?: run { toast("Not available"); return }
         a.finish(); a.overridePendingTransition(0, 0)
-        handler.postDelayed({ s.launch(a.applicationContext)?.let { Toast.makeText(a.applicationContext, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
+        handler.postDelayed({ s.launch(a.applicationContext)?.let { L.toast(a.applicationContext, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
     }
 
     /** Thin progress bar (volume). */

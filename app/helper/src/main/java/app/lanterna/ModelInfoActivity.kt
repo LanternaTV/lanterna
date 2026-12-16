@@ -50,11 +50,11 @@ class ModelInfoActivity : Page() {
 
         heading("2 · REMOTE BUTTONS")
         val n = ModelInfo.keys.count { !it.startsWith(" ") }
-        note(if (n > 0) "✓ $n button${if (n == 1) "" else "s"} recorded." else "Press each button once so Lanterna can see what it sends.")
+        note(if (n > 0) "✓ Buttons recorded: $n" else "Press each button once so Lanterna can see what it sends.")
         button(if (n > 0) "Record again" else "Record remote buttons") { ModelInfo.startKeys(c); ui.post(tick) }
 
         heading("3 · XGIMI SETTINGS PAGES")
-        note(if (ModelInfo.pages > 0) "✓ ${ModelInfo.pages} page${if (ModelInfo.pages == 1) "" else "s"} captured." else
+        note(if (ModelInfo.pages > 0) "✓ Pages captured: ${ModelInfo.pages}" else
             "Opens XGIMI's settings. Move around the pages you use (picture, sound, projection, input, system) and Lanterna " +
                 "saves the text and a picture of each one. Skip Wi-Fi and account pages. Press Home when you're done.")
         button(if (ModelInfo.pages > 0) "Capture more pages" else "Capture settings pages") {

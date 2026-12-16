@@ -95,12 +95,12 @@ abstract class Page : Activity() {
         body.addView(this)
     }
 
-    fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+    fun toast(msg: String) = L.toast(this, msg, Toast.LENGTH_LONG).show()
 
     /** Show an error dialog if [error] is non-null, else a short confirmation. */
     fun report(error: String?, ok: String) {
         if (error == null) toast(ok)
-        else AlertDialog.Builder(this).setTitle("Didn't work").setMessage(error).setPositiveButton("OK", null).show()
+        else L.Builder(this).setTitle("Didn't work").setMessage(error).setPositiveButton("OK", null).show()
     }
 
     private fun firstFocusable(v: View): View? {

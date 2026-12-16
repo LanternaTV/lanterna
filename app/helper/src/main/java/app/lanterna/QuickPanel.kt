@@ -314,7 +314,7 @@ class QuickPanelActivity : Activity() {
         if (s == null) { Ui.toast(this, "Not available"); return }
         // Close first so XGIMI's pop-up opens over whatever was playing, not over this panel.
         finish()
-        handler.postDelayed({ s.launch(applicationContext)?.let { Toast.makeText(applicationContext, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
+        handler.postDelayed({ s.launch(applicationContext)?.let { L.toast(applicationContext, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
@@ -400,12 +400,12 @@ object SleepTimer {
         val svc = KeyRemapService.instance
         if (svc != null) {
             if (!svc.performGlobalAction(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN))
-                Toast.makeText(c, "Sleep failed — press Power on the remote", Toast.LENGTH_LONG).show()
+                L.toast(c, "Sleep failed — press Power on the remote", Toast.LENGTH_LONG).show()
             return
         }
         if (attempt == 0) A11y.setEnabled(c, true)
         if (attempt < 6) Handler(Looper.getMainLooper()).postDelayed({ sleepNow(c, attempt + 1) }, 500)
-        else Toast.makeText(c, "Sleep needs the key remapper service; turn it on in Home settings → Remote buttons", Toast.LENGTH_LONG).show()
+        else L.toast(c, "Sleep needs the key remapper service; turn it on in Home settings → Remote buttons", Toast.LENGTH_LONG).show()
     }
 }
 

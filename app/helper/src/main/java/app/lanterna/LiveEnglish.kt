@@ -51,12 +51,15 @@ object LiveEnglish {
 
     private fun norm(s: String) = s.replace(Regex("[\\s·:：()（）>›》〉〈《<‹]"), "").lowercase()
 
+    private var dictLang = ""
     private fun load(c: Context) {
-        if (dict.isNotEmpty()) return
+        L.init(c)
+        if (dict.isNotEmpty() && dictLang == L.code) return
+        dictLang = L.code; byLength = emptyList()
         log = java.io.File(c.getExternalFilesDir(null), "live.log").also { if (it.length() > 300_000) it.delete() }
         dict = runCatching {
             val j = JSONObject(c.assets.open("xgimi_zh_en.json").bufferedReader().readText())
-            j.keys().asSequence().associate { norm(it) to j.getString(it) }
+            j.keys().asSequence().associate { norm(it) to L.t(j.getString(it)) }   // English, or the chosen language
         }.getOrDefault(emptyMap())
     }
 
@@ -259,11 +262,13 @@ object LiveEnglish {
             out += Item(RectF(box.left - 3f, box.top - 3f, box.right + 3f, box.bottom + 3f), hit.first, bg, fg, bl.first().second.height() * 0.72f, wrap = true)
             bl.forEach { done += it.second }
         }
-        val cjk = lines.filter { isCjk(it.first) && it.second !in done }
+        // Another language chosen: XGIMI's own English labels are translated too (exact matches only).
+        fun foreign(t: String) = L.on && !isCjk(t) && t.count { it.isLetter() } >= 3 && L.t(t.trim()) != t.trim()
+        val cjk = lines.filter { (isCjk(it.first) || foreign(it.first)) && it.second !in done }
         val used = HashMap<Rect, String>()   // line box → Chinese phrase it was translated from
         for ((txt, r1) in cjk.sortedBy { it.second.top }) {
             var r0 = r1
-            var hit = lookup(txt)
+            var hit = if (!isCjk(txt)) L.t(txt.trim()) to norm(txt) else lookup(txt)
             if (hit == null && words[r1]?.any { !isCjk(it.first) } == true) {
                 // Mixed line ("Pixel 已连接"): translate and cover only its runs of Chinese words, leave the rest as it is.
                 val ws = words[r1]!!

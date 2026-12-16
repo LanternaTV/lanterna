@@ -205,7 +205,7 @@ object ModelInfo {
             runCatching { File(base.path + ".jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) } }
             runCatching { File(base.path + "-text.txt").writeText("screen: $lastWindow\n" + clean(text, false)) }
             bmp.recycle()
-            Toast.makeText(svc, "Lanterna saved page $n", Toast.LENGTH_SHORT).show()
+            L.toast(svc, "Lanterna saved page $n", Toast.LENGTH_SHORT).show()
             changed?.invoke()
         }
     }

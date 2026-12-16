@@ -38,9 +38,9 @@ object Clock {
     fun set24h(c: Context, on: Boolean) = Store.prefs(c).edit().putBoolean(H24, on).apply()
 
     fun time(c: Context): String = fmt(c, if (is24h(c)) "HH:mm" else "h:mm a")
-    fun date(c: Context): String = fmt(c, "EEEE, d MMMM")
+    fun date(c: Context): String = fmt(c, if (L.on) android.text.format.DateFormat.getBestDateTimePattern(L.locale(), "EEEEdMMMM") else "EEEE, d MMMM")
     private fun fmt(c: Context, p: String) =
-        SimpleDateFormat(p, Locale.ENGLISH).apply { timeZone = zone(c) }.format(Date())
+        SimpleDateFormat(p, L.locale()).apply { timeZone = zone(c) }.format(Date())
 
     /** "Kolkata · GMT+05:30" */
     fun zoneLabel(c: Context): String = label(zoneId(c))
@@ -113,7 +113,7 @@ class TimeActivity : Page() {
         val ids = TimeZone.getAvailableIDs()
             .filter { it.contains('/') && !it.startsWith("Etc/") && !it.startsWith("SystemV/") }
             .sorted()
-        AlertDialog.Builder(this).setTitle("Time zone")
+        L.Builder(this).setTitle("Time zone")
             .setItems(ids.map { "$it   (${Clock.label(it).substringAfter("· ")})" }.toTypedArray()) { _, i -> apply(ids[i]) }
             .setNegativeButton("Cancel", null).show()
     }

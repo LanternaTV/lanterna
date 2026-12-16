@@ -142,7 +142,7 @@ object PhoneRemote {
         }
         if (r.method == "GET" && (r.path == "/" || r.path == "/index.html")) {
             val html = svc.assets.open("remote.html").use { it.readBytes() }
-            return send(out, 200, "text/html; charset=utf-8", html)
+            return send(out, 200, "text/html; charset=utf-8", L.page(svc, String(html)).toByteArray())
         }
         if (r.method == "GET") when (r.path) {
             "/manifest.json" -> return send(out, 200, "application/manifest+json", MANIFEST.toByteArray())

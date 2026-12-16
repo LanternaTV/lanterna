@@ -30,7 +30,7 @@
   "url": "https://lanternatv.github.io/",
   "screenshot": ["https://lanternatv.github.io/assets/shots/cinema.webp?v=20261211c", "https://lanternatv.github.io/assets/shots/xgimi-page.webp?v=20261211c", "https://lanternatv.github.io/assets/shots/pick.webp?v=20261211c"],
   "description": "English home screen for the China-firmware XGIMI RS 30 Ultra Max: open-ended English voice commands (offline or online), Trakt continue watching that opens in Stremio or Nuvio, YouTube rows, a natural-language movie picker, remote button remapping, a quick panel, and English over XGIMI's Chinese settings. No root, every change reversible.",
-  "featureList": ["Open-ended English voice commands that search inside any app, offline or online", "Trakt continue watching on Home that opens in Stremio or Nuvio", "YouTube subscriptions, recommended and continue watching on Home", "Natural-language movie and show picker", "Country setting for local trending rows", "Walks XGIMI's settings menu to the chosen row using on-device OCR", "Live English overlay on XGIMI's Chinese settings", "Remote button remapping with short press and hold", "Quick panel with favourites", "Guided first-run setup", "Phone remote at lanterna.local", "Picture score and true 4K test patterns"]
+  "featureList": ["Open-ended English voice commands that search inside any app, offline or online", "Trakt continue watching on Home that opens in Stremio or Nuvio", "YouTube subscriptions, recommended and continue watching on Home", "Natural-language movie and show picker", "Country setting for local trending rows", "Walks XGIMI's settings menu to the chosen row using on-device OCR", "Live English overlay on XGIMI's Chinese settings", "Interface and overlay in German, French, Spanish, Italian, Portuguese, Dutch and Polish", "Remote button remapping with short press and hold", "Quick panel with favourites", "Guided first-run setup", "Phone remote at lanterna.local", "Picture score and true 4K test patterns"]
 }
 </script>
 <script type="application/ld+json">
@@ -43,6 +43,7 @@
     {"@type":"Question","name":"Does the XGIMI voice button work in English?","acceptedAnswer":{"@type":"Answer","text":"With Lanterna, yes. Hold the mic button and speak English. Recognition runs offline on the projector with an optional voice pack, or online with a free Groq key. Commands are open-ended: open or search inside any app, play or continue a title in Nuvio, switch HDMI, set sleep timers, open XGIMI pages."}},
     {"@type":"Question","name":"Can Lanterna show Trakt continue watching and open it in Stremio or Nuvio?","acceptedAnswer":{"@type":"Answer","text":"Yes. With a free Trakt app and sign-in, your in-progress movies and episodes appear on Home with progress. One press opens the exact episode in Stremio, or the show in Nuvio with its Resume button ready."}},
     {"@type":"Question","name":"Does Lanterna break XGIMI updates?","acceptedAnswer":{"@type":"Answer","text":"No. It is an ordinary app: it never modifies the system, never disables XGIMI apps and keeps an undo for every change it makes."}},
+    {"@type":"Question","name":"Does Lanterna work in other languages?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lanterna's screens, the phone remote and the overlay on XGIMI's Chinese settings come in English, German, French, Spanish, Italian, Portuguese, Dutch and Polish. Pick one under Settings → Home screen → Language. Voice commands are English only."}},
     {"@type":"Question","name":"Is Lanterna free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lanterna is free and open source under the GPL-3.0 licence, with no account, ads or tracking."}}
   ]
 }
@@ -427,7 +428,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
       <span class="badge">Live overlay</span>
       <h3>English painted over Chinese, as you move</h3>
       <p>After each press, Lanterna reads XGIMI's menu with on-device text recognition and draws colour-matched English right on top: labels, values, tooltips, even device names mixed with Chinese.</p>
-      <ul class="dots"><li>Runs on the projector; nothing leaves it</li><li>Only while XGIMI Settings is open</li><li>One switch to turn it off</li></ul>
+      <ul class="dots"><li>Runs on the projector; nothing leaves it</li><li>Only while XGIMI Settings is open</li><li>One switch to turn it off</li><li>Also in Deutsch, Français, Español, Italiano, Português, Nederlands and Polski</li></ul>
     </div>
     <div class="stack reveal d2">
       <div class="shot tilt"><img decoding="async" src="assets/shots/xgimi-menu.webp?v=20261211c" srcset="assets/shots/xgimi-menu-800.webp?v=20261211c 800w, assets/shots/xgimi-menu.webp?v=20261211c 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="XGIMI settings main menu shown in English by Lanterna's overlay"></div>
@@ -608,6 +609,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
   <details><summary>Can I remap the remote?</summary><p>Yes, every button the firmware delivers except the arrows and OK, on a short press and on a hold.</p></details>
   <details><summary>Do I need Trakt, TMDB or YouTube accounts?</summary><p>No. They're optional extras. Without them you still get the English home, settings help, voice, remapping and the quick panel.</p></details>
   <details><summary>Does it work on other XGIMI models?</summary><p>It's built and tested on the RS 30 Ultra Max with China firmware (Android 14). The home screen, voice and remapping should work on similar Android TV projectors; XGIMI-specific features depend on the firmware. If you own another model, <a href="https://github.com/LanternaTV/lanterna/blob/main/docs/NEW-MODEL.md" rel="noopener">here's how to help add it</a>: a short script collects what's needed.</p></details>
+  <details><summary>Does it work in other languages?</summary><p>Yes. Lanterna's screens, the phone remote and the overlay on XGIMI's Chinese menus come in English, Deutsch, Français, Español, Italiano, Português, Nederlands and Polski: Settings → Home screen → Language, or the 🌐 button on the first setup page. The translations are machine-made, so <a href="https://github.com/LanternaTV/lanterna/tree/main/i18n">corrections are welcome</a>. Voice commands are English only.</p></details>
   <details><summary>Is it free?</summary><p>Yes, free and open source under GPL-3.0. No account, no ads, no tracking. If it's useful to you, you can <a href="https://ko-fi.com/ursonor99" rel="noopener">support it on Ko-fi</a>.</p></details>
   </div>
 </div></section>

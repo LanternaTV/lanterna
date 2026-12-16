@@ -395,7 +395,7 @@ object YouTube {
     fun options(a: Activity, it: Discover.Item) {
         val apps = AppActions.youtubeApps(a)
         val labels = apps.map { "Open in " + (AppActions.label(a, it) ?: it) }
-        AlertDialog.Builder(a).setTitle(it.title).setItems(labels.toTypedArray()) { _, which -> open(a, it, apps[which]) }
+        L.Builder(a).setTitle(it.title).setItems(labels.toTypedArray()) { _, which -> open(a, it, apps[which]) }
             .setNegativeButton("Cancel", null).show()
     }
 

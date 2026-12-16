@@ -229,7 +229,7 @@ object PauseCard {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
             PixelFormat.TRANSLUCENT,
         ).apply { gravity = Gravity.TOP or Gravity.END }
-        runCatching { c.getSystemService(WindowManager::class.java).addView(root, lp); view = root }
+        runCatching { c.getSystemService(WindowManager::class.java).addView(root, lp); L.hook(root); view = root }
         root.translationY = -px(16f).toFloat()
         root.animate().alpha(1f).translationY(0f).setDuration(260).start()
     }
