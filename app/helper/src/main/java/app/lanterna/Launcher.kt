@@ -452,6 +452,8 @@ class HomeActivity : Activity() {
         super.onResume()
         // Language changed in Settings: build Home again so nothing stays in the old language.
         if (langEpoch != L.epoch) { langEpoch = L.epoch; recreate(); return }
+        // Key service listed as on but never started (seen after updates): reconnect it, a few seconds after Home shows.
+        handler.postDelayed({ Thread { runCatching { A11y.heal(applicationContext) } }.start() }, 9_000)
         // keys.txt dropped in Android/data/app.lanterna/files: picked up by itself (the file is deleted after).
         if (Discover.keysFile(this).exists()) Ui.toast(this, Discover.importKeys(this))
         refresh(force = false)

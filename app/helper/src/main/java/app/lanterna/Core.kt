@@ -390,6 +390,26 @@ object A11y {
         if (on) Settings.Secure.putInt(c.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 1)
         return null
     }
+
+    @Volatile private var lastHeal = 0L
+    /**
+     * After an app update Android sometimes keeps the key service listed as on but never starts it: remote
+     * mappings, the voice button and the quick panel button all stop with no sign why. If it's switched on but
+     * still not running well after Lanterna started, switch it off and on again (needs no ADB, only the
+     * WRITE_SECURE_SETTINGS permission setup granted). At most once every 10 minutes. Blocking; true if it acted.
+     */
+    fun heal(c: Context): Boolean {
+        if (!isEnabled(c) || isRunning() || !canToggle(c)) return false
+        // The service may simply still be starting with the app.
+        if (android.os.SystemClock.uptimeMillis() - android.os.Process.getStartUptimeMillis() < 8_000) return false
+        if (android.os.SystemClock.uptimeMillis() - lastHeal < 10 * 60_000L && lastHeal > 0) return false
+        lastHeal = android.os.SystemClock.uptimeMillis()
+        setEnabled(c, false)
+        Thread.sleep(1500)
+        setEnabled(c, true)
+        Store.prefs(c).edit().putString("a11y_healed", java.text.SimpleDateFormat("d MMM HH:mm", java.util.Locale.ENGLISH).format(java.util.Date())).apply()
+        return true
+    }
 }
 
 // ---------------------------------------------------------------- Home button
