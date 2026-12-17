@@ -49,6 +49,7 @@
             </intent-filter>
         </activity-alias>
 
+        <activity android:name=".PlexLoginActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".JellyfinLoginActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".LauncherSettingsActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".LanguageActivity" android:exported="false" android:screenOrientation="landscape" />

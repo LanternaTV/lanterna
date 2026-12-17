@@ -42,7 +42,9 @@ object Discover {
                val backdrop: String? = null, val overview: String = "", val rating: Double = 0.0, val year: String = "",
                val logo: String? = null, val season: Int = 0, val episode: Int = 0, val playbackId: Long = 0,
                /** Jellyfin item id (from your Jellyfin server); [at]: when it was last watched, for merging sources. */
-               val jf: String? = null, val at: Long = 0)
+               val jf: String? = null, val at: Long = 0,
+               /** Plex ratingKey on your Plex server, and where you stopped (ms). */
+               val px: String? = null, val pxOffset: Long = 0)
 
     private fun p(c: Context) = Store.prefs(c)
     fun tmdbKey(c: Context) = p(c).getString(TMDB, "")!!
@@ -277,12 +279,13 @@ object Discover {
     }
 
     fun continueWatching(c: Context): List<Item> =
-        note(merge(runCatching { continueWatching0(c) }.getOrDefault(emptyList()), runCatching { Jellyfin.resume(c) }.getOrDefault(emptyList()))
+        note(merge(merge(runCatching { continueWatching0(c) }.getOrDefault(emptyList()), runCatching { Jellyfin.resume(c) }.getOrDefault(emptyList())),
+            runCatching { Plex.resume(c) }.getOrDefault(emptyList()))
             .filter { hideKey(it) !in hidden(c) })
 
     /**
-     * Trakt and Jellyfin together, newest first. A title in both shows once: Trakt's card, which also remembers
-     * the Jellyfin id so it can open there.
+     * Two sources together (Trakt, Jellyfin, Plex), newest first. A title in both shows once: the first source's
+     * card, which also remembers the other's Jellyfin / Plex id so it can open there.
      */
     private fun merge(trakt: List<Item>, jelly: List<Item>): List<Item> {
         if (jelly.isEmpty()) return trakt
@@ -290,7 +293,7 @@ object Discover {
         val left = jelly.toMutableList()
         val both = trakt.map { t ->
             val j = left.firstOrNull { j -> same(t, j) && (t.type == "movie" || (t.season == j.season && t.episode == j.episode) || t.season == 0) }
-            if (j != null) { left.remove(j); t.copy(jf = j.jf, at = maxOf(t.at, j.at)) } else t
+            if (j != null) { left.remove(j); t.copy(jf = j.jf ?: t.jf, px = j.px ?: t.px, pxOffset = if (j.px != null) j.pxOffset else t.pxOffset, at = maxOf(t.at, j.at)) } else t
         }
         // Trakt items keep their own order when neither side knows a time.
         return (both + left).withIndex().sortedWith(compareByDescending<IndexedValue<Item>> { it.value.at }.thenBy { it.index }).map { it.value }
@@ -337,11 +340,13 @@ object Discover {
 
     fun upNext(c: Context): List<Item> {
         val trakt = runCatching { upNext0(c) }.getOrDefault(emptyList())
-        val jelly = runCatching { Jellyfin.nextUp(c) }.getOrDefault(emptyList())
+        val jelly = runCatching { Jellyfin.nextUp(c) }.getOrDefault(emptyList()) + runCatching { Plex.nextUp(c) }.getOrDefault(emptyList())
         // Jellyfin's next episode of a show Trakt already lists: Trakt's card, with the Jellyfin id to open it.
         val left = jelly.toMutableList()
-        val both = trakt.map { t -> left.firstOrNull { j -> same(t, j) }?.let { j -> left.remove(j); t.copy(jf = j.jf.takeIf { t.season == j.season && t.episode == j.episode }) } ?: t }
-        return note(both + left)
+        val both = trakt.map { t -> left.firstOrNull { j -> same(t, j) }?.let { j -> left.remove(j)
+            if (t.season == j.season && t.episode == j.episode) t.copy(jf = j.jf ?: t.jf, px = j.px ?: t.px) else t } ?: t }
+        // A show both servers list: once.
+        return note(both + left.distinctBy { "${it.imdb ?: it.title}:${it.season}:${it.episode}" })
     }
     private fun upNext0(c: Context): List<Item> {
         val hist = cached(c, "history", 15 * 60_000L) { trakt(c, "/sync/history/episodes?limit=60") } ?: return emptyList()
@@ -644,7 +649,8 @@ object Discover {
             .map { it.activityInfo.packageName }.distinct().filter { it != c.packageName }
             .map { it to label(c, it) } +
             // Jellyfin opens titles your server has (found by IMDb/TMDB id); others fall back to the next app.
-            (if (Jellyfin.on(c) && Jellyfin.installed(c)) listOf(Jellyfin.PKG to label(c, Jellyfin.PKG)) else emptyList())
+            (if (Jellyfin.on(c) && Jellyfin.installed(c)) listOf(Jellyfin.PKG to label(c, Jellyfin.PKG)) else emptyList()) +
+            (if (Plex.on(c) && Plex.installed(c)) listOf(Plex.PKG to label(c, Plex.PKG)) else emptyList())
 
     fun label(c: Context, pkg: String) = Apps.list(c).firstOrNull { it.first == pkg }?.second
         ?: runCatching { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
@@ -658,7 +664,8 @@ object Discover {
     fun playerName(c: Context) = player(c)?.let { label(c, it) } ?: "no app"
 
     private fun titleIntent(c: Context, type: String, imdb: String, season: Int = 0, episode: Int = 0): Intent? {
-        val pkg = player(c)?.takeIf { it != Jellyfin.PKG } ?: players(c).map { it.first }.firstOrNull { it != Jellyfin.PKG } ?: return null
+        val servers = setOf(Jellyfin.PKG, Plex.PKG)
+        val pkg = player(c)?.takeIf { it !in servers } ?: players(c).map { it.first }.firstOrNull { it !in servers } ?: return null
         val uri = if (handles(c, pkg, nuvioUri(type, imdb)).isNotEmpty()) nuvioUri(type, imdb) else stremioUri(type, imdb, season, episode)
         return Intent(Intent.ACTION_VIEW, uri).setPackage(pkg)
     }
@@ -666,6 +673,13 @@ object Discover {
     /** Opens the title's page in the chosen app from any context (voice). Blocking; returns an error or null. */
     fun openTitle(c: Context, it: Item): String? {
         // Jellyfin: when it's the chosen app, or the title only came from your Jellyfin server (that's where its progress is).
+        // Plex: chosen, or the title only came from your Plex server.
+        if (Plex.installed(c) && (player(c) == Plex.PKG || (it.px != null && it.playbackId == 0L && it.jf == null))) {
+            // On your server (or from it): its page in Plex. Not on your server: the next app (Nuvio…).
+            val f = runCatching { Plex.find(c, it) }.getOrNull()
+            if (f != null) return Plex.open(c, it)
+            if (it.imdb == null && it.tmdb == null) return "Couldn't find “${it.title}” on your Plex server"
+        }
         if (Jellyfin.installed(c) && (player(c) == Jellyfin.PKG || (it.jf != null && it.playbackId == 0L))) {
             val id = runCatching { Jellyfin.find(c, it) }.getOrNull()
             if (id != null) return Jellyfin.open(c, id)

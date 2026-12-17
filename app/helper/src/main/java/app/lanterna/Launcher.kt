@@ -408,6 +408,8 @@ class HomeActivity : Activity() {
             what == "keys" -> startActivity(Intent(c, KeysActivity::class.java))
             what == "modelinfo" -> startActivity(Intent(c, ModelInfoActivity::class.java))
             what.startsWith("pick:") -> startActivity(Intent(c, PickActivity::class.java).putExtra("q", what.removePrefix("pick:")))
+            // "open:movie:45745": opens a TMDB title the way a card does (tests Plex/Jellyfin/Nuvio opening).
+            what.startsWith("open:") -> what.split(":").let { p -> Discover.io.execute { Discover.openTitle(c, Discover.Item("Test", "", p[1], null, p[2].toIntOrNull(), null))?.let { e -> runOnUiThread { Ui.toast(c, e) } } } }
             what == "title" -> Discover.io.execute { Discover.localTrending(c, "movie").firstOrNull()?.let { runOnUiThread { Track.open(c, it) } } }
             else -> return false
         }
@@ -604,7 +606,7 @@ class HomeActivity : Activity() {
 
     private fun loadDiscover() {
         val c = this
-        if (Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c) && !Jellyfin.on(c)) { if (!cinema) discover.removeAllViews(); return }
+        if (Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c) && !Jellyfin.on(c) && !Plex.on(c)) { if (!cinema) discover.removeAllViews(); return }
         if (System.currentTimeMillis() - lastDiscover < 60_000L) return // each source keeps its own cache (Trending 3 h)
         lastDiscover = System.currentTimeMillis()
         Discover.io.execute {
@@ -1224,7 +1226,7 @@ class HomeActivity : Activity() {
         if (lay != "minimal") media[YouTube.ROW_SUBS]?.let { addMediaRow(YouTube.ROW_SUBS, it, wide = true) }
         if (lay != "minimal") listOf("Up next", Region.movies(this), Region.shows(this), "Trending movies", "Trending shows").forEach { t -> media[t]?.let { addMediaRow(t, it, wide = false) } }
         if (lay != "minimal") media[YouTube.ROW_REC]?.let { addMediaRow(YouTube.ROW_REC, it, wide = true) }
-        if (media.isEmpty() && Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c) && !Jellyfin.on(c))
+        if (media.isEmpty() && Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c) && !Jellyfin.on(c) && !Plex.on(c))
             cinRows.addView(Ui.text(c, "Add TMDB and Trakt under Settings → Movies & shows to fill Home with what you watch.", 13f, 0xFF8A8A8A.toInt()).apply { setPadding(dp(27), dp(22), 0, 0) })
         // Spotlight default: what you're watching, else the top trending title.
         val order = listOf("Continue watching", YouTube.ROW_CW, "Up next", YouTube.ROW_SUBS, "Trending movies", "Trending shows")
@@ -1994,12 +1996,16 @@ class LauncherSettingsActivity : Activity() {
         val idx = indexOfFocus()
         val inNav = isIn(currentFocus, nav)
         val y = mainScroll.scrollY
+        // Rebuilding drops focus for a moment and Android hands it to the first menu item, which would
+        // switch the page to "Home screen". Ignore menu focus until the row's focus is put back.
+        val wasReady = navReady; navReady = false
         buildMain()
         mainScroll.scrollTo(0, y)
         main.post {
             mainScroll.scrollTo(0, y)
             if (inNav) nav.findViewWithTag<View>("nav:$section")?.requestFocus()
             else focusables(main).getOrNull(idx)?.requestFocus() ?: nav.findViewWithTag<View>("nav:$section")?.requestFocus()
+            navReady = wasReady
         }
     }
 
@@ -2581,6 +2587,12 @@ class LauncherSettingsActivity : Activity() {
             else "Your own server: its Continue watching and Next up on Home, titles open in the Jellyfin app",
             if (Jellyfin.on(c)) pillButton("Sign out") { Discover.io.execute { Jellyfin.signOut(c); Discover.clearCache(c); runOnUiThread { rebuildKeep() } } }
             else pillButton("Connect") { startActivity(Intent(c, JellyfinLoginActivity::class.java)) }, onClick = null)
+        row(k, "Plex", if (Plex.on(c)) (if (Plex.status.isNotEmpty()) "${Plex.serverName(c)} · ${Plex.userName(c)} · ${Plex.status}"
+                else if (Plex.installed(c)) "${Plex.serverName(c)} · ${Plex.userName(c)} · On Deck joins the rows, titles open in Plex"
+                else "${Plex.serverName(c)} · ${Plex.userName(c)} · install the Plex app to open titles")
+            else "Your Plex server's On Deck on Home, titles open in the Plex app. Free, no Plex Pass",
+            if (Plex.signedIn(c)) pillButton("Sign out") { Plex.signOut(c); Discover.clearCache(c); rebuildKeep() }
+            else pillButton("Connect") { startActivity(Intent(c, PlexLoginActivity::class.java)) }, onClick = null)
         val nHidden = Discover.hidden(c).size
         if (nHidden > 0) row(k, "Hidden from Continue watching", "Titles: $nHidden (hold OK on a card to hide)",
             pillButton("Show again") { Discover.unhideAll(c); Ui.toast(c, "They'll be back next time you open Home"); rebuildKeep() }, onClick = null)
