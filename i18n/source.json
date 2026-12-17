@@ -778,115 +778,119 @@
  },
  {
   "en": "Authorization",
-  "from": "Discover.kt:107"
+  "from": "Discover.kt:121"
  },
  {
   "en": "Trakt said {0}: {1}",
-  "from": "Discover.kt:239"
+  "from": "Discover.kt:261"
  },
  {
   "en": "Invalid code",
-  "from": "Discover.kt:251"
+  "from": "Discover.kt:273"
  },
  {
   "en": "Code already used",
-  "from": "Discover.kt:251"
+  "from": "Discover.kt:273"
  },
  {
   "en": "Code expired",
-  "from": "Discover.kt:251"
+  "from": "Discover.kt:273"
  },
  {
   "en": "You declined",
-  "from": "Discover.kt:251"
+  "from": "Discover.kt:273"
  },
  {
   "en": "Trakt error {0}",
-  "from": "Discover.kt:251"
+  "from": "Discover.kt:273"
  },
  {
   "en": "{0}% watched",
-  "from": "Discover.kt:264"
+  "from": "Discover.kt:286"
  },
  {
   "en": "Not from Trakt",
-  "from": "Discover.kt:285"
+  "from": "Discover.kt:307"
  },
  {
   "en": "Trakt said {0} {1}",
-  "from": "Discover.kt:289"
+  "from": "Discover.kt:311"
  },
  {
   "en": "Couldn't reach Trakt",
-  "from": "Discover.kt:291"
+  "from": "Discover.kt:313"
+ },
+ {
+  "en": "Next: S{0}E{1}",
+  "from": "Discover.kt:325"
  },
  {
   "en": "watchlist read: {0} items,",
-  "from": "Discover.kt:323"
+  "from": "Discover.kt:345"
  },
  {
   "en": "Sign in to Trakt first (Settings → Movies & shows)",
-  "from": "Discover.kt:359"
+  "from": "Discover.kt:381"
  },
  {
   "en": "POST {0} failed: {1}",
-  "from": "Discover.kt:362"
+  "from": "Discover.kt:384"
  },
  {
   "en": "No connection to Trakt",
-  "from": "Discover.kt:362"
+  "from": "Discover.kt:384"
  },
  {
   "en": "POST {0} {1} -> {2} {3}",
-  "from": "Discover.kt:363"
+  "from": "Discover.kt:385"
  },
  {
   "en": "Trakt couldn't find this title",
-  "from": "Discover.kt:367"
+  "from": "Discover.kt:389"
  },
  {
   "en": "Pick an episode in your movie app to mark a show",
-  "from": "Discover.kt:418"
+  "from": "Discover.kt:440"
  },
  {
   "en": "no app",
-  "from": "Discover.kt:604"
+  "from": "Discover.kt:626"
  },
  {
   "en": "Couldn't find “{0}” on IMDb",
-  "from": "Discover.kt:614"
+  "from": "Discover.kt:636"
  },
  {
   "en": "No app installed that opens movies (Nuvio, Stremio…)",
-  "from": "Discover.kt:615"
+  "from": "Discover.kt:637"
  },
  {
   "en": "{0} didn't open",
-  "from": "Discover.kt:616"
+  "from": "Discover.kt:638"
  },
  {
   "en": "Getting a code…",
-  "from": "Discover.kt:680"
+  "from": "Discover.kt:702"
  },
  {
   "en": "On your phone, open\n\n    {0}\n\nand enter the code\n\n    {1}\n\nThis page closes by itself when you're signed in.",
-  "from": "Discover.kt:690"
+  "from": "Discover.kt:712"
  },
  {
   "en": "Signed in to Trakt",
-  "from": "Discover.kt:694"
+  "from": "Discover.kt:716"
  },
  {
   "en": "The code expired. Go back and try again.",
-  "from": "Discover.kt:696"
+  "from": "Discover.kt:718"
  },
  {
   "en": "Couldn't sign in: {0}",
-  "from": "Discover.kt:697"
+  "from": "Discover.kt:719"
  },
  {
   "en": "Sign in to Trakt",
-  "from": "Discover.kt:702"
+  "from": "Discover.kt:724"
  },
  {
   "en": "Deprecated in Java",
@@ -7795,6 +7799,10 @@
  },
  {
   "en": "Sunset",
+  "from": "extra-keys.txt"
+ },
+ {
+  "en": "{0} views",
   "from": "extra-keys.txt"
  }
 ]

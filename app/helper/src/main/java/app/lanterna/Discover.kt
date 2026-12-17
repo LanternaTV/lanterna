@@ -87,7 +87,8 @@ object Discover {
         } finally { conn.disconnect() }
     }
 
-    private fun cacheFile(c: Context, name: String) = File(c.cacheDir, "disc_$name.json")
+    // Per language, so switching language never shows the old language's titles and overviews.
+    private fun cacheFile(c: Context, name: String) = File(c.cacheDir, "disc_$name" + (if (L.on) "_${L.code}" else "") + ".json")
     fun clearCache(c: Context) = c.cacheDir.listFiles { f -> f.name.startsWith("disc_") }?.forEach { it.delete() }
 
     private fun cached(c: Context, name: String, maxAge: Long = CACHE_MS, load: () -> String?): String? {
@@ -100,10 +101,23 @@ object Discover {
 
     // ------------------------------------------------------------ TMDB
 
-    private fun tmdb(c: Context, path: String): String? {
+    /** TMDB's language for the launcher language ("de-DE"); null for English. */
+    private fun tmdbLang(): String? = if (!L.on) null else when (L.code) {
+        "pt" -> "pt-PT"; "nl" -> "nl-NL"; "pl" -> "pl-PL"; "de" -> "de-DE"; "fr" -> "fr-FR"; "es" -> "es-ES"; "it" -> "it-IT"; else -> L.code
+    }
+    /** Image languages to ask for: the launcher language first, then English and text-free. */
+    private fun imgLangs() = if (L.on) "${L.code},en,null" else "en,null"
+
+    /**
+     * [localize]: titles and overviews in the launcher language. Searches made for English voice
+     * commands pass false, so the names TMDB returns still match what was said.
+     */
+    private fun tmdb(c: Context, path: String, localize: Boolean = true): String? {
         val k = tmdbKey(c); if (k.isEmpty()) return null
         val bearer = k.startsWith("eyJ")
-        val url = "https://api.themoviedb.org/3$path" + if (bearer) "" else (if ("?" in path) "&" else "?") + "api_key=$k"
+        val lang = tmdbLang()?.takeIf { localize && "language=" !in path }?.let { (if ("?" in path) "&" else "?") + "language=$it" } ?: ""
+        val p = path + lang
+        val url = "https://api.themoviedb.org/3$p" + if (bearer) "" else (if ("?" in p) "&" else "?") + "api_key=$k"
         val (code, text) = http(url, headers = if (bearer) mapOf("Authorization" to "Bearer $k") else emptyMap())
         return if (code in 200..299) text else null
     }
@@ -152,7 +166,7 @@ object Discover {
     fun artFor(c: Context, it: Item): Pair<String?, String?> {
         if (it.tmdb == null || it.tmdb == 0 || tmdbKey(c).isEmpty()) return null to null
         val t = if (it.type == "movie") "movie" else "tv"
-        val json = cached(c, "img_${t}_${it.tmdb}") { tmdb(c, "/$t/${it.tmdb}/images?include_image_language=en,null") } ?: return null to null
+        val json = cached(c, "img_${t}_${it.tmdb}") { tmdb(c, "/$t/${it.tmdb}/images?include_image_language=${imgLangs()}") } ?: return null to null
         val o = runCatching { JSONObject(json) }.getOrNull() ?: return null to null
         fun pick(key: String, lang: (String) -> Boolean): String? {
             val a = o.optJSONArray(key) ?: return null
@@ -161,7 +175,8 @@ object Discover {
                 .maxByOrNull { x -> x.optDouble("vote_average", 0.0) * 10 + x.optInt("width") / 1000.0 }?.optString("file_path")
         }
         val backdrop = pick("backdrops") { l -> l.isEmpty() || l == "null" }
-        val logo = pick("logos") { l -> l == "en" }
+        // Title logo in the launcher language when TMDB has one, else English.
+        val logo = (if (L.on) pick("logos") { l -> l == L.code } else null) ?: pick("logos") { l -> l == "en" }
         return backdrop to logo
     }
 
@@ -169,9 +184,11 @@ object Discover {
     fun keyArtFor(c: Context, it: Item): String? {
         if (it.tmdb == null || it.tmdb == 0 || tmdbKey(c).isEmpty()) return null
         val t = if (it.type == "movie") "movie" else "tv"
-        val json = cached(c, "img_${t}_${it.tmdb}") { tmdb(c, "/$t/${it.tmdb}/images?include_image_language=en,null") } ?: return null
+        val json = cached(c, "img_${t}_${it.tmdb}") { tmdb(c, "/$t/${it.tmdb}/images?include_image_language=${imgLangs()}") } ?: return null
         val a = runCatching { JSONObject(json).optJSONArray("backdrops") }.getOrNull() ?: return null
-        return (0 until a.length()).map { a.getJSONObject(it) }.filter { x -> x.optString("iso_639_1") == "en" }
+        val all = (0 until a.length()).map { a.getJSONObject(it) }
+        val mine = if (L.on) all.filter { x -> x.optString("iso_639_1") == L.code } else emptyList()
+        return mine.ifEmpty { all.filter { x -> x.optString("iso_639_1") == "en" } }
             .maxByOrNull { x -> x.optDouble("vote_average", 0.0) * 10 + x.optInt("vote_count") + x.optInt("width") / 10000.0 }?.optString("file_path")
     }
 
@@ -199,7 +216,12 @@ object Discover {
         if (id == null || id == 0 || tmdbKey(c).isEmpty()) return null
         val t = if (type == "movie") "movie" else "tv"
         val json = cached(c, "meta_${t}_$id") { tmdb(c, "/$t/$id") } ?: return null
-        return runCatching { JSONObject(json) }.getOrNull()
+        val o = runCatching { JSONObject(json) }.getOrNull() ?: return null
+        // TMDB has no overview in every language: borrow the English one rather than show nothing.
+        if (L.on && o.optString("overview").isBlank())
+            cached(c, "meta_en_${t}_$id") { tmdb(c, "/$t/$id", localize = false) }?.let { e ->
+                runCatching { JSONObject(e).optString("overview") }.getOrNull()?.takeIf { it.isNotBlank() }?.let { o.put("overview", it) } }
+        return o
     }
 
     private fun imdbFor(c: Context, it: Item): String? {
@@ -300,7 +322,7 @@ object Discover {
             val ids = s.getJSONObject("ids"); val tid = ids.optInt("trakt")
             val prog = cached(c, "prog_$tid", 15 * 60_000L) { trakt(c, "/shows/$tid/progress/watched?hidden=false&specials=false") } ?: return@mapNotNull null
             val next = JSONObject(prog).optJSONObject("next_episode") ?: return@mapNotNull null
-            Item(s.optString("title"), "Next: S%dE%d".format(next.optInt("season"), next.optInt("number")), "series",
+            Item(s.optString("title"), "Next: S${next.optInt("season")}E${next.optInt("number")}", "series",
                 ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, season = next.optInt("season"), episode = next.optInt("number"))
         }
     }
@@ -370,7 +392,7 @@ object Discover {
     /** TMDB keyword ids for a word ("broadway" → broadway, broadway musical…). Cached. Blocking. */
     fun keywordIds(c: Context, word: String): List<Int> {
         val json = cached(c, "kw_" + word.lowercase().hashCode().toUInt().toString(16), 7 * 86_400_000L) {
-            tmdb(c, "/search/keyword?query=" + Uri.encode(word))
+            tmdb(c, "/search/keyword?query=" + Uri.encode(word), localize = false)
         } ?: return emptyList()
         val arr = runCatching { JSONObject(json).optJSONArray("results") }.getOrNull() ?: return emptyList()
         val w = word.lowercase()
@@ -444,7 +466,7 @@ object Discover {
     /** TMDB search for movies and shows, best matches first. Blocking. */
     fun searchAll(c: Context, q: String): List<Item> {
         if (q.isBlank() || tmdbKey(c).isEmpty()) return emptyList()
-        val json = tmdb(c, "/search/multi?include_adult=false&query=" + Uri.encode(q.trim())) ?: return emptyList()
+        val json = tmdb(c, "/search/multi?include_adult=false&query=" + Uri.encode(q.trim()), localize = false) ?: return emptyList()
         val arr = runCatching { JSONObject(json).optJSONArray("results") }.getOrNull() ?: return emptyList()
         return (0 until arr.length()).map { i -> arr.getJSONObject(i) }.filter { o -> o.optString("media_type") in listOf("movie", "tv") }.map { o ->
             val movie = o.optString("media_type") == "movie"
@@ -484,7 +506,7 @@ object Discover {
     fun search(c: Context, title: String, year: String?, type: String?): Item? {
         if (tmdbKey(c).isEmpty()) return null
         val path = when (type) { "movie" -> "/search/movie"; "series" -> "/search/tv"; else -> "/search/multi" }
-        val json = tmdb(c, "$path?include_adult=false&query=" + Uri.encode(title)) ?: return null
+        val json = tmdb(c, "$path?include_adult=false&query=" + Uri.encode(title), localize = false) ?: return null
         val arr = JSONObject(json).optJSONArray("results") ?: return null
         val q = norm(title).removePrefix("the ")
         fun name(o: JSONObject) = o.optString("title").ifEmpty { o.optString("name") }
@@ -547,7 +569,7 @@ object Discover {
         close(0.75)?.let { return it }
         if (tmdbKey(c).isEmpty()) return close(0.6)
         val path = when (kind) { "movie" -> "/search/movie"; "series" -> "/search/tv"; else -> "/search/multi" }
-        val json = tmdb(c, "$path?include_adult=false&query=" + Uri.encode(spoken)) ?: return null
+        val json = tmdb(c, "$path?include_adult=false&query=" + Uri.encode(spoken), localize = false) ?: return null
         val arr = JSONObject(json).optJSONArray("results") ?: return null
         val hits = (0 until arr.length()).map { arr.getJSONObject(it) }.filter { o ->
             when (kind) { "movie", "series" -> true; else -> o.optString("media_type") in listOf("movie", "tv") }

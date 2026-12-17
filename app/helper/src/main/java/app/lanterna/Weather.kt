@@ -37,7 +37,7 @@ object Weather {
 
     /** City search (Open-Meteo geocoding). Blocking. */
     fun search(name: String): List<Place> {
-        val json = get("https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name=" + Uri.encode(name.trim())) ?: return emptyList()
+        val json = get("https://geocoding-api.open-meteo.com/v1/search?count=8&language=${L.code}&format=json&name=" + Uri.encode(name.trim())) ?: return emptyList()
         val a = runCatching { JSONObject(json).optJSONArray("results") }.getOrNull() ?: return emptyList()
         return (0 until a.length()).mapNotNull { a.optJSONObject(it) }.map { o ->
             Place(listOfNotNull(o.optString("name"), o.optString("admin1").ifBlank { null }, o.optString("country").ifBlank { null }).distinct().joinToString(", "),

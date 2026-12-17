@@ -63,6 +63,8 @@ object L {
     fun set(c: Context, lang: String) {
         Store.prefs(c).edit().putString(PREF, lang).apply()
         synchronized(this) { load(c.applicationContext, lang); loaded = true; epoch++ }
+        // Titles, overviews and logos from TMDB are cached per language; fetch the new language's.
+        runCatching { Discover.clearCache(c) }
     }
 
     private fun load(c: Context, lang: String) {
@@ -72,7 +74,7 @@ object L {
 
     private fun read(c: Context, lang: String) {
         code = lang
-        cache.clear()
+        cache.clear(); relCache.clear()
         if (lang == "en") { exact = emptyMap(); templates = emptyList(); return }
         val j = runCatching { JSONObject(c.assets.open("i18n/$lang.json").bufferedReader().readText()) }.getOrNull()
         if (j == null) { code = "en"; exact = emptyMap(); templates = emptyList(); return }
@@ -103,9 +105,42 @@ object L {
         val src = s?.toString() ?: return ""
         if (!on || src.isBlank()) return src
         synchronized(cache) { if (cache.containsKey(src)) return cache[src] ?: src }
-        val out = find(src)
+        val found = find(src)
+        val out = relTime(found ?: src).takeIf { it != src }
         synchronized(cache) { cache[src] = out }
         return out ?: src
+    }
+
+    // "1y ago", "10 days ago", "3 h ago", "yesterday" (YouTube's English and Lanterna's own) in the
+    // chosen language, from Android's own wording ("vor 1 Jahr", "il y a 10 jours").
+    private val REL = Regex("\\b(\\d+)\\s?(years?|yr|y|months?|mo|weeks?|w|days?|d|hours?|hr|h|minutes?|min|m|seconds?|sec|s) ago\\b")
+    private val VIEWS = Regex("\\b([\\d.,]+[KMB]?) views?\\b")
+    private fun relTime(s: String): String {
+        if (!s.contains(" ago") && !s.contains("view") && !s.contains("yesterday")) return s
+        var r = REL.replace(s) { m ->
+            val n = m.groupValues[1].toDouble(); val u = m.groupValues[2]
+            val short = u.length <= 3 && u !in setOf("day", "min")
+            val unit = when {
+                u.startsWith("y") -> android.icu.text.RelativeDateTimeFormatter.RelativeUnit.YEARS
+                u.startsWith("mo") -> android.icu.text.RelativeDateTimeFormatter.RelativeUnit.MONTHS
+                u.startsWith("w") -> android.icu.text.RelativeDateTimeFormatter.RelativeUnit.WEEKS
+                u.startsWith("d") -> android.icu.text.RelativeDateTimeFormatter.RelativeUnit.DAYS
+                u.startsWith("h") -> android.icu.text.RelativeDateTimeFormatter.RelativeUnit.HOURS
+                u.startsWith("m") -> android.icu.text.RelativeDateTimeFormatter.RelativeUnit.MINUTES
+                else -> android.icu.text.RelativeDateTimeFormatter.RelativeUnit.SECONDS
+            }
+            runCatching { relFmt(short).format(n, android.icu.text.RelativeDateTimeFormatter.Direction.LAST, unit) }.getOrDefault(m.value)
+        }
+        if (r.contains("yesterday")) r = r.replace("yesterday", runCatching {
+            relFmt(false).format(android.icu.text.RelativeDateTimeFormatter.Direction.LAST, android.icu.text.RelativeDateTimeFormatter.AbsoluteUnit.DAY) }.getOrDefault("yesterday"))
+        r = VIEWS.replace(r) { m -> (exact["{0} views"] ?: return@replace m.value).replace("{0}", m.groupValues[1]) }
+        return r
+    }
+    private val relCache = HashMap<String, android.icu.text.RelativeDateTimeFormatter>()
+    private fun relFmt(short: Boolean) = relCache.getOrPut("$code$short") {
+        android.icu.text.RelativeDateTimeFormatter.getInstance(android.icu.util.ULocale.forLocale(locale()), null,
+            if (short) android.icu.text.RelativeDateTimeFormatter.Style.SHORT else android.icu.text.RelativeDateTimeFormatter.Style.LONG,
+            android.icu.text.DisplayContext.CAPITALIZATION_NONE)
     }
 
     private fun find(src: String): String? {
@@ -147,9 +182,9 @@ object L {
         if (root in hooked) { apply(root); return }
         hooked[root] = true
         apply(root)
-        root.viewTreeObserver.addOnGlobalLayoutListener(ViewTreeObserver.OnGlobalLayoutListener { apply(root) })
-        // Text that changes without a new layout (fixed-size labels) is caught on the next focus move.
-        root.viewTreeObserver.addOnGlobalFocusChangeListener { _, _ -> apply(root) }
+        // Just before every frame: catches text set without a new layout (fixed-size labels, the spotlight)
+        // before it is ever drawn in English. Unchanged TextViews cost one identity check each.
+        root.viewTreeObserver.addOnPreDrawListener { apply(root); true }
     }
     private val hooked = WeakHashMap<View, Boolean>()
 
