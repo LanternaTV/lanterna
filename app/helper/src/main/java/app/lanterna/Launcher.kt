@@ -604,7 +604,7 @@ class HomeActivity : Activity() {
 
     private fun loadDiscover() {
         val c = this
-        if (Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c)) { if (!cinema) discover.removeAllViews(); return }
+        if (Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c) && !Jellyfin.on(c)) { if (!cinema) discover.removeAllViews(); return }
         if (System.currentTimeMillis() - lastDiscover < 60_000L) return // each source keeps its own cache (Trending 3 h)
         lastDiscover = System.currentTimeMillis()
         Discover.io.execute {
@@ -1224,7 +1224,7 @@ class HomeActivity : Activity() {
         if (lay != "minimal") media[YouTube.ROW_SUBS]?.let { addMediaRow(YouTube.ROW_SUBS, it, wide = true) }
         if (lay != "minimal") listOf("Up next", Region.movies(this), Region.shows(this), "Trending movies", "Trending shows").forEach { t -> media[t]?.let { addMediaRow(t, it, wide = false) } }
         if (lay != "minimal") media[YouTube.ROW_REC]?.let { addMediaRow(YouTube.ROW_REC, it, wide = true) }
-        if (media.isEmpty() && Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c))
+        if (media.isEmpty() && Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c) && !Jellyfin.on(c))
             cinRows.addView(Ui.text(c, "Add TMDB and Trakt under Settings → Movies & shows to fill Home with what you watch.", 13f, 0xFF8A8A8A.toInt()).apply { setPadding(dp(27), dp(22), 0, 0) })
         // Spotlight default: what you're watching, else the top trending title.
         val order = listOf("Continue watching", YouTube.ROW_CW, "Up next", YouTube.ROW_SUBS, "Trending movies", "Trending shows")
@@ -2575,6 +2575,12 @@ class LauncherSettingsActivity : Activity() {
                 if (Discover.traktId(c).isEmpty()) Ui.toast(c, "Import the Trakt Client ID first")
                 else startActivity(Intent(c, TraktLoginActivity::class.java))
             }, onClick = null)
+        divider(k)
+        row(k, "Jellyfin", if (Jellyfin.on(c)) (if (Jellyfin.installed(c)) "${Jellyfin.serverName(c)} · ${Jellyfin.userName(c)} · Continue watching and Next up join the rows"
+                else "${Jellyfin.serverName(c)} · ${Jellyfin.userName(c)} · install the Jellyfin app to open titles")
+            else "Your own server: its Continue watching and Next up on Home, titles open in the Jellyfin app",
+            if (Jellyfin.on(c)) pillButton("Sign out") { Discover.io.execute { Jellyfin.signOut(c); Discover.clearCache(c); runOnUiThread { rebuildKeep() } } }
+            else pillButton("Connect") { startActivity(Intent(c, JellyfinLoginActivity::class.java)) }, onClick = null)
         val nHidden = Discover.hidden(c).size
         if (nHidden > 0) row(k, "Hidden from Continue watching", "Titles: $nHidden (hold OK on a card to hide)",
             pillButton("Show again") { Discover.unhideAll(c); Ui.toast(c, "They'll be back next time you open Home"); rebuildKeep() }, onClick = null)

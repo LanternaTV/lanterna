@@ -63,6 +63,7 @@ Things Lanterna does that, as far as we know, no other Android TV launcher does:
 |---|---|
 | **Talk to it like a person** | Hold the mic button and say what you want: *"continue Jailer"*, *"search TizenTube for cooking"*, *"find jazz in VLC"*, *"sleep after this episode"*. Commands are open-ended, not a fixed list: Lanterna searches inside the app you name, and a language model repairs what the microphone misheard (*"play jailer in new view"* → play *Jailer* in **Nuvio**). Works offline too. |
 | **Continue watching that opens where you left off** | Your Trakt progress sits on Home with the episode and percentage. One press opens that exact episode in **Stremio**, or the show in **Nuvio** with its Resume button ready. When it ends, Lanterna notices, logs it to Trakt and offers a one-press rating. |
+| **Your Jellyfin server too** | Connect Jellyfin with a 6-digit Quick Connect code (no typing passwords on the remote). Its Continue watching and Next up join the same rows, mixed with Trakt by when you watched, and one press opens the title in the Jellyfin app with its Resume button ready. Works with or without Trakt. |
 | **YouTube on the home screen** | *New from subscriptions*, plus optional *Recommended* and *Continue watching*, as rows next to your movies. Plays in SmartTube, TizenTube or any YouTube app; hold OK to pick another. |
 | **Search that understands wishes** | *"Something funny under two hours"*, *"a Korean thriller"*, *"90s sci-fi"* → three picks from TMDB and your watchlist, ▶ for three more. Search by remote, voice or your phone's keyboard. |
 | **Walks XGIMI's own menu for you** | Pick a setting in English and Lanterna opens XGIMI Settings and moves the cursor to exactly that row, by looking at the screen: it screenshots the menu, finds the cursor, reads the Chinese with on-device OCR and presses ▲ ▼. It never changes a value. |
@@ -207,7 +208,7 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
   ▶ for three more. With Groq it understands free-form wishes.
 - **Finish detection**: when a movie or episode ends, a one-press rating prompt and Trakt history.
 - **Pause card**: title, rating, cast and "ends at" when you pause.
-- Opens titles in **Nuvio** or any app that handles Stremio-style links.
+- Opens titles in **Nuvio**, **Jellyfin** (titles on your server) or any app that handles Stremio-style links.
 
 ### Get apps
 - **Settings → Get apps** installs or updates apps that work well with Lanterna — SmartTube, TizenTube, Nuvio,

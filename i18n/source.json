@@ -758,143 +758,291 @@
  },
  {
   "en": "not set",
-  "from": "Discover.kt:52"
+  "from": "Discover.kt:54"
  },
  {
   "en": "Trakt ID",
-  "from": "Discover.kt:64"
- },
- {
-  "en": "Trakt secret",
-  "from": "Discover.kt:65"
- },
- {
-  "en": "Groq (online voice)",
   "from": "Discover.kt:66"
  },
  {
+  "en": "Trakt secret",
+  "from": "Discover.kt:67"
+ },
+ {
+  "en": "Groq (online voice)",
+  "from": "Discover.kt:68"
+ },
+ {
   "en": "No keys found in keys.txt",
-  "from": "Discover.kt:71"
+  "from": "Discover.kt:73"
  },
  {
   "en": "Authorization",
-  "from": "Discover.kt:121"
+  "from": "Discover.kt:123"
  },
  {
   "en": "Trakt said {0}: {1}",
-  "from": "Discover.kt:261"
+  "from": "Discover.kt:263"
  },
  {
   "en": "Invalid code",
-  "from": "Discover.kt:273"
+  "from": "Discover.kt:275"
  },
  {
   "en": "Code already used",
-  "from": "Discover.kt:273"
+  "from": "Discover.kt:275"
  },
  {
   "en": "Code expired",
-  "from": "Discover.kt:273"
+  "from": "Discover.kt:275"
  },
  {
   "en": "You declined",
-  "from": "Discover.kt:273"
+  "from": "Discover.kt:275"
  },
  {
   "en": "Trakt error {0}",
-  "from": "Discover.kt:273"
+  "from": "Discover.kt:275"
  },
  {
   "en": "{0}% watched",
-  "from": "Discover.kt:286"
+  "from": "Discover.kt:306"
  },
  {
   "en": "Not from Trakt",
-  "from": "Discover.kt:307"
+  "from": "Discover.kt:329"
  },
  {
   "en": "Trakt said {0} {1}",
-  "from": "Discover.kt:311"
+  "from": "Discover.kt:333"
  },
  {
   "en": "Couldn't reach Trakt",
-  "from": "Discover.kt:313"
+  "from": "Discover.kt:335"
  },
  {
   "en": "Next: S{0}E{1}",
-  "from": "Discover.kt:325"
+  "from": "Discover.kt:354"
  },
  {
   "en": "watchlist read: {0} items,",
-  "from": "Discover.kt:345"
+  "from": "Discover.kt:375"
  },
  {
   "en": "Sign in to Trakt first (Settings → Movies & shows)",
-  "from": "Discover.kt:381"
+  "from": "Discover.kt:411"
  },
  {
   "en": "POST {0} failed: {1}",
-  "from": "Discover.kt:384"
+  "from": "Discover.kt:414"
  },
  {
   "en": "No connection to Trakt",
-  "from": "Discover.kt:384"
+  "from": "Discover.kt:414"
  },
  {
   "en": "POST {0} {1} -> {2} {3}",
-  "from": "Discover.kt:385"
+  "from": "Discover.kt:415"
  },
  {
   "en": "Trakt couldn't find this title",
-  "from": "Discover.kt:389"
+  "from": "Discover.kt:419"
  },
  {
   "en": "Pick an episode in your movie app to mark a show",
-  "from": "Discover.kt:440"
+  "from": "Discover.kt:470"
  },
  {
   "en": "no app",
-  "from": "Discover.kt:626"
+  "from": "Discover.kt:658"
+ },
+ {
+  "en": "Couldn't find “{0}” on your Jellyfin server",
+  "from": "Discover.kt:672"
  },
  {
   "en": "Couldn't find “{0}” on IMDb",
-  "from": "Discover.kt:636"
+  "from": "Discover.kt:674"
  },
  {
   "en": "No app installed that opens movies (Nuvio, Stremio…)",
-  "from": "Discover.kt:637"
+  "from": "Discover.kt:675"
  },
  {
   "en": "{0} didn't open",
-  "from": "Discover.kt:638"
+  "from": "Discover.kt:676"
  },
  {
   "en": "Getting a code…",
-  "from": "Discover.kt:702"
+  "from": "Discover.kt:740"
  },
  {
   "en": "On your phone, open\n\n    {0}\n\nand enter the code\n\n    {1}\n\nThis page closes by itself when you're signed in.",
-  "from": "Discover.kt:712"
+  "from": "Discover.kt:750"
  },
  {
   "en": "Signed in to Trakt",
-  "from": "Discover.kt:716"
+  "from": "Discover.kt:754"
  },
  {
   "en": "The code expired. Go back and try again.",
-  "from": "Discover.kt:718"
+  "from": "Discover.kt:756"
  },
  {
   "en": "Couldn't sign in: {0}",
-  "from": "Discover.kt:719"
+  "from": "Discover.kt:757"
  },
  {
   "en": "Sign in to Trakt",
-  "from": "Discover.kt:724"
+  "from": "Discover.kt:762"
  },
  {
   "en": "Deprecated in Java",
   "from": "Glass.kt:179"
+ },
+ {
+  "en": "MediaBrowser Client=\"Lanterna\", Device=\"Projector\", DeviceId=\"{0}\", Version=\"{1}\"",
+  "from": "Jellyfin.kt:47"
+ },
+ {
+  "en": ", Token=\"{0}\"",
+  "from": "Jellyfin.kt:48"
+ },
+ {
+  "en": "MediaBrowser Client=\"Lanterna\"",
+  "from": "Jellyfin.kt:90"
+ },
+ {
+  "en": "Jellyfin",
+  "from": "Jellyfin.kt:91"
+ },
+ {
+  "en": "who is JellyfinServer?",
+  "from": "Jellyfin.kt:98"
+ },
+ {
+  "en": "Username",
+  "from": "Jellyfin.kt:128"
+ },
+ {
+  "en": "Pw",
+  "from": "Jellyfin.kt:128"
+ },
+ {
+  "en": "Wrong user name or password",
+  "from": "Jellyfin.kt:131"
+ },
+ {
+  "en": "The server said {0}",
+  "from": "Jellyfin.kt:132"
+ },
+ {
+  "en": "Couldn't reach {0}",
+  "from": "Jellyfin.kt:134"
+ },
+ {
+  "en": "Secret",
+  "from": "Jellyfin.kt:146"
+ },
+ {
+  "en": "Movie",
+  "from": "Jellyfin.kt:187"
+ },
+ {
+  "en": "Episode",
+  "from": "Jellyfin.kt:193"
+ },
+ {
+  "en": "S{0}E{1} · {2}%",
+  "from": "Jellyfin.kt:196"
+ },
+ {
+  "en": "The Jellyfin app isn't installed",
+  "from": "Jellyfin.kt:250"
+ },
+ {
+  "en": "Jellyfin didn't open",
+  "from": "Jellyfin.kt:256"
+ },
+ {
+  "en": "Connect Jellyfin",
+  "from": "Jellyfin.kt:277"
+ },
+ {
+  "en": "Your Jellyfin server's Continue watching and Next up join the rows on Home, and titles open in the Jellyfin app.",
+  "from": "Jellyfin.kt:280"
+ },
+ {
+  "en": "Looking for Jellyfin servers on your network…",
+  "from": "Jellyfin.kt:284"
+ },
+ {
+  "en": "None found on this network. Type its address instead.",
+  "from": "Jellyfin.kt:285"
+ },
+ {
+  "en": "Type the address…",
+  "from": "Jellyfin.kt:288"
+ },
+ {
+  "en": "In the Jellyfin app on your phone or computer (signed in as you), open",
+  "from": "Jellyfin.kt:294"
+ },
+ {
+  "en": "Settings → Quick Connect, and enter this code:",
+  "from": "Jellyfin.kt:295"
+ },
+ {
+  "en": "This page closes by itself when you're signed in.",
+  "from": "Jellyfin.kt:297"
+ },
+ {
+  "en": "Quick Connect is off on this server.",
+  "from": "Jellyfin.kt:298"
+ },
+ {
+  "en": "Use user name and password instead",
+  "from": "Jellyfin.kt:299"
+ },
+ {
+  "en": "Checking {0}…",
+  "from": "Jellyfin.kt:306"
+ },
+ {
+  "en": "No Jellyfin server answered at {0}",
+  "from": "Jellyfin.kt:310"
+ },
+ {
+  "en": "Connected to Jellyfin",
+  "from": "Jellyfin.kt:318"
+ },
+ {
+  "en": "Jellyfin server address",
+  "from": "Jellyfin.kt:326"
+ },
+ {
+  "en": "Connect",
+  "from": "Jellyfin.kt:327"
+ },
+ {
+  "en": "User name",
+  "from": "Jellyfin.kt:333"
+ },
+ {
+  "en": "Password",
+  "from": "Jellyfin.kt:334"
+ },
+ {
+  "en": "Sign in to Jellyfin",
+  "from": "Jellyfin.kt:336"
+ },
+ {
+  "en": "Sign in",
+  "from": "Jellyfin.kt:337"
+ },
+ {
+  "en": "Signing in…",
+  "from": "Jellyfin.kt:339"
  },
  {
   "en": "{0} KEY {1} action={2} repeat={3} device={4} source=0x{5} flags=0x{6} front={7}",
@@ -1127,10 +1275,6 @@
  {
   "en": "Removed from Continue watching",
   "from": "Launcher.kt:1311"
- },
- {
-  "en": "Movie",
-  "from": "Launcher.kt:1337"
  },
  {
   "en": "Series",
@@ -2268,445 +2412,453 @@
   "from": "Launcher.kt:2573"
  },
  {
-  "en": "Sign in",
-  "from": "Launcher.kt:2574"
- },
- {
   "en": "Import the Trakt Client ID first",
   "from": "Launcher.kt:2575"
  },
  {
-  "en": "Hidden from Continue watching",
+  "en": "{0} · {1} · Continue watching and Next up join the rows",
   "from": "Launcher.kt:2579"
+ },
+ {
+  "en": "{0} · {1} · install the Jellyfin app to open titles",
+  "from": "Launcher.kt:2580"
+ },
+ {
+  "en": "Your own server: its Continue watching and Next up on Home, titles open in the Jellyfin app",
+  "from": "Launcher.kt:2581"
+ },
+ {
+  "en": "Hidden from Continue watching",
+  "from": "Launcher.kt:2585"
  },
  {
   "en": "Titles: {0} (hold OK on a card to hide)",
-  "from": "Launcher.kt:2579"
+  "from": "Launcher.kt:2585"
  },
  {
   "en": "Show again",
-  "from": "Launcher.kt:2580"
+  "from": "Launcher.kt:2586"
  },
  {
   "en": "They'll be back next time you open Home",
-  "from": "Launcher.kt:2580"
+  "from": "Launcher.kt:2586"
  },
  {
   "en": "Refresh now",
-  "from": "Launcher.kt:2581"
+  "from": "Launcher.kt:2587"
  },
  {
   "en": "Rows refresh by themselves every 3 hours",
-  "from": "Launcher.kt:2581"
+  "from": "Launcher.kt:2587"
  },
  {
   "en": "Refresh",
-  "from": "Launcher.kt:2581"
+  "from": "Launcher.kt:2587"
  },
  {
   "en": "Will refresh next time you open Home",
-  "from": "Launcher.kt:2581"
+  "from": "Launcher.kt:2587"
  },
  {
   "en": "Useful apps",
-  "from": "Launcher.kt:2592"
+  "from": "Launcher.kt:2598"
  },
  {
   "en": "Straight from each developer's official GitHub releases. Every download is checked — right app, right developer signature — and Android asks you before installing.",
-  "from": "Launcher.kt:2592"
+  "from": "Launcher.kt:2598"
  },
  {
   "en": "Allow Lanterna to install apps",
-  "from": "Launcher.kt:2593"
+  "from": "Launcher.kt:2599"
  },
  {
   "en": "Needed once. Uses ADB for a moment, like setup does.",
-  "from": "Launcher.kt:2593"
+  "from": "Launcher.kt:2599"
  },
  {
   "en": "Allow",
-  "from": "Launcher.kt:2593"
+  "from": "Launcher.kt:2599"
  },
  {
   "en": "Allow installs",
-  "from": "Launcher.kt:2594"
+  "from": "Launcher.kt:2600"
  },
  {
   "en": "Installed {0} · update {1}",
-  "from": "Launcher.kt:2603"
+  "from": "Launcher.kt:2609"
  },
  {
   "en": "Installed {0}",
-  "from": "Launcher.kt:2604"
- },
- {
-  "en": "Not installed · {0} MB · {1}",
-  "from": "Launcher.kt:2605"
- },
- {
-  "en": "Not installed · couldn't reach GitHub",
-  "from": "Launcher.kt:2606"
- },
- {
-  "en": "Not installed · checking…",
-  "from": "Launcher.kt:2607"
- },
- {
-  "en": "Update",
   "from": "Launcher.kt:2610"
  },
  {
-  "en": "Install",
+  "en": "Not installed · {0} MB · {1}",
+  "from": "Launcher.kt:2611"
+ },
+ {
+  "en": "Not installed · couldn't reach GitHub",
   "from": "Launcher.kt:2612"
  },
  {
+  "en": "Not installed · checking…",
+  "from": "Launcher.kt:2613"
+ },
+ {
+  "en": "Update",
+  "from": "Launcher.kt:2616"
+ },
+ {
+  "en": "Install",
+  "from": "Launcher.kt:2618"
+ },
+ {
   "en": "Allow Lanterna to install apps first (top of this page)",
-  "from": "Launcher.kt:2625"
- },
- {
-  "en": "Downloading {0}…",
-  "from": "Launcher.kt:2626"
- },
- {
-  "en": "Downloading {0}… {1}%",
   "from": "Launcher.kt:2631"
  },
  {
-  "en": "Checked: genuine {0}. Opening the installer…",
+  "en": "Downloading {0}…",
   "from": "Launcher.kt:2632"
  },
  {
-  "en": "Not installed",
+  "en": "Downloading {0}… {1}%",
   "from": "Launcher.kt:2637"
+ },
+ {
+  "en": "Checked: genuine {0}. Opening the installer…",
+  "from": "Launcher.kt:2638"
+ },
+ {
+  "en": "Not installed",
+  "from": "Launcher.kt:2643"
  },
  {
   "en": "Something went wrong",
-  "from": "Launcher.kt:2637"
+  "from": "Launcher.kt:2643"
  },
  {
   "en": "YouTube Continue watching, New from subscriptions and Recommended rows on Home. Videos open in",
-  "from": "Launcher.kt:2645"
+  "from": "Launcher.kt:2651"
  },
  {
   "en": "your YouTube app",
-  "from": "Launcher.kt:2646"
+  "from": "Launcher.kt:2652"
  },
  {
   "en": "(change under App actions).",
-  "from": "Launcher.kt:2646"
+  "from": "Launcher.kt:2652"
  },
  {
   "en": "Official sign-in (stable)",
-  "from": "Launcher.kt:2649"
- },
- {
-  "en": "Gives New from subscriptions. Needs your own free Google Cloud app: console.cloud.google.com → enable YouTube Data API v3 → OAuth consent screen (External, then Publish app) → Credentials → OAuth client ID → TVs and Limited Input devices.",
-  "from": "Launcher.kt:2649"
- },
- {
-  "en": "Google app",
-  "from": "Launcher.kt:2652"
- },
- {
-  "en": "ID {0} · secret {1} · or keys.txt lines youtube_id=… youtube_secret=… (Movies & shows → Import)",
-  "from": "Launcher.kt:2652"
- },
- {
-  "en": "…apps.googleusercontent.com",
   "from": "Launcher.kt:2655"
  },
  {
-  "en": "GOCSPX-…",
-  "from": "Launcher.kt:2656"
+  "en": "Gives New from subscriptions. Needs your own free Google Cloud app: console.cloud.google.com → enable YouTube Data API v3 → OAuth consent screen (External, then Publish app) → Credentials → OAuth client ID → TVs and Limited Input devices.",
+  "from": "Launcher.kt:2655"
  },
  {
-  "en": "Client ID",
-  "from": "Launcher.kt:2657"
- },
- {
-  "en": "Client secret (leave empty to keep)",
+  "en": "Google app",
   "from": "Launcher.kt:2658"
  },
  {
-  "en": "Google OAuth client",
-  "from": "Launcher.kt:2659"
+  "en": "ID {0} · secret {1} · or keys.txt lines youtube_id=… youtube_secret=… (Movies & shows → Import)",
+  "from": "Launcher.kt:2658"
  },
  {
-  "en": "Official account",
+  "en": "…apps.googleusercontent.com",
+  "from": "Launcher.kt:2661"
+ },
+ {
+  "en": "GOCSPX-…",
+  "from": "Launcher.kt:2662"
+ },
+ {
+  "en": "Client ID",
+  "from": "Launcher.kt:2663"
+ },
+ {
+  "en": "Client secret (leave empty to keep)",
   "from": "Launcher.kt:2664"
  },
  {
+  "en": "Google OAuth client",
+  "from": "Launcher.kt:2665"
+ },
+ {
+  "en": "Official account",
+  "from": "Launcher.kt:2670"
+ },
+ {
   "en": "Add the Google client ID and secret first",
-  "from": "Launcher.kt:2667"
+  "from": "Launcher.kt:2673"
  },
  {
   "en": "TV app sign-in (unofficial)",
-  "from": "Launcher.kt:2673"
+  "from": "Launcher.kt:2679"
  },
  {
   "en": "Gives Recommended and Continue watching (and subscriptions if you skip the official one). Signs in the way SmartTube does, with a code on your phone. Not allowed by YouTube's terms and may stop working at any time.",
-  "from": "Launcher.kt:2673"
+  "from": "Launcher.kt:2679"
  },
  {
   "en": "TV app account",
-  "from": "Launcher.kt:2675"
+  "from": "Launcher.kt:2681"
  },
  {
   "en": "Not signed in",
-  "from": "Launcher.kt:2675"
+  "from": "Launcher.kt:2681"
  },
  {
   "en": "Import the TV client first: keys.txt lines youtube_tv_id=… youtube_tv_secret=… (Movies & shows → Import)",
-  "from": "Launcher.kt:2678"
- },
- {
-  "en": "Use TV app rows",
-  "from": "Launcher.kt:2681"
- },
- {
-  "en": "Off hides Recommended and Continue watching without signing out",
-  "from": "Launcher.kt:2681"
- },
- {
-  "en": "Last problem",
-  "from": "Launcher.kt:2682"
- },
- {
-  "en": "YouTube rows refresh by themselves every 30 minutes",
   "from": "Launcher.kt:2684"
  },
  {
-  "en": "gsk_…",
-  "from": "Launcher.kt:2689"
+  "en": "Use TV app rows",
+  "from": "Launcher.kt:2687"
  },
  {
-  "en": "Online voice API key",
+  "en": "Off hides Recommended and Continue watching without signing out",
+  "from": "Launcher.kt:2687"
+ },
+ {
+  "en": "Last problem",
+  "from": "Launcher.kt:2688"
+ },
+ {
+  "en": "YouTube rows refresh by themselves every 30 minutes",
   "from": "Launcher.kt:2690"
  },
  {
+  "en": "gsk_…",
+  "from": "Launcher.kt:2695"
+ },
+ {
+  "en": "Online voice API key",
+  "from": "Launcher.kt:2696"
+ },
+ {
   "en": "Online voice on",
-  "from": "Launcher.kt:2693"
+  "from": "Launcher.kt:2699"
  },
  {
   "en": "Address (OpenAI-style, ends in /v1)",
-  "from": "Launcher.kt:2703"
+  "from": "Launcher.kt:2709"
  },
  {
   "en": "Model",
-  "from": "Launcher.kt:2704"
+  "from": "Launcher.kt:2710"
  },
  {
   "en": "Online voice service",
-  "from": "Launcher.kt:2705"
+  "from": "Launcher.kt:2711"
  },
  {
   "en": "Groq default",
-  "from": "Launcher.kt:2707"
+  "from": "Launcher.kt:2713"
  },
  {
   "en": "System and per-app language",
-  "from": "Launcher.kt:2714"
+  "from": "Launcher.kt:2720"
  },
  {
   "en": "ADB (network debugging)",
-  "from": "Launcher.kt:2715"
+  "from": "Launcher.kt:2721"
  },
  {
   "en": "On — reachable on your Wi-Fi",
-  "from": "Launcher.kt:2715"
+  "from": "Launcher.kt:2721"
  },
  {
   "en": "Help support your model",
-  "from": "Launcher.kt:2716"
+  "from": "Launcher.kt:2722"
  },
  {
   "en": "Collect what's needed to support another XGIMI model",
-  "from": "Launcher.kt:2716"
+  "from": "Launcher.kt:2722"
  },
  {
   "en": "About",
-  "from": "Launcher.kt:2717"
+  "from": "Launcher.kt:2723"
  },
  {
   "en": "Lanterna {0} · free and open source",
-  "from": "Launcher.kt:2717"
+  "from": "Launcher.kt:2723"
  },
  {
   "en": "A clean English home screen and tools for the XGIMI RS 30 Ultra Max. Everything it changes is reversible under Restore & undo.",
-  "from": "Launcher.kt:2719",
+  "from": "Launcher.kt:2725",
   "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
  },
  {
   "en": "Source: {0}",
-  "from": "Launcher.kt:2720"
+  "from": "Launcher.kt:2726"
  },
  {
   "en": "Keeps small trace files for bug reports (Android/data/app.lanterna/files). Off normally.",
-  "from": "Launcher.kt:2723"
+  "from": "Launcher.kt:2729"
  },
  {
   "en": "Credits & notices",
-  "from": "Launcher.kt:2724"
+  "from": "Launcher.kt:2730"
  },
  {
   "en": "TMDB, speech model, libraries",
-  "from": "Launcher.kt:2724"
+  "from": "Launcher.kt:2730"
  },
  {
   "en": "Credits",
-  "from": "Launcher.kt:2725"
+  "from": "Launcher.kt:2731"
  },
  {
   "en": "Support Lanterna",
-  "from": "Launcher.kt:2727"
+  "from": "Launcher.kt:2733"
  },
  {
   "en": "Scan with your phone to chip in · thank you",
-  "from": "Launcher.kt:2727"
+  "from": "Launcher.kt:2733"
  },
  {
   "en": "Ko-fi · card or PayPal",
-  "from": "Launcher.kt:2735"
+  "from": "Launcher.kt:2741"
  },
  {
   "en": "UPI (India)",
-  "from": "Launcher.kt:2736"
+  "from": "Launcher.kt:2742"
  },
  {
   "en": "Back up settings",
-  "from": "Launcher.kt:2744"
- },
- {
-  "en": "Keys, Trakt sign-in, button mappings, Home layout, pins. Saved to Download/Lanterna.",
-  "from": "Launcher.kt:2744"
- },
- {
-  "en": "Saved to",
-  "from": "Launcher.kt:2745"
- },
- {
-  "en": "Backup failed: {0}",
-  "from": "Launcher.kt:2745"
- },
- {
-  "en": "Restore settings",
-  "from": "Launcher.kt:2749"
- },
- {
-  "en": "Last backup:",
-  "from": "Launcher.kt:2749"
- },
- {
-  "en": "No backup here yet. After a reinstall, restore from the phone remote's menu.",
-  "from": "Launcher.kt:2749"
- },
- {
-  "en": "No backup found",
   "from": "Launcher.kt:2750"
  },
  {
-  "en": "Restore settings?",
+  "en": "Keys, Trakt sign-in, button mappings, Home layout, pins. Saved to Download/Lanterna.",
+  "from": "Launcher.kt:2750"
+ },
+ {
+  "en": "Saved to",
   "from": "Launcher.kt:2751"
  },
  {
-  "en": "Restores {0}. Settings not in the backup stay as they are.",
+  "en": "Backup failed: {0}",
   "from": "Launcher.kt:2751"
  },
  {
-  "en": "Restore",
-  "from": "Launcher.kt:2752"
+  "en": "Restore settings",
+  "from": "Launcher.kt:2755"
  },
  {
-  "en": "Restored {0} settings",
-  "from": "Launcher.kt:2752"
+  "en": "Last backup:",
+  "from": "Launcher.kt:2755"
  },
  {
-  "en": "Default home app",
+  "en": "No backup here yet. After a reinstall, restore from the phone remote's menu.",
+  "from": "Launcher.kt:2755"
+ },
+ {
+  "en": "No backup found",
   "from": "Launcher.kt:2756"
  },
  {
+  "en": "Restore settings?",
+  "from": "Launcher.kt:2757"
+ },
+ {
+  "en": "Restores {0}. Settings not in the backup stay as they are.",
+  "from": "Launcher.kt:2757"
+ },
+ {
+  "en": "Restore",
+  "from": "Launcher.kt:2758"
+ },
+ {
+  "en": "Restored {0} settings",
+  "from": "Launcher.kt:2758"
+ },
+ {
+  "en": "Default home app",
+  "from": "Launcher.kt:2762"
+ },
+ {
   "en": "Key service (remapper, voice button, sleep)",
-  "from": "Launcher.kt:2759"
+  "from": "Launcher.kt:2765"
  },
  {
   "en": "Key service off",
-  "from": "Launcher.kt:2760"
+  "from": "Launcher.kt:2766"
  },
  {
   "en": "Time zone",
-  "from": "Launcher.kt:2761"
+  "from": "Launcher.kt:2767"
  },
  {
   "en": "{0} · XGIMI default: Asia/Shanghai, automatic",
-  "from": "Launcher.kt:2761"
+  "from": "Launcher.kt:2767"
  },
  {
   "en": "Restore China",
-  "from": "Launcher.kt:2762"
+  "from": "Launcher.kt:2768"
  },
  {
   "en": "Time zone restored",
-  "from": "Launcher.kt:2762"
+  "from": "Launcher.kt:2768"
  },
  {
   "en": "System language",
-  "from": "Launcher.kt:2763"
- },
- {
-  "en": "{0} · saved original: {1}",
-  "from": "Launcher.kt:2763"
- },
- {
-  "en": "Chinese",
-  "from": "Launcher.kt:2764"
- },
- {
-  "en": "Set to Chinese — reboot to apply fully",
-  "from": "Launcher.kt:2764"
- },
- {
-  "en": "XGIMI apps",
-  "from": "Launcher.kt:2768"
- },
- {
-  "en": "Baidu voice is switched off — turn it back on from a computer: adb shell pm enable com.xgimi.duertts",
-  "from": "Launcher.kt:2768"
- },
- {
-  "en": "All on. Lanterna never switches XGIMI apps off (one is needed at start-up).",
   "from": "Launcher.kt:2769"
  },
  {
-  "en": "Restore XGIMI launcher?",
-  "from": "Launcher.kt:2773"
+  "en": "{0} · saved original: {1}",
+  "from": "Launcher.kt:2769"
  },
  {
-  "en": "Hands the Home button back to XGIMI's default (Chinese) launcher. Lanterna stays installed; you can switch back here anytime.",
+  "en": "Chinese",
+  "from": "Launcher.kt:2770"
+ },
+ {
+  "en": "Set to Chinese — reboot to apply fully",
+  "from": "Launcher.kt:2770"
+ },
+ {
+  "en": "XGIMI apps",
   "from": "Launcher.kt:2774"
  },
  {
-  "en": "Restore XGIMI",
+  "en": "Baidu voice is switched off — turn it back on from a computer: adb shell pm enable com.xgimi.duertts",
+  "from": "Launcher.kt:2774"
+ },
+ {
+  "en": "All on. Lanterna never switches XGIMI apps off (one is needed at start-up).",
   "from": "Launcher.kt:2775"
  },
  {
+  "en": "Restore XGIMI launcher?",
+  "from": "Launcher.kt:2779"
+ },
+ {
+  "en": "Hands the Home button back to XGIMI's default (Chinese) launcher. Lanterna stays installed; you can switch back here anytime.",
+  "from": "Launcher.kt:2780"
+ },
+ {
+  "en": "Restore XGIMI",
+  "from": "Launcher.kt:2781"
+ },
+ {
   "en": "Ask me every time (Android's chooser)",
-  "from": "Launcher.kt:2785"
+  "from": "Launcher.kt:2791"
  },
  {
   "en": "Home app",
-  "from": "Launcher.kt:2789"
+  "from": "Launcher.kt:2795"
  },
  {
   "en": "Home app: {0}",
-  "from": "Launcher.kt:2793"
+  "from": "Launcher.kt:2799"
  },
  {
   "en": "{0} is now the home app",
-  "from": "Launcher.kt:2793"
+  "from": "Launcher.kt:2799"
  },
  {
   "en": "Shortcut tiles on Home",
-  "from": "Launcher.kt:2801"
+  "from": "Launcher.kt:2807"
  },
  {
   "en": "Never",
@@ -6178,10 +6330,6 @@
   "from": "YouTube.kt:436"
  },
  {
-  "en": "This page closes by itself when you're signed in.",
-  "from": "YouTube.kt:437"
- },
- {
   "en": "Signed in to YouTube",
   "from": "YouTube.kt:441"
  },
@@ -6691,10 +6839,6 @@
  },
  {
   "en": "Name",
-  "from": "settings_en.json"
- },
- {
-  "en": "Password",
   "from": "settings_en.json"
  },
  {
@@ -7595,10 +7739,6 @@
  },
  {
   "en": "Checking",
-  "from": "xgimi_zh_en.json"
- },
- {
-  "en": "Connect",
   "from": "xgimi_zh_en.json"
  },
  {

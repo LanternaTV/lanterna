@@ -40,7 +40,9 @@ object Discover {
 
     data class Item(val title: String, val sub: String, val type: String, val imdb: String?, val tmdb: Int?, val poster: String?, val progress: Int = -1,
                val backdrop: String? = null, val overview: String = "", val rating: Double = 0.0, val year: String = "",
-               val logo: String? = null, val season: Int = 0, val episode: Int = 0, val playbackId: Long = 0)
+               val logo: String? = null, val season: Int = 0, val episode: Int = 0, val playbackId: Long = 0,
+               /** Jellyfin item id (from your Jellyfin server); [at]: when it was last watched, for merging sources. */
+               val jf: String? = null, val at: Long = 0)
 
     private fun p(c: Context) = Store.prefs(c)
     fun tmdbKey(c: Context) = p(c).getString(TMDB, "")!!
@@ -274,7 +276,25 @@ object Discover {
         }
     }
 
-    fun continueWatching(c: Context): List<Item> = note(continueWatching0(c))
+    fun continueWatching(c: Context): List<Item> =
+        note(merge(runCatching { continueWatching0(c) }.getOrDefault(emptyList()), runCatching { Jellyfin.resume(c) }.getOrDefault(emptyList()))
+            .filter { hideKey(it) !in hidden(c) })
+
+    /**
+     * Trakt and Jellyfin together, newest first. A title in both shows once: Trakt's card, which also remembers
+     * the Jellyfin id so it can open there.
+     */
+    private fun merge(trakt: List<Item>, jelly: List<Item>): List<Item> {
+        if (jelly.isEmpty()) return trakt
+        if (trakt.isEmpty()) return jelly
+        val left = jelly.toMutableList()
+        val both = trakt.map { t ->
+            val j = left.firstOrNull { j -> same(t, j) && (t.type == "movie" || (t.season == j.season && t.episode == j.episode) || t.season == 0) }
+            if (j != null) { left.remove(j); t.copy(jf = j.jf, at = maxOf(t.at, j.at)) } else t
+        }
+        // Trakt items keep their own order when neither side knows a time.
+        return (both + left).withIndex().sortedWith(compareByDescending<IndexedValue<Item>> { it.value.at }.thenBy { it.index }).map { it.value }
+    }
     private fun continueWatching0(c: Context): List<Item> {
         // Short cache: what you just paused in Nuvio should appear when you come back to Home.
         val json = cached(c, "playback", 60_000L) { trakt(c, "/sync/playback?limit=20") } ?: return emptyList()
@@ -283,15 +303,17 @@ object Discover {
             val pct = o.optDouble("progress", 0.0).toInt()
             if (o.optString("type") == "movie") {
                 val m = o.getJSONObject("movie"); val ids = m.getJSONObject("ids")
-                Item(m.optString("title"), "${pct}% watched", "movie", ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, pct, playbackId = o.optLong("id"))
+                Item(m.optString("title"), "${pct}% watched", "movie", ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, pct, playbackId = o.optLong("id"), at = when_(o))
             } else {
                 val s = o.optJSONObject("show") ?: return@mapNotNull null; val e = o.optJSONObject("episode") ?: return@mapNotNull null
                 val ids = s.getJSONObject("ids")
                 Item(s.optString("title"), "S%dE%d · %d%%".format(e.optInt("season"), e.optInt("number"), pct), "series",
-                    ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, pct, season = e.optInt("season"), episode = e.optInt("number"), playbackId = o.optLong("id"))
+                    ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, pct, season = e.optInt("season"), episode = e.optInt("number"), playbackId = o.optLong("id"), at = when_(o))
             }
         }.distinctBy { it.imdb ?: it.title }.filter { hideKey(it) !in hidden(c) }
     }
+
+    private fun when_(o: JSONObject) = runCatching { java.time.Instant.parse(o.optString("paused_at")).toEpochMilli() }.getOrDefault(0L)
 
     // ---- removing titles from Continue watching
     private const val HIDDEN = "disc_cw_hidden"
@@ -313,7 +335,14 @@ object Discover {
         }.getOrElse { "Couldn't reach Trakt" }
     }
 
-    fun upNext(c: Context): List<Item> = note(upNext0(c))
+    fun upNext(c: Context): List<Item> {
+        val trakt = runCatching { upNext0(c) }.getOrDefault(emptyList())
+        val jelly = runCatching { Jellyfin.nextUp(c) }.getOrDefault(emptyList())
+        // Jellyfin's next episode of a show Trakt already lists: Trakt's card, with the Jellyfin id to open it.
+        val left = jelly.toMutableList()
+        val both = trakt.map { t -> left.firstOrNull { j -> same(t, j) }?.let { j -> left.remove(j); t.copy(jf = j.jf.takeIf { t.season == j.season && t.episode == j.episode }) } ?: t }
+        return note(both + left)
+    }
     private fun upNext0(c: Context): List<Item> {
         val hist = cached(c, "history", 15 * 60_000L) { trakt(c, "/sync/history/episodes?limit=60") } ?: return emptyList()
         val arr = JSONArray(hist)
@@ -331,8 +360,9 @@ object Discover {
     fun withPosters(c: Context, items: List<Item>) = items.map {
         val m = metaFor(c, it.type, it.tmdb) ?: return@map it
         val date = m.optString(if (it.type == "movie") "release_date" else "first_air_date")
-        Item(it.title, it.sub, it.type, it.imdb, it.tmdb, it.poster ?: m.optString("poster_path").ifEmpty { null }, it.progress,
-            m.optString("backdrop_path").ifEmpty { null }, m.optString("overview"), m.optDouble("vote_average", 0.0), date.take(4))
+        // copy(): keeps season/episode, the Trakt playback id and the Jellyfin id.
+        it.copy(poster = it.poster ?: m.optString("poster_path").ifEmpty { null }, backdrop = m.optString("backdrop_path").ifEmpty { null },
+            overview = m.optString("overview"), rating = m.optDouble("vote_average", 0.0), year = date.take(4))
     }
 
     // ------------------------------------------------------------ picker and pause card
@@ -612,7 +642,9 @@ object Discover {
     fun players(c: Context): List<Pair<String, String>> =
         (handles(c, null, nuvioUri("movie", "tt0111161")) + handles(c, null, stremioUri("movie", "tt0111161")))
             .map { it.activityInfo.packageName }.distinct().filter { it != c.packageName }
-            .map { it to label(c, it) }
+            .map { it to label(c, it) } +
+            // Jellyfin opens titles your server has (found by IMDb/TMDB id); others fall back to the next app.
+            (if (Jellyfin.on(c) && Jellyfin.installed(c)) listOf(Jellyfin.PKG to label(c, Jellyfin.PKG)) else emptyList())
 
     fun label(c: Context, pkg: String) = Apps.list(c).firstOrNull { it.first == pkg }?.second
         ?: runCatching { c.packageManager.getApplicationLabel(c.packageManager.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
@@ -626,13 +658,19 @@ object Discover {
     fun playerName(c: Context) = player(c)?.let { label(c, it) } ?: "no app"
 
     private fun titleIntent(c: Context, type: String, imdb: String, season: Int = 0, episode: Int = 0): Intent? {
-        val pkg = player(c) ?: return null
+        val pkg = player(c)?.takeIf { it != Jellyfin.PKG } ?: players(c).map { it.first }.firstOrNull { it != Jellyfin.PKG } ?: return null
         val uri = if (handles(c, pkg, nuvioUri(type, imdb)).isNotEmpty()) nuvioUri(type, imdb) else stremioUri(type, imdb, season, episode)
         return Intent(Intent.ACTION_VIEW, uri).setPackage(pkg)
     }
 
     /** Opens the title's page in the chosen app from any context (voice). Blocking; returns an error or null. */
     fun openTitle(c: Context, it: Item): String? {
+        // Jellyfin: when it's the chosen app, or the title only came from your Jellyfin server (that's where its progress is).
+        if (Jellyfin.installed(c) && (player(c) == Jellyfin.PKG || (it.jf != null && it.playbackId == 0L))) {
+            val id = runCatching { Jellyfin.find(c, it) }.getOrNull()
+            if (id != null) return Jellyfin.open(c, id)
+            if (it.imdb == null && it.tmdb == null) return "Couldn't find “${it.title}” on your Jellyfin server"
+        }
         val imdb = runCatching { imdbFor(c, it) }.getOrNull() ?: return "Couldn't find “${it.title}” on IMDb"
         val i = titleIntent(c, it.type, imdb, it.season, it.episode)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) ?: return "No app installed that opens movies (Nuvio, Stremio…)"
         return runCatching { c.startActivity(i); null }.getOrElse { "${playerName(c)} didn't open" }
@@ -666,7 +704,7 @@ object Discover {
         if (fade) into.alpha = 0f
         img.execute {
             // Full URLs (YouTube thumbnails) may list fallbacks "a|b": the first that downloads wins.
-            val web = path.startsWith("https://")
+            val web = path.startsWith("https://") || path.startsWith("http://")   // http: your own Jellyfin server
             // TMDB paths look like "/abc123.jpg"; anything else (e.g. "../") must not reach the file system.
             if (!web && !Regex("^/[A-Za-z0-9._-]+$").matches(path)) return@execute
             val f = (if (web) File(c.cacheDir, "posters/web/" + Integer.toHexString(path.hashCode()) + ".jpg")
