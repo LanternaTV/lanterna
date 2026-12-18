@@ -10,12 +10,16 @@ service it belongs to.
 
 ### With a USB stick (easiest, no computer needed on the projector side)
 
-1. Download `Lanterna-<version>.apk` from the [latest release](https://github.com/LanternaTV/lanterna/releases/latest)
-   and copy it to a USB stick (FAT32 works everywhere).
-2. Plug the stick into the projector's USB port.
-3. On XGIMI's home screen open **File Manager** (资源管理器), open the USB drive, select the APK and choose
-   **Install** (安装). If the projector asks whether File Manager may install apps, allow it (允许).
-4. Open **Lanterna** from XGIMI's app list. The guided setup takes it from there: one press gives Lanterna its
+1. Download `Lanterna-<version>.apk` from the [latest release](https://github.com/LanternaTV/lanterna/releases/latest).
+2. On the USB stick (FAT32 or exFAT), make a folder named exactly **`QNYK`** at the top level and copy the APK into
+   it. XGIMI's File Manager only offers to install APKs that are in this folder; anywhere else the APK doesn't show
+   as an app.
+3. Plug the stick into the projector's USB port. If a **快速打开U盘文件** ("Quickly open USB drive files") pop-up
+   appears, choose **全部文件** ("All files"); otherwise open **File Manager** (资源管理器) on XGIMI's home screen
+   and choose the USB drive.
+4. Open the **QNYK** folder, select the APK (green Android icon) and choose **Install** (安装). The red text only
+   says the app isn't from XGIMI's store. If the projector asks whether File Manager may install apps, allow it (允许).
+5. Open **Lanterna** from XGIMI's app list. The guided setup takes it from there: one press gives Lanterna its
    permissions, turns on its key service, makes it your Home button and sets your apps to English. Then it asks for
    your time zone and a home screen look.
 
@@ -36,7 +40,7 @@ Then open Lanterna and follow the setup screens.
 
 ### Updating
 
-Install the new APK the same way (USB stick or `adb install -r`); your settings stay. If you built Lanterna yourself,
+Install the new APK the same way (in the USB stick's `QNYK` folder, or `adb install -r`); your settings stay. If you built Lanterna yourself,
 uninstall that copy first: builds signed with a different key can't update each other.
 
 ### Removing

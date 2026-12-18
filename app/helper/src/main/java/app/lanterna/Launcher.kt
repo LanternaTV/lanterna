@@ -2778,11 +2778,17 @@ class LauncherSettingsActivity : Activity() {
         }
         divider(b)
         val last = Backup.local(c)
-        row(b, "Restore settings", last?.let { "Last backup: " + Backup.describe(it) } ?: "No backup here yet. After a reinstall, restore from the phone remote's menu.", chevron()) {
-            val o = Backup.local(c) ?: run { Ui.toast(c, "No backup found"); return@row }
-            L.Builder(c).setTitle("Restore settings?").setMessage("Restores ${Backup.describe(o)}. Settings not in the backup stay as they are.")
-                .setPositiveButton("Restore") { _, _ -> Ui.toast(c, "Restored ${Backup.restore(c, o)} settings"); rebuildKeep() }
-                .setNegativeButton("Cancel", null).show()
+        row(b, "Restore settings", last?.let { "Last backup: " + Backup.describe(it) } ?: "Finds your newest backup in Download/Lanterna, also after a reinstall.", chevron()) {
+            Ui.toast(c, "Looking for a backup…")
+            Thread {
+                val o = Backup.find(c)
+                runOnUiThread {
+                    if (o == null) { Ui.toast(c, "No backup found in Download/Lanterna. You can also restore from the phone remote."); return@runOnUiThread }
+                    L.Builder(c).setTitle("Restore settings?").setMessage("Restores ${Backup.describe(o)}. Settings not in the backup stay as they are.")
+                        .setPositiveButton("Restore") { _, _ -> Ui.toast(c, "Restored ${Backup.restore(c, o)} settings"); rebuildKeep() }
+                        .setNegativeButton("Cancel", null).show()
+                }
+            }.start()
         }
         val k = card()
         row(k, "Default home app", if (Setup.isHome(c)) "Lanterna" else HomeRole.currentHome(c),

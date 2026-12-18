@@ -92,9 +92,10 @@ No computer, root or developer options needed: a USB stick is enough. Step-by-st
 **Minimal setup** — a clean English home screen and remote, no accounts:
 
 1. Download `Lanterna-<version>.apk` from the [latest release](https://github.com/LanternaTV/lanterna/releases/latest)
-   onto a USB stick and plug it into the projector.
-2. Open XGIMI's **File Manager** (资源管理器), select the APK and choose **Install** (安装); allow File Manager to
-   install apps if asked. (Or, if the projector's ADB is already on: `adb install Lanterna-<version>.apk`.)
+   and copy it into a folder named exactly **`QNYK`** at the top level of a USB stick (XGIMI's File Manager only
+   offers to install APKs from that folder). Plug the stick into the projector.
+2. Open XGIMI's **File Manager** (资源管理器) → the USB drive → **QNYK**, select the APK and choose **Install** (安装);
+   allow File Manager to install apps if asked. (Or, if the projector's ADB is already on: `adb install Lanterna-<version>.apk`.)
 3. Open Lanterna. If pressing Home shows XGIMI's Chinese **打开方式** pop-up, pick **Lanterna**, then **始终** ("Always"):
 
    <img src="docs/assets/shots/home-chooser.webp" alt="XGIMI's Open with pop-up: choose Lanterna, then 始终 (Always)" width="360">
@@ -293,7 +294,7 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 | `voice_api_key.txt` | Online voice key (alternative to `groq=`). |
 | `canary/` | The offline voice pack (downloaded from Settings, or `adb push`ed). |
 | `patterns/` | Your own test-pattern videos. |
-| `lanterna-backup.json` | The backup Restore reads (also saved to `Download/Lanterna/`). |
+| `lanterna-backup.json` | The backup Restore reads first. Every backup is also saved to `Download/Lanterna/`, which survives uninstalling; after a reinstall, Restore finds the newest one there. |
 
 ## What it doesn't do (yet)
 
@@ -301,7 +302,7 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
   work in parts. Own a different one? [Here's how to help add it](docs/NEW-MODEL.md).
 - **XGIMI's settings stay Chinese underneath.** The English overlay is painted on top and catches up a second or two
   after each press.
-- **No app store listing.** You install it from a USB stick (or adb), and update it the same way.
+- **No app store listing.** You install it from a USB stick (APK in a `QNYK` folder) or adb, and update it the same way.
 - **Metro has no top bar.** Its shortcuts live on its own pages.
 - **YouTube recommendations use an unofficial sign-in** that could stop working.
 

@@ -71,6 +71,42 @@ object Backup {
     /** The last backup in the app folder (also where a computer can `adb push` one), or null. */
     fun local(c: Context): JSONObject? = listOf(NAME).firstNotNullOfOrNull { n -> runCatching { JSONObject(File(c.getExternalFilesDir(null), n).readText()) }.getOrNull() }
 
+    private val SAVED = Regex("^lanterna-backup-[0-9-]+\\.json$")
+
+    /**
+     * The backup Restore should offer: the app folder's, else the newest in Download/Lanterna/. Uninstalling
+     * deletes the app folder but not Download, and a reinstalled Lanterna can't see the old install's files there,
+     * so those are read through the projector's own ADB (the shell user can). Blocking — call off the main thread.
+     */
+    fun find(c: Context): JSONObject? = local(c) ?: ownDownload(c) ?: runCatching { adbDownload(c) }.getOrNull()
+
+    /** Newest backup this install saved to Download/Lanterna/ (MediaStore only lists our own files). */
+    private fun ownDownload(c: Context): JSONObject? = runCatching {
+        if (Build.VERSION.SDK_INT < 29) return null
+        c.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME),
+            "${MediaStore.Downloads.RELATIVE_PATH} LIKE ?", arrayOf("Download/Lanterna%"), "${MediaStore.Downloads.DATE_MODIFIED} DESC")?.use { cur ->
+            while (cur.moveToNext()) {
+                if (!SAVED.matches(cur.getString(1))) continue
+                val uri = android.content.ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cur.getLong(0))
+                return c.contentResolver.openInputStream(uri)?.use { JSONObject(it.readBytes().toString(Charsets.UTF_8)) }
+            }
+        }
+        null
+    }.getOrNull()
+
+    /** Newest backup in Download/Lanterna/, read as the shell user (base64, so text in any language survives). */
+    private fun adbDownload(c: Context): JSONObject? {
+        val wasOn = LocalAdb.ensureOn(c)
+        try {
+            val dir = "/sdcard/Download/Lanterna"
+            val name = LocalAdb.exec("ls -t1 $dir 2>/dev/null").lines().map { it.trim() }.firstOrNull { SAVED.matches(it) } ?: return null
+            val b64 = LocalAdb.exec("base64 $dir/$name")
+            return JSONObject(String(android.util.Base64.decode(b64, android.util.Base64.DEFAULT), Charsets.UTF_8))
+        } finally {
+            if (!wasOn && !Store.prefs(c).getBoolean(Setup.KEEP_ADB, false)) runCatching { AdbState.disable(c) }
+        }
+    }
+
     fun describe(o: JSONObject): String {
         val n = o.optJSONObject("prefs")?.length() ?: 0
         val at = o.optLong("created").takeIf { it > 0 }?.let { java.text.SimpleDateFormat("d MMM yyyy, HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(it)) }

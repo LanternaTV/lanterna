@@ -15,7 +15,7 @@
 
 ## Key facts
 - Device: XGIMI RS 30 Ultra Max, China firmware (tested v1.1.47), Android 14, armeabi-v7a
-- Install: from a USB stick with XGIMI's File Manager (or adb install), then the guided setup inside the app
+- Install: from a USB stick with XGIMI's File Manager, with the APK in a top-level folder named QNYK (the File Manager only installs APKs from there), or adb install, then the guided setup inside the app
 - Minimal use needs no accounts; optional free keys: TMDB, Trakt, Groq, Google
 - Never disables XGIMI apps, never writes picture settings, never moves lens motors; uninstalling returns Home to XGIMI
 - Independent project, not affiliated with XGIMI

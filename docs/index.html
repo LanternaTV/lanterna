@@ -38,7 +38,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type":"Question","name":"How do I get English on a China-firmware XGIMI RS 30 Ultra Max?","acceptedAnswer":{"@type":"Answer","text":"Install Lanterna from a USB stick with XGIMI's File Manager (or with adb) and follow its guided setup. It replaces the Chinese home screen, pins your apps to English, shows XGIMI's settings in English with an optional live English overlay on XGIMI's own menus, and adds English voice control. No root or flashing is needed and everything can be undone."}},
+    {"@type":"Question","name":"How do I get English on a China-firmware XGIMI RS 30 Ultra Max?","acceptedAnswer":{"@type":"Answer","text":"Install Lanterna from a USB stick (APK in a top-level QNYK folder) with XGIMI's File Manager (or with adb) and follow its guided setup. It replaces the Chinese home screen, pins your apps to English, shows XGIMI's settings in English with an optional live English overlay on XGIMI's own menus, and adds English voice control. No root or flashing is needed and everything can be undone."}},
     {"@type":"Question","name":"Can I remap the XGIMI remote buttons?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lanterna remaps every button the firmware delivers except the arrows and OK, on a short press and on a hold: apps, HDMI inputs, any XGIMI settings page, media keys, the quick panel and more."}},
     {"@type":"Question","name":"Does the XGIMI voice button work in English?","acceptedAnswer":{"@type":"Answer","text":"With Lanterna, yes. Hold the mic button and speak English. Recognition runs offline on the projector with an optional voice pack, or online with a free Groq key. Commands are open-ended: open or search inside any app, play or continue a title in Nuvio, switch HDMI, set sleep timers, open XGIMI pages."}},
     {"@type":"Question","name":"Can Lanterna show Trakt continue watching and open it in Stremio or Nuvio?","acceptedAnswer":{"@type":"Answer","text":"Yes. With a free Trakt app and sign-in, your in-progress movies and episodes appear on Home with progress. One press opens the exact episode in Stremio, or the show in Nuvio with its Resume button ready."}},
@@ -498,10 +498,10 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
   <h2 class="reveal d1">Install it with a <b>USB stick</b></h2>
   <p class="sec-lead reveal d2">No computer on the projector side, no root, no developer options. About five minutes.</p></div>
   <div class="grid install reveal d2">
-    <div class="card"><h4>1 · Download</h4><p>Get <code>Lanterna.apk</code> from the latest release and copy it to a USB stick. FAT32 works everywhere.</p></div>
+    <div class="card"><h4>1 · Copy into QNYK</h4><p>Get <code>Lanterna.apk</code> from the latest release. On a USB stick, make a folder named exactly <b>QNYK</b> at the top level and copy the APK into it: XGIMI's File Manager only installs APKs from that folder.</p></div>
     <div class="card"><h4>2 · Plug it in</h4><p>Put the stick in the projector's USB port.</p></div>
-    <div class="card"><h4>3 · Open File Manager</h4><p>On XGIMI's home screen open <b>File Manager</b> (资源管理器), then the USB drive.</p></div>
-    <div class="card"><h4>4 · Install</h4><p>Select the APK and choose <b>Install</b> (安装). If it asks whether File Manager may install apps, allow it (允许).</p></div>
+    <div class="card"><h4>3 · Open File Manager</h4><p>Choose <b>全部文件</b> ("All files") if a pop-up appears, or open <b>File Manager</b> (资源管理器) on XGIMI's home screen. Then the USB drive → <b>QNYK</b>.</p></div>
+    <div class="card"><h4>4 · Install</h4><p>Select the APK (green Android icon) and choose <b>Install</b> (安装). If it asks whether File Manager may install apps, allow it (允许).</p></div>
     <div class="card"><h4>5 · Open Lanterna</h4><p>Find it in XGIMI's app list. The guided setup below does the rest with the remote.</p></div>
     <div class="card"><h4>Have a computer?</h4><p>If the projector's ADB is already on: <code>adb install Lanterna.apk</code>. Updating works the same way; your settings stay.</p></div>
   </div>
@@ -521,7 +521,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="reveal">
       <div class="kicker">Guided setup</div>
       <h2>Set up in <b>about a minute</b></h2>
-      <p class="sec-lead" style="margin-bottom:26px">Install it from a USB stick with XGIMI's own File Manager. After that it's all on the projector, one screen at a time, and OK is always the recommended choice.</p>
+      <p class="sec-lead" style="margin-bottom:26px">Install it from a USB stick (APK in a <b>QNYK</b> folder) with XGIMI's own File Manager. After that it's all on the projector, one screen at a time, and OK is always the recommended choice.</p>
       <ol class="steps" id="steps">
         <li class="on"><div><b>Welcome</b>What will happen, and that every change can be undone</div></li>
         <li><div><b>The essentials, in one press</b>Permissions, key service, Home button, your apps in English, ticking off live</div></li>
@@ -592,7 +592,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
   <ul class="honest reveal d2" style="margin:0 auto">
     <li><b>One projector.</b> Built and tested on the RS 30 Ultra Max with Chinese firmware (Android 14). Other XGIMI models may work in parts; <a href="https://github.com/LanternaTV/lanterna/blob/main/docs/NEW-MODEL.md" rel="noopener">help add yours</a>.</li>
     <li><b>XGIMI's settings stay Chinese underneath.</b> The English overlay is painted on top and catches up a second or two after each press.</li>
-    <li><b>No app store listing.</b> You install it from a USB stick (or adb), and update it the same way.</li>
+    <li><b>No app store listing.</b> You install it from a USB stick (APK in a <code>QNYK</code> folder) or adb, and update it the same way.</li>
     <li><b>Metro has no top bar.</b> Its shortcuts live on its own pages.</li>
     <li><b>YouTube recommendations use an unofficial sign-in</b> that could stop working.</li>
   </ul>
@@ -601,7 +601,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
 <section id="faq"><div class="wrap" style="max-width:900px">
   <div class="center"><div class="kicker reveal">FAQ</div><h2 class="reveal d1">Questions</h2></div>
   <div class="reveal d2" style="margin-top:30px">
-  <details><summary>How do I get English on a China-firmware XGIMI RS 30 Ultra Max?</summary><p>Install Lanterna from a USB stick with XGIMI's File Manager (or with adb) and follow the guided setup. It replaces the Chinese home screen, pins your apps to English, shows XGIMI's settings in English (with an optional live overlay on XGIMI's own menus) and adds English voice control.</p></details>
+  <details><summary>How do I get English on a China-firmware XGIMI RS 30 Ultra Max?</summary><p>Install Lanterna from a USB stick (APK in a top-level QNYK folder) with XGIMI's File Manager (or with adb) and follow the guided setup. It replaces the Chinese home screen, pins your apps to English, shows XGIMI's settings in English (with an optional live overlay on XGIMI's own menus) and adds English voice control.</p></details>
   <details><summary>Is it safe to give it ADB and accessibility access?</summary><p>Setup uses the projector's own debugging connection (ADB) to give Lanterna its permissions. On this projector ADB has no password, so Lanterna switches it on only for the seconds it needs and switches it off again automatically, even if something goes wrong. It stays on only if you choose that yourself, with a warning. The key service is an accessibility service: it sees the screen and presses buttons so remapping, voice and the English overlay work, and what it sees never leaves the projector.</p></details>
   <details><summary>Is the phone remote safe on my Wi-Fi?</summary><p>A phone has to type the 6-digit code shown on the projector, wrong guesses pause pairing, other websites can't talk to it, and its backup download leaves out your keys and sign-ins. You can switch it off in settings.</p></details>
   <details><summary>Will it break XGIMI's updates?</summary><p>No. It's an ordinary app: it never touches the system, never disables XGIMI apps, and every change it makes has an undo. Uninstall it and XGIMI's home is back.</p></details>
