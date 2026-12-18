@@ -4,6 +4,8 @@
     <!-- Granted by the guided setup; the app works without them, minus those features. -->
     <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- Playback info: reads the video layer, decoder and audio output (dumpsys). Granted once through ADB. -->
+    <uses-permission android:name="android.permission.DUMP" tools:ignore="ProtectedPermissions" />
     <!-- Sideloaded app: list every installed app for the home screen and key actions. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
     <!-- Status line (Wi-Fi / Ethernet) on the home screen. Normal permission, auto-granted. -->
@@ -49,6 +51,8 @@
             </intent-filter>
         </activity-alias>
 
+        <activity android:name=".PlaybackInfoActivity" android:exported="false" android:theme="@android:style/Theme.NoDisplay"
+            android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
         <activity android:name=".PlexLoginActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".JellyfinLoginActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".LauncherSettingsActivity" android:exported="false" android:screenOrientation="landscape" />

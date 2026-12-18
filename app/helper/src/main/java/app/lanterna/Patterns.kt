@@ -48,6 +48,42 @@ class PatternsActivity : Activity() {
                 "Look beside the black and white lines on grey: bright or dark outlines (halos) mean Sharpness is too high. Lower it until they just disappear."),
             Triple("05-overscan", "Overscan",
                 "You should see the 0% frame on all four sides. If it's cut off, the picture is zoomed or cropped somewhere (digital zoom, keystone or the screen)."),
+            // Screen and colour tests: good for comparing screen samples side by side (hold them up in the picture).
+            Triple("06-white", "Full white",
+                "Brightness evenness and colour across the whole screen: look for a brighter centre (hot spot), darker corners or a colour tint. " +
+                    "Hold screen samples up side by side to compare."),
+            Triple("07-black", "Full black",
+                "The projector's black on your screen. In a dark room, compare how grey the black looks on each screen sample, and how much room light lifts it."),
+            Triple("08-grey-50", "50% grey",
+                "Uniformity: blotches, colour shifts or a hot spot show up best on mid grey. High-gain screens often brighten towards the centre."),
+            Triple("09-red", "Full red", "Colour purity and evenness: the red should look the same everywhere, with no orange or pink patches."),
+            Triple("10-green", "Full green", "Colour purity and evenness: the green should look the same everywhere, with no yellow or cyan patches."),
+            Triple("11-blue", "Full blue", "Colour purity and evenness: the blue should look the same everywhere, with no purple patches."),
+            Triple("12-grey-steps", "Grey steps and ramps",
+                "Every step should be distinct and evenly brighter, with no colour tint. Ramps should be smooth: visible bands come from processing " +
+                    "(dynamic contrast, noise reduction) or a low bit-depth path."),
+            Triple("13-colour-bars", "Colour bars and skin tones",
+                "Top 75 % colours, then 100 %, then skin tones from light to dark and neutral greys. Colours should look clean, skin tones natural, greys with no tint."),
+            Triple("14-contrast-checker", "Contrast checkerboard",
+                "White and black squares together (ANSI-style). On a good screen in a dark room the black squares stay deep next to the white; " +
+                    "room light and white walls lift them. Ambient-light-rejecting screens do best here."),
+            Triple("15-shadow-highlight", "Shadow and highlight detail",
+                "Left: Brightness is right when you can just see the 1–2 % squares. Right: Contrast is right when 98–99 % still show against white."),
+            // Real photos (NASA, public domain): judge how a screen renders natural images.
+            Triple("16-photo-earthrise", "Photo: Earthrise",
+                "Apollo 8, 1968 (NASA). Space should be truly black with Earth bright and detailed; the moon's surface should keep its fine grey texture. " +
+                    "Shows how a screen handles black next to a bright object."),
+            Triple("17-photo-portrait", "Photo: portrait",
+                "Astronaut Jessica Watkins (NASA). Skin should look natural, not orange or grey, and the white backdrop neutral. " +
+                    "A quick check of colour temperature and screen tint."),
+            Triple("18-photo-aurora", "Photo: aurora from the space station",
+                "Aurora over the Gulf of Alaska (NASA, ISS). Dark blues and greens with fine cloud detail: looks for crushed shadows, " +
+                    "banding in the dark gradients and how bright the screen keeps a night scene."),
+            Triple("pan-24p", "Motion: 24p pan",
+                "A steady pan at film's 24 frames a second. Even steps = shown at its native rate. A regular long-short hitch = 3:2 judder from the " +
+                    "60 Hz output. Compare Motion smoothing Off, Original frame rate and Weak on this."),
+            Triple("pan-60p", "Motion: 60p pan (reference)",
+                "The same pan at 60 frames a second: what smooth motion looks like on this projector, to compare with the 24p one."),
         )
         /**
          * How to read the AVS HD 709 patterns by eye (from its manual, v2c). AVS uses video levels: 16 = black, 235 = white.

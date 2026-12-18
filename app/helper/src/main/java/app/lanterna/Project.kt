@@ -25,6 +25,8 @@ object Project {
         • ONNX Runtime (MIT)
         • Google ML Kit text recognition (ML Kit terms)
         • Weather data by Open-Meteo (CC-BY 4.0)
+        • Test photos: NASA (public domain; NASA does not endorse Lanterna): Earthrise (AS08-14-2383),
+          astronaut portrait (jsc2026e035015), aurora from the ISS (iss072e820937)
 
         Optional services you can connect with your own keys: Trakt, Groq, Google (YouTube Data API).
     """.trimIndent()

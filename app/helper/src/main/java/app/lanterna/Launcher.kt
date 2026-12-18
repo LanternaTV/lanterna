@@ -407,6 +407,7 @@ class HomeActivity : Activity() {
             what == "quick" -> startActivity(Intent(c, QuickPanelActivity::class.java))
             what == "keys" -> startActivity(Intent(c, KeysActivity::class.java))
             what == "modelinfo" -> startActivity(Intent(c, ModelInfoActivity::class.java))
+            what.startsWith("patterns:") -> PatternsActivity.open(c, what.removePrefix("patterns:"))
             what.startsWith("pick:") -> startActivity(Intent(c, PickActivity::class.java).putExtra("q", what.removePrefix("pick:")))
             // "open:movie:45745": opens a TMDB title the way a card does (tests Plex/Jellyfin/Nuvio opening).
             what.startsWith("open:") -> what.split(":").let { p -> Discover.io.execute { Discover.openTitle(c, Discover.Item("Test", "", p[1], null, p[2].toIntOrNull(), null))?.let { e -> runOnUiThread { Ui.toast(c, e) } } } }
@@ -2312,6 +2313,17 @@ class LauncherSettingsActivity : Activity() {
         }
         toggle(pk, "Info card when paused", "Title, rating, cast and end time when you pause a movie or show",
             PauseCard.on(c)) { PauseCard.set(c, it) }
+        toggle(pk, "Playback info when paused", "Resolution, HDR, codec, frame rate and audio when you pause, with tips on motion smoothing and super resolution",
+            Tech.onPause(c)) { on -> Tech.setOnPause(c, on); if (on) Thread { Tech.allow(c) }.start() }
+        row(pk, "Playback info look", Tech.STYLES.first { it.first == Tech.style(c) }.second + " · " +
+                (if (Tech.style(c) == "band") "one thin line across the top" else "a small panel, top right"), chevron(),
+            step = { d -> Tech.setStyle(c, cyc(Tech.STYLES.map { it.first }, Tech.style(c), d)) }) {
+            val keys = Tech.STYLES
+            L.Builder(c).setTitle("Playback info look")
+                .setSingleChoiceItems(arrayOf("Card — a small panel, top right", "Band — one thin line across the top"), keys.indexOfFirst { it.first == Tech.style(c) }) { d, w ->
+                    Tech.setStyle(c, keys[w].first); d.dismiss(); rebuildKeep()
+                }.setNegativeButton("Cancel", null).show()
+        }
         if (PauseCard.on(c)) row(pk, "Info card in apps", PauseCard.apps(c).filter { it !in PauseCard.offApps(c) }.joinToString { Discover.label(c, it) ?: it }.ifBlank { "None" }, chevron()) {
             val apps = PauseCard.apps(c)
             val on = apps.map { it !in PauseCard.offApps(c) }.toBooleanArray()

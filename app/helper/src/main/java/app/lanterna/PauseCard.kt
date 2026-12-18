@@ -134,6 +134,10 @@ object PauseCard {
     }
 
     private fun changed(c: Context, mc: MediaController, s: PlaybackState?) {
+        // Playback info: network speed is sampled while playing; the card shows on pause (every app, Nuvio too).
+        runCatching { Tech.playing(s?.state == PlaybackState.STATE_PLAYING) }
+        if (s?.state == PlaybackState.STATE_PAUSED) runCatching { Tech.paused(c, mc) }
+        else if (s?.state != PlaybackState.STATE_BUFFERING && s?.state != PlaybackState.STATE_CONNECTING) runCatching { Tech.hide() }
         if (s?.state == PlaybackState.STATE_PAUSED) {
             log(c, "paused: ${mc.packageName} " + (mc.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE) ?: "(no title)"))
             val seen = Store.prefs(c).getStringSet(SEEN, emptySet())!!

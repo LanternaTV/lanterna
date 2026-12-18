@@ -149,6 +149,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
             Q("iris", "tune", "iris", null) { shortcut("iris") },
             Q("picture_settings", "tune", "picture settings", null) { shortcut("picture_adjust") },
             Q("picture_check", "auto_fix", "picture check", "score and tips", go(PictureCheckActivity::class.java)),
+            Q("playback_info", "info", "playback info", "resolution, HDR, fps") { a.finish(); shortcut("playback_info") },
             Q("keystone", "crop_free", "keystone", null) { shortcut("keystone") },
             Q("auto_correct", "auto_fix", "auto-correct", null) { shortcut("auto_keystone") },
             Q("tilt_shift", "zoom", "tilt shift", null) { shortcut("zoom") },

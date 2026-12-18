@@ -14,3 +14,7 @@ Lanterna uses these services when you add their keys. Lanterna is not endorsed o
 
 XGIMI is a trademark of its owner. Lanterna is an independent app for XGIMI projectors. It is not made, endorsed
 or supported by XGIMI.
+
+## Test photos
+
+The photo test patterns use public-domain NASA images: *Earthrise* (Apollo 8, AS08-14-2383), an official astronaut portrait (jsc2026e035015) and the aurora over the Gulf of Alaska from the ISS (iss072e820937). NASA does not endorse Lanterna.

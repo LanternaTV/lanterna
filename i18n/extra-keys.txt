@@ -1,3 +1,6 @@
 Sunrise
 Sunset
 {0} views
+Now playing
+Smoothing
+Super res.

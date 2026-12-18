@@ -315,8 +315,11 @@ object PictureSettings {
     private const val TV = "xgimi.hardware.gmpf.IGmTvManager/default"
     private const val DM = "xgimi.hardware.gmpf.IDisplayManager/default"
 
+    /** Runs a shell command for the getters: ADB's shell by default; Playback info may pass its own. */
+    @Volatile var shell: (String) -> String = { LocalAdb.exec(it) }
+
     private fun get(svc: String, code: Int, args: String = ""): Int? {
-        val out = LocalAdb.exec("service call $svc $code $args".trim())
+        val out = shell("service call $svc $code $args".trim())
         if (!out.contains("Parcel(") || out.contains("Error")) return null
         val w = Regex("\\b([0-9a-f]{8})\\b").findAll(out.substringAfter("Parcel(")).map { it.value.toLong(16).toInt() }.toList()
         return if (w.size >= 2 && w[0] == 0) w[1] else null
@@ -331,6 +334,10 @@ object PictureSettings {
         val boost: Int?, val dvMode: Int?, val dvSize: Int?, val dvGain: Int?, val ambient: Int?,
     )
 
+    /** What Playback info needs: picture mode, motion smoothing level, original-frame-rate switch, super resolution, signal. */
+    data class Brief(val mode: Int?, val memc: Int?, val originalFps: Int?, val superRes: Int?, val signal: Int?)
+    fun brief() = Brief(tv(34), tv(32), tv(161), tv(121, false), tv(78, false))
+
     /** Just what the quick panel shows: picture mode, laser level (1–10), iris (f × 10). Needs ADB already on. */
     fun quick(): Triple<Int?, Int?, Int?> = Triple(tv(34), get(DM, 7), tv(200, false))
 
@@ -343,9 +350,9 @@ object PictureSettings {
     }
 
     val MODES = mapOf(1 to "Movie", 3 to "Custom", 4 to "Game", 5 to "Performance", 9 to "Sport", 10 to "AI picture", 26 to "HDR Vivid", 29 to "Master colour accuracy", 40 to "Office", 2 to "IMAX Enhanced")
-    private val LEVEL = listOf("Off", "Weak", "Medium", "Strong", "Auto")
+    val LEVEL = listOf("Off", "Weak", "Medium", "Strong", "Auto")
     private fun gammaName(g: Int) = when (g) { in 0..8 -> "Gamma %.1f".format(1.8 + g * 0.1); 10 -> "BT.1886"; 11 -> "ST.2084 (PQ)"; 12 -> "HLG"; else -> "Mode $g" }
-    private fun signalName(s: Int?) = when (s) { 1 -> "HDR10"; 2 -> "Dolby Vision"; 4 -> "HLG"; 5 -> "HDR10+"; 6 -> "HDR Vivid"; else -> "SDR" }
+    fun signalName(s: Int?) = when (s) { 1 -> "HDR10"; 2 -> "Dolby Vision"; 4 -> "HLG"; 5 -> "HDR10+"; 6 -> "HDR Vivid"; else -> "SDR" }
 
     /** [bright] = judge for a lit room (daylight): more light, lifted shadows and contrast help there; accuracy rules the dark. */
     fun judge(p: Pic, bright: Boolean = false): List<PictureCheck.Item> {

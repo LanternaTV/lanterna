@@ -199,6 +199,7 @@ object Setup {
             apply = { c, sh ->
                 val err = listOf("WRITE_SECURE_SETTINGS", "CHANGE_CONFIGURATION", "RECORD_AUDIO")
                     .map { sh("pm grant ${c.packageName} android.permission.$it") }.firstOrNull { it.isNotBlank() }
+                sh("pm grant ${c.packageName} android.permission.DUMP") // Playback info (optional: no error if refused)
                 sh("appops set ${c.packageName} REQUEST_INSTALL_PACKAGES allow") // Get apps (installs still ask you to confirm)
                 err
             },

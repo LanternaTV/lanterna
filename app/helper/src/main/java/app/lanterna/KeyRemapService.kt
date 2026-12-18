@@ -82,7 +82,7 @@ class KeyRemapService : AccessibilityService() {
         if (e.action == KeyEvent.ACTION_DOWN && LightSaver.isOff) { LightSaver.wake(this); swallowUp = e.keyCode; return true }
         if (e.action == KeyEvent.ACTION_UP && e.keyCode == swallowUp) { swallowUp = -1; return true }
         LightSaver.touch()
-        if (e.action == KeyEvent.ACTION_DOWN) PauseCard.onKey()
+        if (e.action == KeyEvent.ACTION_DOWN) { PauseCard.onKey(); Tech.onKey() }
         if (passThrough || Store.prefs(this).getBoolean(PAUSED, false)) return false
         // Voice button: hold to talk (handled before user rules; can be turned off in Voice settings).
         // Diagnostic: every key for 20 s after the voice button (finds who presses keys while you talk).
