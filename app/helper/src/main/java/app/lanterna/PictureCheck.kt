@@ -183,15 +183,27 @@ class PictureCheckActivity : Activity() {
 
     override fun onResume() { super.onResume(); load() }
 
+    /** Each load's number: only the newest answer is drawn (quick Advanced/room toggles start several reads). */
+    private var gen = 0
+    /** An XGIMI pop-up opened from a fix is on screen; read again when it closes. */
+    private var popup = false
+
     private fun load() {
-        render(null)
-        val app = applicationContext; val adv = advanced
-        Thread { val r = PictureCheck.run(app, adv); h.post { if (!isFinishing) { report = r; render(r) } } }.start()
+        // Remember the focused card before anything is redrawn; keep the last result on screen while reading again.
+        val keep = currentFocus?.tag as? String
+        render(report, keep) // the last result (or "Reading…") with up-to-date chips, until the new one arrives
+        val app = applicationContext; val adv = advanced; val n = ++gen
+        Thread { val r = PictureCheck.run(app, adv); h.post { if (!isFinishing && n == gen) { report = r; render(r, keep) } } }.start()
     }
 
-    private fun render(r: PictureCheck.Report?) {
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && popup) { popup = false; load() }
+    }
+
+    private fun render(r: PictureCheck.Report?, keepTag: String? = null) {
         val c = this
-        val keep = currentFocus?.tag
+        val keep = keepTag ?: currentFocus?.tag
         body.removeAllViews()
         val head = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(5), 0, dp(5), dp(10)) }
         head.addView(Ui.text(c, "Picture check", 22f, LABEL, medium = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -272,9 +284,11 @@ class PictureCheckActivity : Activity() {
     }
 
     private fun fix(id: String) {
-        if (id == "remove_keystone") { Keystone.confirmRemove(this); return }
-        if (id.startsWith("patterns:")) { PatternsActivity.open(this, id.substringAfter(':')); finish(); return }
+        if (id == "remove_keystone") { Keystone.confirmRemove(this) { load() }; return }
+        // Patterns and XGIMI's pop-ups come back here (Back), with the score read again.
+        if (id.startsWith("patterns:")) { PatternsActivity.open(this, id.substringAfter(':')); return }
         val s = Shortcuts.find(this, id) ?: run { Ui.toast(this, "Not available"); return }
+        if (s.isPopup(this)) { popup = true; s.launch(applicationContext)?.let { popup = false; Ui.toast(this, "${s.label}: $it") }; return }
         finish()
         h.postDelayed({ s.launch(applicationContext)?.let { L.toast(applicationContext, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
     }

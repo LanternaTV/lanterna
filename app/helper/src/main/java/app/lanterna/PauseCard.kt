@@ -146,6 +146,7 @@ object PauseCard {
         }
         when (s?.state) {
             PlaybackState.STATE_PAUSED -> {
+                pausedAt = android.os.SystemClock.uptimeMillis()
                 pending?.let { main.removeCallbacks(it) }
                 pending = Runnable { if (mc.playbackState?.state == PlaybackState.STATE_PAUSED) prepare(c, mc) }.also { main.postDelayed(it, 2500) }
             }
@@ -154,8 +155,16 @@ object PauseCard {
         }
     }
 
-    /** Any remote button hides it. */
-    fun onKey() { if (view != null) hide() }
+    @Volatile private var pausedAt = 0L
+    @Volatile private var keyAt = 0L
+    /** A press after the pause (not the pause press itself, whose release comes a moment later). */
+    private fun movedOn() = keyAt > pausedAt + 700
+
+    /** Any remote button hides it, and one pressed after pausing (e.g. into the player's menu) stops a card on its way. */
+    fun onKey() {
+        keyAt = android.os.SystemClock.uptimeMillis()
+        if (view != null) hide() else if (movedOn()) { pending?.let { main.removeCallbacks(it) }; pending = null }
+    }
 
     fun hide() {
         pending?.let { main.removeCallbacks(it) }; pending = null
@@ -185,7 +194,7 @@ object PauseCard {
             val meta = runCatching { Discover.meta(c, it) }.getOrNull()
             val cast = runCatching { Discover.cast(c, it, 4) }.getOrDefault(emptyList())
             main.post {
-                if (mc.playbackState?.state != PlaybackState.STATE_PAUSED) return@post
+                if (mc.playbackState?.state != PlaybackState.STATE_PAUSED || movedOn()) return@post
                 shownFor = key
                 show(c, it, meta, cast, if (title != it.title && !names.first().equals(it.title, true)) title else null, dur, pos)
             }

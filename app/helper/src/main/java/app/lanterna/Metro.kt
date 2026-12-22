@@ -382,6 +382,9 @@ class MetroSeg(c: Context) : View(c) {
 
 // ====================================================================== Home: the pivot
 
+/** Metro ◀ ▶: two items share a row when their centres are closer than half the taller one (SelfTest checks this). */
+fun sameBand(ay: Float, ah: Int, by: Float, bh: Int): Boolean = Math.abs(by - ay) < maxOf(ah, bh) / 2f
+
 class MetroHome(private val a: Activity, private val h: Hooks) {
     class Hooks(
         val favs: () -> List<MetroFav>,
@@ -758,6 +761,8 @@ class MetroHome(private val a: Activity, private val h: Hooks) {
             // Only things really above/below (or beside): something just a little higher in another column is
             // "beside", not "up" (▲ on the top row of tiles must reach the headings, not the inputs list).
             val vertical = dir == KeyEvent.KEYCODE_DPAD_UP || dir == KeyEvent.KEYCODE_DPAD_DOWN
+            // ◀ ▶ stay in the row: at its end they turn the page (switchTo), never jump to a longer row below/above.
+            if (!vertical && !sameBand(ay, cIt.hgt, by, it.hgt)) return@forEachIndexed
             if (pr < (if (vertical) cIt.hgt else cIt.w) / 2f) return@forEachIndexed
             if (pr + s < bs) { bs = pr + s; best = k }
         }

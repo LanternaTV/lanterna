@@ -53,7 +53,8 @@ object SelfTest {
 
     private val words = listOf(
         "白平衡" to "White balance", "白平衝" to "White balance", "降嗓" to "Noise reduction", "内置扬声器" to "Built-in speaker",
-"HDMI2設置" to "HDMI 2 settings", "已達接" to "Connected", "图橡楼式" to "Picture mode", "更多网络設置" to "More network settings",
+"墙面颜色适配" to "Wall colour matching", "抗彩虹效应" to "Rainbow effect reduction", "检测更新" to "Check for updates", "快捷键1" to "Shortcut key 1",
+        "HDMI2設置" to "HDMI 2 settings", "已達接" to "Connected", "图橡楼式" to "Picture mode", "更多网络設置" to "More network settings",
         "焦与移轴" to "Focus & lens shift", "光学变焦" to "Optical zoom", "蓝牙" to "Bluetooth", "已连接〉" to "Connected", "清除配对" to "Clear pairing",
     )
 
@@ -92,6 +93,42 @@ object SelfTest {
             // Badge glued to a label: only the Chinese is translated (the badge stays visible).
             check("“光圈调节 ORS” keeps the badge", LiveEnglish.testBadge("光圈调节 ORS"), "badge text would be drawn over")
             check("“光圈调节 @R” keeps the badge", LiveEnglish.testBadge("光圈调节 @R"), "badge text would be drawn over")
+        }
+
+        if (all || "nav" in only) {
+            out.println("== nav"); out.flush()
+            // ◀ ▶ never leave a row (Home's app row used to jump into Continue watching); ▲ ▼ still move between rows.
+            // dumpsys calls us on the main thread already (views need it): run right here, no waiting on ourselves.
+            val res = arrayOfNulls<String>(1)
+            val latch = java.util.concurrent.CountDownLatch(1)
+            val work = Runnable {
+                res[0] = runCatching {
+                    val screen = android.widget.LinearLayout(c).apply { orientation = android.widget.LinearLayout.VERTICAL }
+                    val row = StayRow(c); val other = StayRow(c)
+                    val a = android.view.View(c); val b = android.view.View(c); val x = android.view.View(c)
+                    row.addView(a); row.addView(b); other.addView(x); screen.addView(row); screen.addView(other)
+                    val fails = listOfNotNull(
+                        "right from the last tile left the row".takeIf { FixedRow.stay(row, b, android.view.View.FOCUS_RIGHT, x) !== b },
+                        "left from the first tile left the row".takeIf { FixedRow.stay(row, a, android.view.View.FOCUS_LEFT, x) !== a },
+                        "right inside the row was blocked".takeIf { FixedRow.stay(row, a, android.view.View.FOCUS_RIGHT, b) !== b },
+                        "down to the next row was blocked".takeIf { FixedRow.stay(row, b, android.view.View.FOCUS_DOWN, x) !== x },
+                    )
+                    fails.joinToString("; ")
+                }.getOrElse { "crash: $it" }
+                latch.countDown()
+            }
+            if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) work.run()
+            else { android.os.Handler(android.os.Looper.getMainLooper()).post(work); latch.await(5, java.util.concurrent.TimeUnit.SECONDS) }
+            check("rows keep ◀ ▶ inside, ▲ ▼ still leave", res[0] == "", res[0] ?: "timed out")
+            // Metro: ◀ ▶ only to tiles on the same line
+            check("Metro: same line counts as the same band", sameBand(100f, 80, 110f, 80), "100 vs 110 not same band")
+            check("Metro: the next line down isn't the same band", !sameBand(100f, 80, 190f, 80), "100 vs 190 counted as same band")
+            // Tiles that open an XGIMI pop-up (the quick panel must stay open behind them) vs pages
+            for ((id, popup) in listOf("bluetooth" to true, "wifi" to true, "sound_output" to true, "xgimi_quick" to true, "hdmi1" to false, "mirroring" to false)) {
+                val s = Shortcuts.find(c, id) ?: continue
+                if (!s.available(c)) continue
+                check("“$id” ${if (popup) "is" else "isn't"} an XGIMI pop-up", s.isPopup(c) == popup, "isPopup = ${s.isPopup(c)}")
+            }
         }
 
         if (all || "home" in only) {

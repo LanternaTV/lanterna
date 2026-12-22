@@ -11,9 +11,10 @@ Nothing below changes your projector. It only reads.
 Install Lanterna (see [SETUP.md](SETUP.md)), then open **Settings → Device & ADB → Help support your model**.
 
 1. **Collect details.** Model, firmware, apps, XGIMI's screens, inputs and remote layouts. About 20 seconds.
-2. **Record remote buttons.** Press every button once, slowly: power, up, down, left, right, OK, back, home,
-   settings/menu, volume up, volume down, mic, then every other button. Hold one of them for 2 seconds. While it
-   records, buttons do nothing else. Hold **Back for 3 seconds** when you're done.
+2. **Record remote buttons.** Press every button once, slowly: up, down, left, right, OK, back, volume up, volume
+   down, mic, then every other button, with home and settings/menu last. Hold one of them for 2 seconds. Skip power.
+   While it records, buttons do nothing else, except a few the projector handles itself: if one opens a screen,
+   press Back once and Lanterna returns to the recording page. Hold **Back for 3 seconds** when you're done.
 3. **Capture settings pages.** Lanterna opens XGIMI's settings. Move around the pages you use (picture, sound,
    projection, input, system): each new page is saved as text and a picture, with a small "saved page" note.
    **Skip Wi-Fi and account pages.** Leave settings (Back or Home) when you're done.
@@ -26,8 +27,9 @@ info**. Or copy it from the USB stick.
 Then open a **[New model issue](https://github.com/LanternaTV/lanterna/issues/new?template=new-model.yml)** (the
 projector shows a QR code for it), and attach the zip, a photo of your remote, and what already works.
 
-Serial numbers, MAC/IP addresses, network, device and account names are left out. The pictures show what was on
-screen, so have a quick look before posting.
+Serial numbers, MAC/IP addresses, network, device and account names are left out. In the settings pictures they're
+covered over (the projector reads each picture first), and the location page isn't saved. Have a quick look at the
+pictures before posting anyway.
 
 ## If Lanterna won't install: from a computer
 

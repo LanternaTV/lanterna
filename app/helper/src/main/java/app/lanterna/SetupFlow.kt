@@ -319,7 +319,12 @@ class SetupFlowActivity : Activity() {
         Thread {
             var last = -1
             val err = VoicePack.download(app) { p -> if (p / 25 != last / 25) { last = p; runOnUiThread { Ui.toast(app, "Voice pack $p%") } } }
-            runOnUiThread { busy = false; Ui.toast(app, err ?: "Offline voice is ready"); if (!isFinishing && page == 4) show() }
+            runOnUiThread {
+                busy = false
+                if (err != null && !isFinishing && !isDestroyed) L.Builder(this).setTitle("Voice pack not downloaded").setMessage(err + "\n\nYou can finish setup without it and download it later in Settings → Voice.").setPositiveButton("OK", null).show()
+                else Ui.toast(app, err?.substringBefore('\n') ?: "Offline voice is ready")
+                if (!isFinishing && page == 4) show()
+            }
         }.start()
     }
 

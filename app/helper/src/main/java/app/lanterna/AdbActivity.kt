@@ -14,8 +14,8 @@ import java.net.Socket
  * One-shot network-ADB bootstrap, so a computer can grant this app its two permissions.
  * This firmware is SELinux-permissive with ADB auth off, so an app may toggle adbd with setprop.
  * We RESTART adbd (not just start) so it re-reads the TCP port, and read back diagnostics so a
- * failure is explained in one go. Conservative: non-persistent port (off after reboot), explicit
- * OFF button, no boot auto-start, and it shows the exact commands. It only toggles a service and
+ * failure is explained in one go. The port is also set persistently, so ADB stays on after a restart until it is
+ * turned off (explicit OFF button, no boot auto-start), and it shows the exact commands. It only toggles a service and
  * writes nothing to the system, so it cannot brick the projector.
  */
 object AdbBootstrap {
@@ -24,6 +24,17 @@ object AdbBootstrap {
     fun listening(): Boolean = try {
         Socket().use { it.connect(InetSocketAddress("127.0.0.1", PORT), 400); true }
     } catch (t: Throwable) { false }
+
+    /**
+     * Network ADB on? An app may not be allowed to connect to adbd itself (SELinux), so the socket test above can say
+     * "no" while a computer is connected. Ask the system instead: adb on, adbd running, a TCP port set. Blocking (getprop).
+     */
+    fun networkOn(c: Context): Boolean {
+        fun p(name: String) = exec(listOf("getprop", name))
+        val enabled = runCatching { Settings.Global.getInt(c.contentResolver, "adb_enabled") }.getOrNull() == 1
+        val port = p("service.adb.tcp.port").ifBlank { p("persist.adb.tcp.port") }
+        return listening() || (enabled && p("init.svc.adbd") == "running" && port.toIntOrNull()?.let { it > 0 } == true)
+    }
 
     /**
      * We CAN write adb_enabled on this firmware (confirmed). Correct order: set the TCP port, enable adb
@@ -136,54 +147,75 @@ object AdbBootstrap {
 
 class AdbActivity : Page() {
     private var lastDiag: String = ""
+    /** Null while checking (checks run off the screen's thread: a slow check froze the page before). */
+    private var on: Boolean? = null
+    private var busy = false
+
+    override fun onResume() { super.onResume(); check() }
+
+    private fun check() {
+        val a = this
+        Thread { val v = AdbBootstrap.networkOn(a); runOnUiThread { if (!isFinishing) { on = v; refresh() } } }.start()
+    }
+
+    /** Runs [work] off the screen's thread, shows its result, then re-checks. */
+    private fun work(start: String, work: () -> Pair<String?, String>) {
+        if (busy) return
+        busy = true
+        toast(start)
+        Thread {
+            val r = runCatching(work).getOrElse { (it.message ?: "Failed") to "" }
+            runOnUiThread {
+                busy = false
+                if (isFinishing) return@runOnUiThread
+                report(r.first, r.second); check()
+            }
+        }.start()
+    }
 
     override fun build() {
-        title("Turn on ADB (for setup)")
-        note("A computer needs this on once, to grant this app two permissions (change language, enable the key remapper).")
+        title("ADB for a computer")
+        note("Network ADB lets a computer on your Wi-Fi control the projector — for set-up and troubleshooting. Most people never need it.")
 
         heading("Status")
-        val on = AdbBootstrap.listening()
-        note("Network ADB: ${if (on) "ON (port ${AdbBootstrap.PORT})" else "OFF"}")
-        note("This projector's IP: ${AdbBootstrap.ipAddress(this)}")
-        note("On a computer:  adb connect ${AdbBootstrap.ipAddress(this)}:${AdbBootstrap.PORT}")
+        val ip = AdbBootstrap.ipAddress(this)
+        note("Network ADB: " + when (on) { null -> "checking…"; true -> "ON (port ${AdbBootstrap.PORT})"; false -> "OFF" })
+        note("On a computer:  adb connect $ip:${AdbBootstrap.PORT}")
 
         heading("Controls")
-        button(if (on) "Restart ADB" else "Turn ADB on (full, waits ~20s)") {
-            // Off the screen's thread: waiting up to 20 s here froze the page and Android closed it (back to Settings).
-            Ui.toast(this, "Turning ADB on… (up to 20 s)")
+        if (on == false) button("Turn ADB on (takes up to 20 s)") {
             val a = this
-            Thread {
+            work("Turning ADB on… (up to 20 s)") {
                 val r = AdbBootstrap.start(a)
-                val up = (1..66).any { Thread.sleep(300); AdbBootstrap.listening() }
+                val up = (1..66).any { Thread.sleep(300); AdbBootstrap.networkOn(a) }
                 val diag = "ADB start attempt @ ${System.currentTimeMillis()}\n$r\nlistening=$up\n\n" + AdbBootstrap.diag(a)
-                val saved = AdbBootstrap.saveDiag(a, diag)
-                runOnUiThread {
-                    if (isFinishing) return@runOnUiThread
-                    lastDiag = diag
-                    report(if (up) null else "ADB still not listening. Diagnostics saved to USB — bring the stick back.\n\n$diag",
-                        "ADB is on. Port ${AdbBootstrap.PORT} is listening." + (if (saved.isNotEmpty()) "\nDiag also saved to USB." else ""))
-                    refresh()
-                }
-            }.start()
+                AdbBootstrap.saveDiag(a, diag)
+                lastDiag = diag
+                (if (up) null else "ADB still isn't on. Details are under Diagnostics below.") to "ADB is on. Port ${AdbBootstrap.PORT}."
+            }
         }
-        if (on) button("Turn ADB off now") { report(null, AdbBootstrap.stop()); refresh() }
+        if (on == true) button("Turn ADB off now") {
+            L.Builder(this).setTitle("Turn ADB off?").setMessage("A computer connected over the network loses its connection.")
+                .setPositiveButton("Turn off") { _, _ -> work("Turning ADB off…") { null to AdbBootstrap.stop() } }
+                .setNegativeButton("Cancel", null).show()
+        }
         button("Show diagnostics") {
-            lastDiag = AdbBootstrap.diag(this)
-            AdbBootstrap.saveDiag(this, lastDiag)
-            report(null, "Diagnostics saved to USB (adb-diag.txt).")
-            refresh()
+            val a = this
+            work("Reading…") { lastDiag = AdbBootstrap.diag(a); AdbBootstrap.saveDiag(a, lastDiag); null to "Diagnostics below (also saved as adb-diag.txt)." }
         }
-        button("TEST: can an app enable adb? (the real question)") {
-            lastDiag = "adb_enabled write test @ ${System.currentTimeMillis()}\n" + AdbBootstrap.tryEnableSetting(this)
-            AdbBootstrap.saveDiag(this, lastDiag)
-            report(null, "Test done — saved to USB (adb-diag.txt).")
-            refresh()
+        button("Check whether apps can turn ADB on (advanced)") {
+            val a = this
+            work("Checking… (up to 20 s)") {
+                lastDiag = "adb_enabled write test @ ${System.currentTimeMillis()}\n" + AdbBootstrap.tryEnableSetting(a)
+                AdbBootstrap.saveDiag(a, lastDiag)
+                null to "Check done — details below."
+            }
         }
         if (lastDiag.isNotEmpty()) { heading("Diagnostics"); lastDiag.lines().forEach { if (it.isNotBlank()) note(it) } }
 
         heading("Safety")
         note("• ADB stays on, even after a restart, until you turn it off here. It has no password on this projector, so turn it off when you are done.")
-        note("• While ADB is on, any device on your Wi-Fi can connect without a prompt. Use a trusted network; turn it off when done.")
+        note("• While ADB is on, any device on your Wi-Fi can connect without a prompt. Use a trusted network.")
         note("• This only toggles a service; it writes nothing to the system and can't brick the projector.")
     }
 }

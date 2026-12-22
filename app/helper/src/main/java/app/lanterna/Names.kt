@@ -139,8 +139,11 @@ object Layout {
         return m
     }
 
-    fun saveFocus(c: Context, id: String) = p(c).edit().putString(LAST_FOCUS, id).apply()
+    fun saveFocus(c: Context, id: String) = p(c).edit().putString(LAST_FOCUS, id).putLong(LAST_FOCUS + "_at", System.currentTimeMillis()).apply()
     fun savedFocus(c: Context): String? = p(c).getString(LAST_FOCUS, null)
+    /** Home was on a tile in the last [minutes]: a Home rebuilt by Android (memory) goes back there, not to the top. */
+    fun focusRecent(c: Context, minutes: Int = 30) =
+        System.currentTimeMillis() - p(c).getLong(LAST_FOCUS + "_at", 0L) < minutes * 60_000L
 
     fun reset(c: Context) =
         p(c).edit().remove(FAVS).remove(HIDDEN).remove(RENAMED).remove(APP_ORDER).remove(LAST_FOCUS).apply()

@@ -175,7 +175,8 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
   updated after each key press. About 430 phrases, with tolerance for OCR misreads.
 - **English in your apps**: pins every app you install to English, so the region lock can't switch them back.
 - **System language and time zone**: English UI where the firmware allows, and a real local time zone instead of
-  China time — both reversible.
+  China time — both reversible. On China firmware the system language itself stays Chinese (the firmware switches it
+  back), so XGIMI's own apps stay Chinese; Lanterna, your apps and XGIMI's settings (the overlay) are in English.
 
 ### Remote buttons and remapping
 - Remap any button the firmware delivers (except the arrows and OK, so you can always navigate), on a **short press**

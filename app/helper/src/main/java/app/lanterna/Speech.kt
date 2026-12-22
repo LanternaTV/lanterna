@@ -828,6 +828,9 @@ object KeyCatcher {
         val lp = android.view.WindowManager.LayoutParams(1, 1, android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSPARENT).apply { gravity = Gravity.TOP or Gravity.START }
         runCatching { w.addView(v, lp); v.requestFocus(); view = v; wm = w }
+        // Safety: if the voice key's release never arrives, this invisible window would swallow every key on the
+        // remote. Recording stops at 12 s anyway, so after 15 s it always goes.
+        main.postDelayed(remove, 15_000)
     }
 
     /** Keep catching a moment after release (trailing repeats), then give focus back to the app. */

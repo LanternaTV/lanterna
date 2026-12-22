@@ -35,43 +35,93 @@ object VoicePack {
 
     @Volatile var downloading = false
 
+    /** Where the files come from, in order. The same files (same SHA-256) are published by the sherpa-onnx project on
+     *  Hugging Face; hf-mirror.com mirrors Hugging Face for networks that can't reach it. Every file is checked against
+     *  its SHA-256 whichever server sent it, so a mirror can't change it. */
+    private const val HF_REPO = "csukuangfj/sherpa-onnx-nemo-canary-180m-flash-en-es-de-fr-int8"
+    fun sources(): List<Pair<String, String>> = listOfNotNull(
+        Project.VOICE_PACK_URL.takeIf { it.isNotEmpty() }?.let { "GitHub" to it },
+        "Hugging Face" to "https://huggingface.co/$HF_REPO/resolve/main/",
+        "hf-mirror.com" to "https://hf-mirror.com/$HF_REPO/resolve/main/",
+    )
+
+    /** Which server the last download used, for the message. */
+    @Volatile var lastSource: String? = null
+
     /**
-     * Downloads the pack from the project's release ([Project.VOICE_PACK_URL] + file name). Blocking; call off the
-     * main thread. [progress] gets 0..100. Returns null on success or a short reason.
+     * Downloads the pack, file by file, from the first server in [sources] that delivers it intact. Blocking; call off
+     * the main thread. [progress] gets 0..100. Returns null on success, else what went wrong and what to try (see [Net]).
      */
     fun download(c: Context, progress: (Int) -> Unit): String? {
-        if (Project.VOICE_PACK_URL.isEmpty()) return "No download address in this build"
         if (downloading) return "Already downloading"
         downloading = true
         try {
             val d = dir(c).apply { mkdirs() }
             val total = FILES.sumOf { it.size }
             var doneBytes = 0L
+            var firstProblem: String? = null
+            val used = LinkedHashSet<String>()
             for (f in FILES) {
                 val out = File(d, f.name)
                 if (out.length() == f.size && sha(out) == f.sha256) { doneBytes += f.size; continue }
-                val tmp = File(d, f.name + ".part")
-                val conn = (URL(Project.VOICE_PACK_URL + f.name).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15_000; readTimeout = 30_000; instanceFollowRedirects = true
+                var ok = false
+                for ((name, base) in sources()) {
+                    val tmp = File(d, f.name + ".part"); tmp.delete()
+                    var got = 0L
+                    val err: String? = try {
+                        val r = Net.get(base + f.name, connectMs = 15_000, readMs = 30_000)
+                        try {
+                            if (r.code !in 200..299) Net.http(r.code, name).toString()
+                            else {
+                                r.stream.use { inp -> tmp.outputStream().use { o ->
+                                    val buf = ByteArray(1 shl 16); var n: Int
+                                    while (inp.read(buf).also { n = it } > 0) {
+                                        o.write(buf, 0, n); got += n
+                                        if (got > f.size) break
+                                        progress(((doneBytes + got) * 100 / total).toInt())
+                                    }
+                                } }
+                                if (tmp.length() != f.size || sha(tmp) != f.sha256) "${f.name} from $name didn't match its checksum" else null
+                            }
+                        } finally { r.close() }
+                    } catch (t: Throwable) { Net.explain(t, java.net.URL(base).host).toString() }
+                    if (err == null) { tmp.renameTo(out); doneBytes += f.size; used += name; ok = true; break }
+                    tmp.delete(); if (firstProblem == null) firstProblem = err
                 }
-                if (conn.responseCode !in 200..299) return "Download failed (${conn.responseCode})"
-                conn.inputStream.use { inp ->
-                    tmp.outputStream().use { o ->
-                        val buf = ByteArray(1 shl 16); var n: Int
-                        while (inp.read(buf).also { n = it } > 0) {
-                            o.write(buf, 0, n); doneBytes += n
-                            progress((doneBytes * 100 / total).toInt())
-                        }
-                    }
-                }
-                if (sha(tmp) != f.sha256) { tmp.delete(); return "${f.name} didn't match its checksum — try again" }
-                tmp.renameTo(out)
+                if (!ok) return (firstProblem ?: "Download failed") + "\n\n(Tried ${sources().joinToString(", ") { it.first }}.)"
             }
+            lastSource = used.joinToString(" + ").ifEmpty { null }
             progress(100)
             return null
         } catch (t: Throwable) {
-            return t.message ?: t.javaClass.simpleName
+            return Net.explain(t).toString()
         } finally { downloading = false }
+    }
+
+    /**
+     * Copies the three files from a USB stick or the Download folder (found and copied by the shell through local ADB,
+     * which can read them), then checks each one. Returns null when the pack is installed, else what's missing.
+     * Blocking. Looks in Download, the top of each USB stick, and up to two folders deep.
+     */
+    fun fromStorage(c: Context): String? = Storage.session(c) { fromStorageIn(c) }
+
+    private fun fromStorageIn(c: Context): String? {
+        val d = dir(c).apply { mkdirs() }
+        val found = Storage.find(c, FILES.map { it.name })
+        if (found.isEmpty()) return "No voice pack files found. Put ${FILES.joinToString(", ") { it.name }} in the Download folder or on a USB stick (any folder up to two deep), then try again."
+        val missing = mutableListOf<String>()
+        for (f in FILES) {
+            val out = File(d, f.name)
+            if (out.length() == f.size && sha(out) == f.sha256) continue
+            val src = found.filter { it.substringAfterLast('/') == f.name }
+            val okFile = src.any { path ->
+                val tmp = File(d, f.name + ".part"); tmp.delete()
+                Storage.copy(c, path, tmp) && tmp.length() == f.size && sha(tmp) == f.sha256 && tmp.renameTo(out)
+            }
+            File(d, f.name + ".part").delete()
+            if (!okFile) missing += f.name
+        }
+        return if (missing.isEmpty()) null else "Not found or not the right file: ${missing.joinToString(", ")}. Use the files from the voice pack download (they're checked byte for byte)."
     }
 
     private fun sha(f: File): String {

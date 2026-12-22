@@ -218,7 +218,7 @@ object Setup {
             }),
         // "Free the voice button" (pm disable-user com.xgimi.duertts) removed 2026-11-18: duertts listens for XGIMI's
         // boot actions (BOOT_RUN etc.), so it counts as boot-tied. Never disable XGIMI packages from the app.
-        Step("english", "English in your apps", "Pins every app you installed to English (XGIMI's region lock can't revert per-app language)",
+        Step("english", "English in your apps", "Pins every app you installed to English. XGIMI's own apps stay Chinese: the firmware locks the system language",
             done = { c -> userApps(c).all { it in englishDone(c) } }, needsShell = true,
             apply = { c, sh ->
                 val done = englishDone(c).toMutableSet()

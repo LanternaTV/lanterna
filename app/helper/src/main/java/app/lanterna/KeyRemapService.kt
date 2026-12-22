@@ -16,6 +16,12 @@ class KeyRemapService : AccessibilityService() {
         @Volatile var instance: KeyRemapService? = null
         /** Set while our own key-capture screens are open, so they see the raw buttons. */
         @Volatile var passThrough = false
+        /**
+         * Set while a key-capture screen is open (Change a button, Try your buttons). Gets every key first; true =
+         * taken, so the button doesn't also do its normal job (Home, Settings, Source… would leave the screen).
+         * Called on the main thread.
+         */
+        @Volatile var capture: ((KeyEvent) -> Boolean)? = null
         const val LONG_MS = 600L
         const val PAUSED = "remap_paused"
     }
@@ -83,6 +89,7 @@ class KeyRemapService : AccessibilityService() {
         if (e.action == KeyEvent.ACTION_UP && e.keyCode == swallowUp) { swallowUp = -1; return true }
         LightSaver.touch()
         if (e.action == KeyEvent.ACTION_DOWN) { PauseCard.onKey(); Tech.onKey() }
+        capture?.let { cb -> if (runCatching { cb(e) }.getOrDefault(false)) return true }
         if (passThrough || Store.prefs(this).getBoolean(PAUSED, false)) return false
         // Voice button: hold to talk (handled before user rules; can be turned off in Voice settings).
         // Diagnostic: every key for 20 s after the voice button (finds who presses keys while you talk).
@@ -134,6 +141,43 @@ class KeyRemapService : AccessibilityService() {
     /** `adb shell dumpsys activity service app.lanterna/.KeyRemapService selftest [voice|nuvio|english|home]` */
     override fun dump(fd: java.io.FileDescriptor?, pw: java.io.PrintWriter, args: Array<out String>?) {
         if (args?.firstOrNull() == "selftest") runCatching { SelfTest.run(this, pw, args.drop(1)) }.onFailure { pw.println("FAIL selftest crashed: $it") }
+        // `… nettest`: DNS-over-HTTPS lookup + download, voice-pack mirrors (tokens.txt only), USB/Download find+copy.
+        else if (args?.firstOrNull() == "nettest") {
+            // Runs longer than dumpsys waits: writes to files/nettest.log instead.
+            val logFile = java.io.File(getExternalFilesDir(null), "nettest.log").apply { writeText("") }
+            val pw = java.io.PrintWriter(java.io.FileWriter(logFile, true), true)
+            Thread {
+                fun sha(f: java.io.File) = java.security.MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
+                val want = VoicePack.FILES.first { it.name == "tokens.txt" }
+                runCatching { pw.println("doh github.com -> " + Net.resolve("github.com").joinToString { it.hostAddress ?: "?" }) }.onFailure { pw.println("FAIL doh resolve: $it") }
+                runCatching { val r = Net.getViaDoh("https://api.github.com/repos/yuliskov/LeanKeyboard/releases/latest"); val n = r.stream.readBytes().size; r.close(); pw.println("doh api.github.com: HTTP ${r.code}, $n bytes") }.onFailure { pw.println("FAIL doh api: $it") }
+                for ((name, base) in VoicePack.sources()) for (doh in listOf(false, true)) runCatching {
+                    val r = if (doh) Net.getViaDoh(base + "tokens.txt") else Net.get(base + "tokens.txt")
+                    val f = java.io.File(cacheDir, "nettest.txt"); r.stream.use { i -> f.outputStream().use { o -> i.copyTo(o) } }; r.close()
+                    pw.println("${if (sha(f) == want.sha256) "PASS" else "FAIL"} $name tokens.txt ${if (doh) "via DoH" else "normal"}: HTTP ${r.code}, ${f.length()} bytes, final host ${r.url.host}"); f.delete()
+                }.onFailure { pw.println("FAIL $name ${if (doh) "via DoH" else "normal"}: ${Net.explain(it).title} ($it)") }
+                runCatching {
+                    val found = Storage.find(this, listOf("tokens.txt", "*.apk"))
+                    pw.println("storage found: " + found.joinToString())
+                    found.firstOrNull { it.endsWith("/tokens.txt") }?.let { path ->
+                        val f = java.io.File(getExternalFilesDir(null), "nettest/tokens.txt")
+                        pw.println("${if (Storage.copy(this, path, f) && sha(f) == want.sha256) "PASS" else "FAIL"} copy from storage: ${f.length()} bytes"); f.parentFile?.deleteRecursively()
+                    }
+                    if (found.any { it.endsWith(".apk") }) pw.println("apps found: " + AppStore.fromStorage(this).joinToString { it.first.name })
+                }.onFailure { pw.println("FAIL storage: $it") }
+                pw.println("DONE"); pw.close()
+            }.start()
+            pw.println("nettest started: files/nettest.log")
+        }
+        // `… maskpage <name.jpg> [window]`: covers private text in files/maskpage/<name.jpg> → files/maskpage/masked-<name.jpg>.
+        else if (args?.firstOrNull() == "maskpage" && args.size >= 2) runCatching {
+            val d = java.io.File(getExternalFilesDir(null), "maskpage")
+            val name = args[1].substringAfterLast('/')
+            val bmp = android.graphics.BitmapFactory.decodeFile(java.io.File(d, name).path) ?: return pw.println("FAIL can't read $name")
+            val r = PageMask.coverBlocking(this, bmp, args.getOrElse(2) { "" })
+            r.picture?.let { pic -> java.io.File(d, "masked-$name").outputStream().use { pic.compress(android.graphics.Bitmap.CompressFormat.JPEG, 88, it) } }
+            pw.println("$name: ${r.note}" + if (r.picture == null) " (no picture written)" else "")
+        }.onFailure { pw.println("FAIL maskpage: $it") }
         else super.dump(fd, pw, args)
     }
 

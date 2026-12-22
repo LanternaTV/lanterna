@@ -28,7 +28,7 @@ import java.util.zip.ZipOutputStream
  *  - projector details (system properties, apps, XGIMI screens, inputs, key layouts) via local ADB if it's available;
  *  - remote buttons: every key the remote sends, recorded by the key service while the page is open;
  *  - XGIMI settings pages: the text and a screenshot of each page you open, captured as you move around.
- * Serial numbers, MAC/IP addresses, network and device names are left out; screenshots show what was on screen.
+ * Serial numbers, MAC/IP addresses, network and device names are left out; in screenshots they're covered by [PageMask].
  */
 object ModelInfo {
     private val main = Handler(Looper.getMainLooper())
@@ -48,6 +48,11 @@ object ModelInfo {
     fun clean(s: String, dropLines: Boolean = true): String =
         (if (dropLines) s.lineSequence().filterNot { PRIVATE.containsMatchIn(it) }.joinToString("\n") else s)
             .replace(MAC, "xx:xx:xx:xx:xx:xx").replace(IP, "x.x.x.x")
+
+    /** Window text of a captured page: MAC/IP as before, plus serial-like codes and quoted names. */
+    private fun cleanText(s: String) = clean(s, false)
+        .replace(Regex("\\b(?=[A-Z0-9]*\\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{9,}\\b"), "[hidden]")
+        .replace(Regex("[“\"「『][^”\"」』\\n]{1,60}[”\"」』]"), "“[hidden]”")
 
     // ---------------------------------------------------------------- 1 · projector details
 
@@ -103,13 +108,23 @@ object ModelInfo {
         private set
     val keys: MutableList<String> = java.util.Collections.synchronizedList(mutableListOf())
     private var backDown = 0L
-    private val stopKeys = Runnable { recordingKeys = false }
+    private val stopKeys = Runnable { stopKeys() }
+    /** Back held for 3 s ends recording. Timed from the press itself: some remotes (RS30 Pro) send no repeats while held. */
+    private val backHeld = Runnable { if (recordingKeys) { stopKeys(); changed?.invoke() } }
 
     fun startKeys(c: Context) {
         keys.clear(); File(dir(c), "remote-presses.txt").writeText("# time key code scan action repeat device source\n")
         recordingKeys = true; main.removeCallbacks(stopKeys); main.postDelayed(stopKeys, 180_000)
     }
-    fun stopKeys() { recordingKeys = false; main.removeCallbacks(stopKeys) }
+    fun stopKeys() { recordingKeys = false; main.removeCallbacks(stopKeys); main.removeCallbacks(backHeld) }
+
+    /** The page isn't on screen (changed is set only while it's resumed). */
+    private fun pageHidden() = changed == null
+
+    /** Another app's window has focus, e.g. a screen the projector opened for a button before Lanterna saw it. */
+    private fun otherWindowInFront(c: Context): Boolean = (c as? AccessibilityService)?.let { svc ->
+        runCatching { svc.rootInActiveWindow?.packageName?.toString() }.getOrNull()?.let { it != svc.packageName }
+    } ?: false
 
     /** Called first by the key service (or the page itself if the service is off). True = the key was recorded. */
     fun onKey(c: Context, e: KeyEvent): Boolean {
@@ -123,11 +138,27 @@ object ModelInfo {
         }
         if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) keys += "${name.removePrefix("KEYCODE_")} · scan ${e.scanCode}"
         if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 1) keys += "   (held)"
-        // Hold Back for 3 seconds to finish.
-        if (e.keyCode == KeyEvent.KEYCODE_BACK && e.action == KeyEvent.ACTION_DOWN) {
-            if (e.repeatCount == 0) backDown = e.eventTime
-            else if (e.eventTime - backDown > 3000) stopKeys()
+        if (e.action == KeyEvent.ACTION_UP && e.eventTime - e.downTime >= 1500 && e.keyCode != KeyEvent.KEYCODE_BACK) keys += "   (held)"
+        // Hold Back for 3 seconds to finish: a timer from the press (works with or without key repeats).
+        if (e.keyCode == KeyEvent.KEYCODE_BACK) {
+            if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) { backDown = e.eventTime; main.removeCallbacks(backHeld); main.postDelayed(backHeld, 3000) }
+            else if (e.action == KeyEvent.ACTION_DOWN && e.eventTime - backDown > 3000) backHeld.run()
+            else if (e.action == KeyEvent.ACTION_UP) main.removeCallbacks(backHeld)
         }
+        // Some buttons are handled by the projector before Lanterna sees them and open their own screen. Note it,
+        // let Back reach that screen so it can close, and bring this page back if it was covered.
+        if (e.action == KeyEvent.ACTION_UP && e.keyCode != KeyEvent.KEYCODE_BACK) main.postDelayed({
+            if (!recordingKeys) return@postDelayed
+            val covered = pageHidden() || otherWindowInFront(c)
+            if (covered) {
+                keys += "   (opened another screen)"
+                runCatching { File(dir(c), "remote-presses.txt").appendText("${now()} ^ $name opened another screen\n") }
+            }
+            if (pageHidden()) runCatching {
+                c.startActivity(Intent(c, ModelInfoActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+            }
+        }, 1500)
+        if (e.keyCode == KeyEvent.KEYCODE_BACK && otherWindowInFront(c)) return false
         return true
     }
 
@@ -200,13 +231,19 @@ object ModelInfo {
             val sig = fingerprint(bmp)
             if (shots.any { diff(it, sig) < 6 }) { bmp.recycle(); return@shot }
             shots += sig
-            val n = ++pages
-            val base = File(dir(svc), "pages/%02d".format(n))
-            runCatching { File(base.path + ".jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 88, it) } }
-            runCatching { File(base.path + "-text.txt").writeText("screen: $lastWindow\n" + clean(text, false)) }
-            bmp.recycle()
-            L.toast(svc, "Lanterna saved page $n", Toast.LENGTH_SHORT).show()
-            changed?.invoke()
+            val window = lastWindow
+            // Private details (serial, MACs, device and phone names, networks, region) are covered before saving.
+            PageMask.cover(svc, bmp, window) { res ->
+                if (!capturing() || pages >= MAX_PAGES) { res.picture?.takeIf { it !== bmp }?.recycle(); bmp.recycle(); return@cover }
+                val n = ++pages
+                val base = File(dir(svc), "pages/%02d".format(n))
+                res.picture?.let { pic -> runCatching { File(base.path + ".jpg").outputStream().use { pic.compress(Bitmap.CompressFormat.JPEG, 88, it) } } }
+                runCatching { File(base.path + "-text.txt").writeText("screen: $window\nprivacy: ${res.note}\n" +
+                    cleanText(text).let { t -> if (res.picture == null || res.note.contains("device/network")) t.replace(Regex("(text|desc)=\"[^\"]*\""), "$1=\"[hidden]\"") else t }) }
+                res.picture?.takeIf { it !== bmp }?.recycle(); bmp.recycle()
+                L.toast(svc, if (res.picture != null) "Lanterna saved page $n" else "Lanterna saved page $n (text only)", Toast.LENGTH_SHORT).show()
+                changed?.invoke()
+            }
         }
     }
 

@@ -75,8 +75,9 @@ sh_ settings list system | grep -viE "$PRIVATE" | cut -c1-200 > "$OUT/settings-s
 echo
 echo "REMOTE BUTTONS: point the remote at the projector. When you press Enter here, you'll have 60 seconds."
 echo "Press each button ONCE, slowly, in this order, and write the same order in the issue:"
-echo "  power, up, down, left, right, OK, back, home, menu/settings, volume up, volume down, mic/voice,"
-echo "  then every other button on the remote (shortcut, focus, input, app keys...), and HOLD one of them for 2 seconds."
+echo "  up, down, left, right, OK, back, volume up, volume down, mic/voice, then every other button on the remote"
+echo "  (shortcut, focus, input, app keys...), with home and menu/settings last, and HOLD one of them for 2 seconds."
+echo "  Skip power (it may turn the projector off). Buttons still do their normal job here; press Back if a screen opens."
 read -r -p "Ready? Press Enter, then start pressing buttons... " _ || true
 a shell timeout 60 getevent -lt > "$OUT/remote-presses.txt" 2>/dev/null || a shell 'getevent -lt & sleep 60; kill $!' > "$OUT/remote-presses.txt"
 sh_ logcat -d -s WindowManager:V InputDispatcher:V | tail -300 > "$OUT/key-log.txt"

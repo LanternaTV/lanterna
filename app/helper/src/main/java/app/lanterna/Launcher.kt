@@ -290,7 +290,47 @@ class FixedRow(c: Context) : HorizontalScrollView(c) {
         val target = (rect.left - strip.paddingLeft).coerceIn(0, maxScroll)
         return target - scrollX
     }
+
+    /**
+     * ◀ ▶ never leave the row: at either end Android would otherwise search the whole screen and land on the
+     * nearest tile of another row (often one scrolled off-screen). At an end the tile stays and gives a small nudge.
+     */
+    override fun focusSearch(focused: View?, direction: Int): View? = stay(this, focused, direction, super.focusSearch(focused, direction))
+
+    companion object {
+        /** ◀ ▶ from inside [row]: a target outside it is refused (the focused tile stays and nudges). ▲ ▼ unchanged. */
+        fun stay(row: View, focused: View?, direction: Int, next: View?): View? {
+            if (focused == null || (direction != View.FOCUS_LEFT && direction != View.FOCUS_RIGHT)) return next
+            if (next != null && inside(next, row)) return next
+            bump(focused, if (direction == View.FOCUS_LEFT) -1 else 1)
+            return focused
+        }
+
+        fun inside(v: View, row: View): Boolean {
+            var p: View? = v
+            while (p != null) { if (p === row) return true; p = p.parent as? View }
+            return false
+        }
+
+        /** A short sideways nudge: "this is the end of the row". */
+        private val bumping = java.util.Collections.newSetFromMap(java.util.WeakHashMap<View, Boolean>())
+        fun bump(v: View, dir: Int) {
+            if (!bumping.add(v)) return
+            val d = v.resources.displayMetrics.density * 6 * dir
+            v.animate().translationX(d).setDuration(70).withEndAction {
+                v.animate().translationX(0f).setDuration(110).withEndAction { bumping.remove(v) }.start()
+            }.start()
+        }
+    }
 }
+
+/** A plain row of tiles (no scrolling) that keeps ◀ ▶ inside it, like [FixedRow]. */
+open class StayRow(c: Context) : LinearLayout(c) {
+    override fun focusSearch(focused: View?, direction: Int): View? = FixedRow.stay(this, focused, direction, super.focusSearch(focused, direction))
+}
+
+/** A title's identity that survives reordering (tags tiles, so focus stays on the same title after a reload). */
+fun Discover.Item.navKey(): String = tmdb?.takeIf { it != 0 }?.let { "$type:$it" } ?: jf ?: px ?: imdb ?: poster ?: title
 
 /** Device state shown in the top bar. */
 object Status {
@@ -377,6 +417,8 @@ class HomeActivity : Activity() {
     private var moving: String? = null
     /** True when Home was opened fresh or via the Home key: focus the banner's Resume button. */
     private var focusResume = true
+    /** The saved tile read once when Home was (re)created, before Android's own first focus can overwrite it. */
+    private var startFocus: String? = null
 
     /** Home pressed while Home is already on screen (Metro: jump to the next main tab). */
     private var homeAgain = false
@@ -387,6 +429,8 @@ class HomeActivity : Activity() {
         if (intent.getBooleanExtra("play_intro", false)) { intro?.skip(); intro = Intro.maybeShow(this, force = true); return }
         homeAgain = metro != null && !stopped && hasWindowFocus()
         focusResume = !homeAgain
+        // The Home key: land on what you're watching, also when its row arrives a moment later.
+        if (focusResume) { cinTouched = false; pendingFocus = null; startFocus = null }
     }
 
     /**
@@ -420,6 +464,9 @@ class HomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android rebuilt Home (memory) while you were in an app: go back to the tile you left, not to the top.
+        focusResume = !Layout.focusRecent(this)
+        startFocus = if (focusResume) null else Layout.savedFocus(this)
         runCatching { DefaultSetup.ensure(this) }
         window.setBackgroundDrawable(Ui.background(this))
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
@@ -508,7 +555,9 @@ class HomeActivity : Activity() {
     }
 
     private fun dp(v: Int) = Ui.dp(this, v)
-    private val saveFocus: (View) -> Unit = { v -> (v.tag as? String)?.let { Layout.saveFocus(this, it) } }
+    /** While the rows are being rebuilt focus passes through other tiles for a moment: don't remember those. */
+    private var rendering = false
+    private val saveFocus: (View) -> Unit = { v -> if (!rendering) (v.tag as? String)?.let { Layout.saveFocus(this, it) } }
 
     private fun appIcon(pkg: String): Drawable? = iconCache.getOrPut(pkg) { runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull() }
 
@@ -959,11 +1008,15 @@ class HomeActivity : Activity() {
     private fun restoreFocus() {
         metro?.let { m -> val want = if (focusResume) null else Layout.savedFocus(this); focusResume = false; m.focus(want); return }
         if (cinema) {
-            val want = if (focusResume) null else Layout.savedFocus(this)
-            focusResume = false
+            val want = if (focusResume) null else (startFocus ?: Layout.savedFocus(this))
+            focusResume = false; startFocus = null
             val firstRow = listOf("Continue watching", "Up next", Region.movies(this), Region.shows(this), "Trending movies", "Trending shows")
                 .firstOrNull { t -> discRows.any { it.first == t && it.second.isNotEmpty() } }
-            (want?.let { cinRows.findViewWithTag<View>(it) } ?: firstRow?.let { cinRows.findViewWithTag<View>("cin:$it:0") }
+            val found = want?.let { window.decorView.findViewWithTag<View>(it) }
+            if (found != null) { cinTouched = true; pendingFocus = null; found.requestFocus(); return }
+            // A title card whose row hasn't loaded yet: focus it when the row arrives (renderCinemaRows).
+            if (want != null && want.startsWith("cin:")) { pendingFocus = want; cinTouched = true }
+            (firstRow?.let { rowCards[it]?.firstOrNull() }
                 ?: cinRows.findViewWithTag<View>(Layout.favs(this).firstOrNull() ?: "home:allapps"))?.requestFocus()
             return
         }
@@ -1028,6 +1081,19 @@ class HomeActivity : Activity() {
     }
     /** Set once the user presses a direction on Cinema Home; until then, arriving rows may take focus. */
     private var cinTouched = false
+    /** A card to focus as soon as its row is drawn (Home rebuilt before the rows loaded). */
+    private var pendingFocus: String? = null
+    /** Each row's tiles in order (by row title), and where each tile sits: for Back and for focus after a reload. */
+    private val rowCards = LinkedHashMap<String, MutableList<View>>() // in screen order
+    private val cardPos = HashMap<String, Pair<String, Int>>()
+    /** What the spotlight shows for each tile; re-applied after a reload so it always matches the focused tile. */
+    private val heroFns = java.util.WeakHashMap<View, () -> Unit>()
+
+    private fun register(row: String, v: View, hero: () -> Unit) {
+        val l = rowCards.getOrPut(row) { mutableListOf() }
+        (v.tag as? String)?.let { cardPos[it] = row to l.size }
+        l += v; heroFns[v] = hero
+    }
 
     private fun firstFocusable(v: View): View? {
         if (v.isFocusable && v.visibility == View.VISIBLE) return v
@@ -1096,17 +1162,21 @@ class HomeActivity : Activity() {
         wifiIcon = Ui.icon(c, "wifi", 0xFFB0B0B0.toInt(), 16).apply { (layoutParams as LinearLayout.LayoutParams).rightMargin = dp(8) }
         btIcon = Ui.icon(c, "bluetooth", 0xFFB0B0B0.toInt(), 16).apply { (layoutParams as LinearLayout.LayoutParams).rightMargin = dp(10) }
         top.addView(wifiIcon); top.addView(btIcon)
-        fun round(id: String, glyph: String, go: () -> Unit) = Ui.focusFrame(c,
-            FrameLayout(c).apply {
-                addView(Ui.icon(c, glyph, Color.WHITE, 16), FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER))
-                layoutParams = FrameLayout.LayoutParams(dp(34), dp(34))
-            }, 9999, innerOff = Ui.pillShape(c, 0x1FFFFFFF), innerOn = Ui.pillShape(c, 0x40FFFFFF), id = id,
-            onFocus = saveFocus, ringColor = Color.WHITE, ringDp = 2) { go() }
+        // Each top-bar button says what it does in the spotlight (it used to keep the last tile's title).
+        fun round(id: String, glyph: String, title: String, desc: String, go: () -> Unit): View {
+            val hero = { heroFor(null, title, desc) }
+            return Ui.focusFrame(c,
+                FrameLayout(c).apply {
+                    addView(Ui.icon(c, glyph, Color.WHITE, 16), FrameLayout.LayoutParams(dp(16), dp(16), Gravity.CENTER))
+                    layoutParams = FrameLayout.LayoutParams(dp(34), dp(34))
+                }, 9999, innerOff = Ui.pillShape(c, 0x1FFFFFFF), innerOn = Ui.pillShape(c, 0x40FFFFFF), id = id,
+                onFocus = { v -> saveFocus(v); hero() }, ringColor = Color.WHITE, ringDp = 2) { go() }.also { heroFns[it] = hero }
+        }
         val btns = if (glassOn) LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(5), 0, dp(5), 0); clipChildren = false } else top
-        btns.addView(round("hdr:english", "projector") { startActivity(Intent(c, XgimiEnglishActivity::class.java)) })
-        btns.addView(round("hdr:voice", "mic") { startActivity(Intent(c, VoiceActivity::class.java)) })
-        btns.addView(round("hdr:quick", "tune") { openQuick() })
-        btns.addView(round("hdr:settings", "settings") { startActivity(Intent(c, LauncherSettingsActivity::class.java)) })
+        btns.addView(round("hdr:english", "projector", "Settings in English", "XGIMI's own settings, shown in English") { startActivity(Intent(c, XgimiEnglishActivity::class.java)) })
+        btns.addView(round("hdr:voice", "mic", "Voice", "Hold the remote's mic button and speak") { startActivity(Intent(c, VoiceActivity::class.java)) })
+        btns.addView(round("hdr:quick", "tune", "Quick panel", "Volume, picture, inputs and sleep") { openQuick() })
+        btns.addView(round("hdr:settings", "settings", "Lanterna settings", "Home look, remote buttons, accounts") { startActivity(Intent(c, LauncherSettingsActivity::class.java)) })
         if (glassOn) {
             // Only the buttons sit on glass: a small capsule, top right. Clock and weather float on the art.
             listOf(clock, date).forEach { it.setShadowLayer(dp(6).toFloat(), 0f, dp(1).toFloat(), 0xCC000000.toInt()) }
@@ -1154,7 +1224,10 @@ class HomeActivity : Activity() {
         col.addView(cinScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { leftMargin = -dp(22); rightMargin = -dp(22) }) // rows span the full screen width: no clipping line on either side // rows run to the right edge
         frame.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(frame)
-        cinTouched = false
+        // A fresh open (Home key, start-up) lands on what you're watching; a rebuild while you're using Home
+        // (a setting or app list changed) keeps your place, even if that tile's row arrives a moment later.
+        cinTouched = !focusResume
+        if (!focusResume) pendingFocus = (startFocus ?: Layout.savedFocus(this))?.takeIf { it.startsWith("cin:") }
         renderCinemaRows(keepFocus = false)
         lastDiscover = 0L; loadDiscover()
         refreshDynamic()
@@ -1204,7 +1277,9 @@ class HomeActivity : Activity() {
     private fun renderCinemaRows(keepFocus: Boolean) {
         val c = this
         val focusTag = if (keepFocus) currentFocus?.tag as? String else null
-        cinRows.removeAllViews()
+        val prevPos = focusTag?.let { cardPos[it] }
+        rendering = true
+        cinRows.removeAllViews(); rowCards.clear(); cardPos.clear()
         val media = discRows.associate { it.first to it.second }
         media["Continue watching"]?.let { addMediaRow("Continue watching", it, wide = lay != "posters") }
         // Apps: compact dark tiles
@@ -1218,33 +1293,42 @@ class HomeActivity : Activity() {
             }
             inner.addView(Ui.iconBox(c, it.tone, it.glyph, it.appIcon, 38, 10))
             inner.addView(Ui.text(c, it.title, 14f, Color.WHITE, medium = true).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(dp(11), 0, 0, 0) })
-            strip.addView(Ui.focusFrame(c, inner, 12, innerOff = if (glassOn) Glass.tile(c, 12, false) else Ui.rounded(c, 0xFF141414.toInt(), 12),
+            val hero = { heroFor(null, it.title, if (it.isApp) it.desc else Looks.shortcutDescribe(c, id.removePrefix("sc:"))) }
+            val tile = Ui.focusFrame(c, inner, 12, innerOff = if (glassOn) Glass.tile(c, 12, false) else Ui.rounded(c, 0xFF141414.toInt(), 12),
                 innerOn = if (glassOn) Glass.tile(c, 12, true) else Ui.rounded(c, 0xFF262626.toInt(), 12), id = id,
-                onFocus = { v -> saveFocus(v); snapTo(appsBox); heroFor(null, it.title, if (it.isApp) it.desc else Looks.shortcutDescribe(c, id.removePrefix("sc:"))) },
+                onFocus = { v -> saveFocus(v); snapTo(appsBox); hero() },
                 onLong = { options(id, it.title) }, ringColor = Color.WHITE, ringDp = 2) {
                 if (it.isApp) launchApp(id.removePrefix("app:")) else runShortcut(id.removePrefix("sc:"))
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(4) })
+            }
+            register("Your apps", tile, hero)
+            strip.addView(tile, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(4) })
         }
         val all = LinearLayout(c).apply {
             gravity = Gravity.CENTER; layoutParams = FrameLayout.LayoutParams(dp(110), dp(64))
             addView(Ui.icon(c, "apps", 0xFFB0B0B0.toInt(), 20))
             addView(Ui.text(c, "All apps", 13f, 0xFFB0B0B0.toInt()).apply { setPadding(dp(8), 0, 0, 0) })
         }
-        strip.addView(Ui.focusFrame(c, all, 12, innerOff = if (glassOn) Glass.tile(c, 12, false) else Ui.rounded(c, 0xFF0E0E0E.toInt(), 12),
+        val allHero = { heroFor(null, "All apps", "Everything installed, with hide, rename and reorder") }
+        val allTile = Ui.focusFrame(c, all, 12, innerOff = if (glassOn) Glass.tile(c, 12, false) else Ui.rounded(c, 0xFF0E0E0E.toInt(), 12),
             innerOn = if (glassOn) Glass.tile(c, 12, true) else Ui.rounded(c, 0xFF262626.toInt(), 12), id = "home:allapps",
-            onFocus = { v -> saveFocus(v); snapTo(appsBox); heroFor(null, "All apps", "Everything installed, with hide, rename and reorder") }, ringColor = Color.WHITE, ringDp = 2) {
+            onFocus = { v -> saveFocus(v); snapTo(appsBox); allHero() }, ringColor = Color.WHITE, ringDp = 2) {
             startActivity(Intent(c, AllAppsActivity::class.java))
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(4) })
+        }
+        register("Your apps", allTile, allHero)
+        strip.addView(allTile, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(4) })
         val get = LinearLayout(c).apply {
             gravity = Gravity.CENTER; layoutParams = FrameLayout.LayoutParams(dp(120), dp(64))
             addView(Ui.icon(c, "play_circle", Ui.PRIMARY, 20))
             addView(Ui.text(c, "Get apps", 13f, 0xFFB0B0B0.toInt()).apply { setPadding(dp(8), 0, 0, 0) })
         }
-        strip.addView(Ui.focusFrame(c, get, 12, innerOff = if (glassOn) Glass.tile(c, 12, false) else Ui.rounded(c, 0xFF0E0E0E.toInt(), 12),
+        val getHero = { heroFor(null, "Get apps", "SmartTube, Nuvio, game streaming and more, from their official releases") }
+        val getTile = Ui.focusFrame(c, get, 12, innerOff = if (glassOn) Glass.tile(c, 12, false) else Ui.rounded(c, 0xFF0E0E0E.toInt(), 12),
             innerOn = if (glassOn) Glass.tile(c, 12, true) else Ui.rounded(c, 0xFF262626.toInt(), 12), id = "home:getapps",
-            onFocus = { v -> saveFocus(v); snapTo(appsBox); heroFor(null, "Get apps", "SmartTube, Nuvio, game streaming and more, from their official releases") }, ringColor = Color.WHITE, ringDp = 2) {
+            onFocus = { v -> saveFocus(v); snapTo(appsBox); getHero() }, ringColor = Color.WHITE, ringDp = 2) {
             LauncherSettingsActivity.openStore(c)
-        })
+        }
+        register("Your apps", getTile, getHero)
+        strip.addView(getTile)
         appsBox.addView(FixedRow(c).apply { addView(strip) })
         if (lay != "minimal") media[YouTube.ROW_CW]?.let { addMediaRow(YouTube.ROW_CW, it, wide = true) }
         if (lay != "minimal") media[YouTube.ROW_SUBS]?.let { addMediaRow(YouTube.ROW_SUBS, it, wide = true) }
@@ -1256,9 +1340,29 @@ class HomeActivity : Activity() {
         val order = listOf("Continue watching", YouTube.ROW_CW, "Up next", YouTube.ROW_SUBS, "Trending movies", "Trending shows")
         val firstRow = order.firstOrNull { media[it]?.isNotEmpty() == true }
         val first = firstRow?.let { media[it]?.firstOrNull() }
-        if (first != null) heroFor(first, firstRow!!, null, delay = 0) else heroFor(null, greeting(), "Your apps and inputs are below.", delay = 0)
-        if (!cinTouched && firstRow != null) handler.post { cinRows.findViewWithTag<View>("cin:$firstRow:0")?.requestFocus() } // land on what you're watching
-        else if (focusTag != null) handler.post { cinRows.findViewWithTag<View>(focusTag)?.requestFocus() }
+        // Default spotlight only when no tile will be focused (otherwise it showed one title's art under another's name).
+        val pend = pendingFocus?.takeIf { cinRows.findViewWithTag<View>(it) != null }
+        if (pend == null && focusTag == null && (cinTouched || firstRow == null)) {
+            if (first != null) heroFor(first, firstRow!!, null, delay = 0) else heroFor(null, greeting(), "Your apps and inputs are below.", delay = 0)
+        }
+        handler.post {
+            var kept = true
+            val target = when {
+                pend != null -> { pendingFocus = null; cinRows.findViewWithTag<View>(pend) }
+                !cinTouched && firstRow != null -> { kept = false; rowCards[firstRow]?.firstOrNull() } // land on what you're watching
+                focusTag != null -> window.decorView.findViewWithTag<View>(focusTag)
+                    // The title left its row (watched, removed): the card now at its place, else the row's last one.
+                    ?: prevPos?.let { (row, i) -> rowCards[row]?.let { l -> l.getOrNull(minOf(i, l.size - 1)) } }
+                    ?: firstRow?.let { rowCards[it]?.firstOrNull() } ?: rowCards["Your apps"]?.firstOrNull()
+                else -> null
+            }
+            target?.requestFocus()
+            rendering = false
+            // The spotlight follows whatever ended up focused.
+            currentFocus?.let { f -> heroFns[f]?.invoke() }
+            // Only a tile this render chose is remembered (Android's own first focus must not replace the saved one).
+            if (kept && target != null) (currentFocus?.tag as? String)?.let { Layout.saveFocus(this, it) }
+        }
     }
 
     private fun greeting(): String {
@@ -1305,10 +1409,12 @@ class HomeActivity : Activity() {
             } else if (wide) {
                 Discover.poster(c, it.backdrop ?: it.poster, img, if (it.backdrop != null) "w780" else "w342", targetW = w)
             } else Discover.poster(c, it.poster, img)
-            strip.addView(Ui.focusFrame(c, card, 10, id = "cin:$title:$i", ringColor = Color.WHITE, ringDp = 2,
-                onFocus = { v -> saveFocus(v); snapTo(box); heroFor(it, title, null) },
-                onLong = { mediaLong(title, it) }) { Discover.open(this, it) },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(4) })
+            val hero = { heroFor(it, title, null) }
+            val tile = Ui.focusFrame(c, card, 10, id = "cin:$title:${it.navKey()}", ringColor = Color.WHITE, ringDp = 2,
+                onFocus = { v -> saveFocus(v); snapTo(box); hero() },
+                onLong = { mediaLong(title, it) }) { Discover.open(this, it) }
+            register(title, tile, hero)
+            strip.addView(tile, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(4) })
         }
         box.addView(FixedRow(c).apply { addView(strip) })
     }
@@ -1349,6 +1455,7 @@ class HomeActivity : Activity() {
             heroLogo.visibility = View.GONE; heroLogo.tag = null; heroTitle.visibility = View.VISIBLE
             Motion.reveal(this, heroKicker, heroTitle, heroMeta, heroText)
             if (it == null) {
+                heroImg.tag = null; heroImg.animate().cancel(); heroImg.animate().alpha(0f).setDuration(220).start()
                 heroKicker.text = "LANTERNA"
                 heroTitle.text = title
                 heroMeta.text = ""; heroMeta.visibility = View.GONE
@@ -1466,7 +1573,24 @@ class HomeActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (backToStart()) return
         if (!HomeRole.aliasOn(this)) @Suppress("DEPRECATION") super.onBackPressed()
+    }
+
+    /** Cinema Home: Back goes to the start of the row, then to the first row's first tile (no long walks back). */
+    private fun backToStart(): Boolean {
+        if (!cinema || metro != null || moving != null || !::cinRows.isInitialized) return false
+        val f = currentFocus ?: return false
+        val top = rowCards.values.firstOrNull()?.firstOrNull() ?: return false
+        val tag = f.tag as? String
+        val pos = tag?.let { cardPos[it] }
+        val target = when {
+            pos != null && pos.second > 0 -> rowCards[pos.first]?.firstOrNull()
+            f !== top && (pos != null || tag?.startsWith("hdr:") == true) -> top
+            else -> null
+        } ?: return false
+        target.requestFocus()
+        return true
     }
 }
 
@@ -1600,13 +1724,17 @@ class AllAppsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (metro) Metro.enter(this)
-        window.setBackgroundDrawable(Ui.background(this))
+        // Same black as Home in the Cinema family of layouts (the red theme gradient belongs to Classic).
+        window.setBackgroundDrawable(if (HomePrefs.layout(this) in setOf("cinema", "posters", "minimal")) ColorDrawable(Color.BLACK) else Ui.background(this))
         tab = intent.getStringExtra(EXTRA_TAB) ?: "shown"
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
         setContentView(root)
     }
 
-    override fun onResume() { super.onResume(); build(null) }
+    /** The tile you were on when another screen opened (Get apps, uninstall, an app): focus goes back to it. */
+    private var keepTag: String? = null
+    override fun onPause() { keepTag = currentFocus?.tag as? String ?: keepTag; super.onPause() }
+    override fun onResume() { super.onResume(); build(keepTag) }
 
     private fun dp(v: Int) = Ui.dp(this, v)
 
@@ -1652,7 +1780,10 @@ class AllAppsActivity : Activity() {
         // 8 columns across 1280 dp - 2×64 margins, 16 dp gaps (ring frames add 5 dp each side)
         val cols = 8
         val tileW = (resources.displayMetrics.widthPixels - dp(128) - dp(16) * (cols - 1)) / cols
-        val grid = GridLayout(c).apply { columnCount = cols; clipChildren = false; clipToPadding = false }
+        // ◀ ▶ stay in the grid (▶ on the last column could reach the Shown/Hidden/A–Z pills above).
+        val grid = object : GridLayout(c) {
+            override fun focusSearch(focused: View?, direction: Int): View? = FixedRow.stay(this, focused, direction, super.focusSearch(focused, direction))
+        }.apply { columnCount = cols; clipChildren = false; clipToPadding = false }
         if (tab == "shown") {
             val inner = LinearLayout(c).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
@@ -1754,18 +1885,20 @@ class LauncherSettingsActivity : Activity() {
 
     /** Metro: Settings is Home's last pivot page, so it also carries Home's two shortcuts (picture check, projector). */
     private val sections by lazy { (if (metro) listOf(Triple("pc", "Picture check", "auto_fix"), Triple("projector", "Projector", "settings")) else emptyList()) + baseSections }
+    /** Everyday things first; set-up, undo and developer things at the bottom. */
     private val baseSections = listOf(
         Triple("home", "Home screen", "home"),
-        Triple("keys", "Remote keys", "remote"),
+        Triple("watch", "Watching", "play_circle"),
+        Triple("keys", "Remote & phone", "remote"),
         Triple("voice", "Voice", "mic"),
-        Triple("discover", "Movies & shows", "star"),
-        Triple("youtube", "YouTube", "smart_display"),
-        Triple("apps", "App actions", "apps"),
-        Triple("phone", "Phone remote", "cast"),
-        Triple("device", "Device & ADB", "developer"),
-        Triple("restore", "Restore & undo", "restore"),
-        Triple("setup", "Setup & repair", "auto_fix"),
+        Triple("accounts", "Accounts", "star"),
+        Triple("startup", "Start-up & idle", "bedtime"),
+        Triple("setup", "Setup & undo", "auto_fix"),
+        Triple("about", "About & advanced", "info"),
     )
+    /** Section names used before the regrouping (other screens and old shortcuts still open these). */
+    private val OLD_SECTIONS = mapOf("discover" to "accounts", "youtube" to "accounts", "apps" to "watch", "phone" to "keys",
+        "device" to "about", "restore" to "setup")
     private lateinit var mainScroll: ScrollView
     private var built = false
     /** Android focuses the first menu item by itself on open; ignore that so we stay on the requested section. */
@@ -1786,13 +1919,17 @@ class LauncherSettingsActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState); if (metro) Metro.enter(this) else Motion.screenIn(this)
         window.setBackgroundDrawable(ColorDrawable(BG))
-        section = intent.getStringExtra(EXTRA_SECTION) ?: "home"
+        section = (intent.getStringExtra(EXTRA_SECTION) ?: "home").let { OLD_SECTIONS[it] ?: it }
+        if (section != "getapps" && sections.none { it.first == section }) section = "home"
         welcome = intent.getBooleanExtra(EXTRA_WELCOME, false)
         direct = intent.hasExtra(EXTRA_SECTION) && !welcome
         solo = intent.getBooleanExtra(EXTRA_SOLO, false)
-        val row = LinearLayout(this).apply { setPadding(dp(64) - dp(5), dp(43), dp(64) - dp(5), dp(32)); clipChildren = false; clipToPadding = false }
-        nav = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false }
-        main = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false; setPadding(0, 0, dp(5), dp(20)) }
+        // The page scrolls to the bottom edge of the screen and is cut there (it used to keep drawing rows into a
+        // black band below the fade); the menu keeps its own bottom margin for the version line.
+        // clipChildren: each column is cut at its own edges (the page used to draw rows above and below its fade).
+        val row = LinearLayout(this).apply { setPadding(dp(64) - dp(5), dp(43), dp(64) - dp(5), 0); clipChildren = true; clipToPadding = false }
+        nav = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false; setPadding(0, 0, 0, dp(32)) }
+        main = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false; setPadding(dp(14), 0, dp(19), dp(56)) }
         // Metro: one gliding accent bar per column (each column scrolls on its own).
         row.addView(if (metro) ScrollView(this).apply { isVerticalScrollBarEnabled = false; clipChildren = false; clipToPadding = false
                 isVerticalFadingEdgeEnabled = true; setFadingEdgeLength(dp(30))
@@ -1801,12 +1938,13 @@ class LauncherSettingsActivity : Activity() {
             LinearLayout.LayoutParams(if (solo) 0 else dp(if (metro) 320 else 293), ViewGroup.LayoutParams.MATCH_PARENT))
         if (solo) nav.visibility = View.GONE
         mainScroll = ScrollView(this).apply {
-            isVerticalScrollBarEnabled = false; clipChildren = false; clipToPadding = false
+            // Cut at its own edges, top and bottom; the page's side padding leaves room for focus rings and Metro's grow-on-focus.
+            isVerticalScrollBarEnabled = false; clipChildren = true; clipToPadding = true
             isVerticalFadingEdgeEnabled = true; setFadingEdgeLength(dp(40))
             addView(if (metro) FrameLayout(this@LauncherSettingsActivity).apply { clipChildren = false; clipToPadding = false
                 addView(main, FrameLayout.LayoutParams(-1, -2)); MetroFrame.follow(this, 1.03f) } else main)
         }
-        row.addView(mainScroll, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { leftMargin = dp(37) })
+        row.addView(mainScroll, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { leftMargin = dp(37) - dp(14); rightMargin = -dp(14) })
         if (!metro) { setContentView(row); return }
         // Same header as Home's pivot, so Settings reads as Home's last page rather than a new window.
         val outer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
@@ -1820,7 +1958,7 @@ class LauncherSettingsActivity : Activity() {
         head.addView(Metro.text(this, Clock.time(this), 30f, Color.WHITE, light = true),
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.END).apply { rightMargin = dp(64); topMargin = dp(20) })
         outer.addView(head, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(120)).apply { topMargin = dp(22) })
-        row.setPadding(dp(48) - dp(5), 0, dp(64) - dp(5), dp(24))
+        row.setPadding(dp(48) - dp(5), 0, dp(64) - dp(5), 0)
         outer.addView(row, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { topMargin = dp(150) })
         setContentView(outer)
     }
@@ -1866,7 +2004,7 @@ class LauncherSettingsActivity : Activity() {
         if (metro) return // the menu scrolls in Metro; the version is under Device & ADB
         nav.addView(View(c), LinearLayout.LayoutParams(1, 0, 1f))
         val v = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrDefault("")
-        nav.addView(Ui.text(c, "Lanterna $v", 12f, 0xFF5E5E5E.toInt()).apply { setPadding(dp(5), 0, 0, 0) })
+        nav.addView(Ui.text(c, "Lanterna $v", 12f, 0xFF5E5E5E.toInt()).apply { setPadding(dp(5), dp(12), 0, 0) })
     }
 
     /** Picture check / projector open their own screens straight from the menu (OK on the menu item). */
@@ -1906,10 +2044,16 @@ class LauncherSettingsActivity : Activity() {
             when (e.keyCode) {
                 KeyEvent.KEYCODE_DPAD_RIGHT -> if (isIn(f, nav)) { if (!openShortcut(section)) focusMain(); return true }
                 // ▲ ▼ stay in the menu (past its ends they used to jump onto a button in the page).
-                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> if (f != null && isIn(f, nav)) {
+                // ▲ ▼ past the last (or first) row of a page stay on the page too: they used to land on a menu
+                // item, which switched to another section.
+                KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> if (f != null && (isIn(f, nav) || inMain)) {
+                    val up = e.keyCode == KeyEvent.KEYCODE_DPAD_UP
                     val next = android.view.FocusFinder.getInstance().findNextFocus(window.decorView as ViewGroup, f,
-                        if (e.keyCode == KeyEvent.KEYCODE_DPAD_UP) View.FOCUS_UP else View.FOCUS_DOWN)
-                    if (next == null || !isIn(next, nav)) return true
+                        if (up) View.FOCUS_UP else View.FOCUS_DOWN)
+                    if (next == null || !isIn(next, if (inMain) main else nav)) {
+                        if (inMain) { if (up) mainScroll.smoothScrollTo(0, 0) else mainScroll.fullScroll(View.FOCUS_DOWN); f.requestFocus() }
+                        return true
+                    }
                 }
                 KeyEvent.KEYCODE_DPAD_LEFT -> if (metro && isIn(f, nav)) { finish(); return true } else if (inMain && f != null && steppers[f] != true) {
                     val next = android.view.FocusFinder.getInstance().findNextFocus(main, f, View.FOCUS_LEFT)
@@ -1997,7 +2141,15 @@ class LauncherSettingsActivity : Activity() {
     private fun toggle(card: LinearLayout, title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) =
         row(card, title, sub, switch(on)) { set(!on); rebuildKeep() }
 
-    private fun pillButton(text: String, onClick: () -> Unit) = Ui.pill(this, text, null, heightDp = 40, fill = Ui.LIGHT8, onClick = onClick)
+    /** Button inside a row. Focus: lighter fill and the same white ring as rows (the old faint glow was hard to see). */
+    private fun pillButton(text: String, onClick: () -> Unit): View {
+        val t = Ui.text(this, text, 14f, Ui.TEXT, medium = true).apply {
+            gravity = Gravity.CENTER; setPadding(dp(21), 0, dp(21), 0)
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40))
+        }
+        return Ui.focusFrame(this, t, 9999, scale = 1f, innerOff = Ui.pillShape(this, Ui.LIGHT8), innerOn = Ui.pillShape(this, 0xFF4A4A4A.toInt()),
+            ringColor = Color.WHITE, ringDp = 2, onClick = onClick)
+    }
 
     /** Redraws the page after a change, keeping the scroll position and the focused row (never jumps to the top). */
     /** Which app opens a movie or show (Home cards, voice "play …", the picker). */
@@ -2047,19 +2199,18 @@ class LauncherSettingsActivity : Activity() {
         main.removeAllViews()
         main.addView(View(this), LinearLayout.LayoutParams(1, dp(59)))
         when (section) {
-            "setup" -> setupSection()
+            "setup" -> { setupSection(); restoreSection() }
             "home" -> homeSection()
-            "keys" -> keysSection()
-            "voice" -> voiceSection()
-            "discover" -> discoverSection()
-            "youtube" -> youtubeSection()
-            "phone" -> phoneSection()
-            "apps" -> appsSection()
+            "watch" -> watchSection()
+            "keys" -> { keysSection(); phoneSection() }
+            "voice" -> { voiceSection(); searchInAppsSection() }
+            "accounts" -> { discoverSection(); youtubeSection() }
+            "startup" -> startupSection()
             "getapps" -> getAppsSection()
-            "device" -> deviceSection()
-            "restore" -> restoreSection()
+            "about" -> deviceSection()
             "pc" -> shortcutPage("Picture check", "Scores the picture for this room and suggests what to change.") { openShortcut("pc") }
             "projector" -> shortcutPage("Projector settings", "XGIMI's own settings in English: picture, sound, network, system.") { openShortcut("projector") }
+            else -> homeSection()
         }
     }
 
@@ -2124,6 +2275,19 @@ class LauncherSettingsActivity : Activity() {
                 else -> pillButton("Use LeanKeyboard") { runShell("Keyboard", listOf("ime enable ${Setup.LEANKEY}", "ime set ${Setup.LEANKEY}")) }
             }, onClick = null)
         divider(k)
+        toggle(k, "English over XGIMI settings", "Reads XGIMI's Chinese menus and shows English on top (about 1–2 s after each press). Only while XGIMI Settings is open.", LiveEnglish.enabled(c)) { LiveEnglish.setEnabled(c, it) }
+    }
+
+    /** About & advanced: ADB with its safety switch (one place only). */
+    private fun adbRows(k: LinearLayout) {
+        val c = this
+        val adbOn = AdbState.enabled(c)
+        row(k, "ADB (network debugging)", if (adbOn) "On · anything on your Wi-Fi can control the projector" else "Off",
+            if (adbOn) pillButton("Turn off") {
+                L.Builder(c).setTitle("Turn ADB off?").setMessage("A computer connected over the network loses its connection.")
+                    .setPositiveButton("Turn off") { _, _ -> Ui.toast(c, AdbState.disable(c) ?: "ADB turned off"); rebuildKeep() }
+                    .setNegativeButton("Cancel", null).show()
+            } else null, onClick = null)
         toggle(k, "Keep ADB on afterwards", "Off is safer: this projector's ADB has no password, so while it's on anything on your Wi-Fi can control the projector.",
             Store.prefs(c).getBoolean(Setup.KEEP_ADB, false)) { on ->
             if (!on) { Store.prefs(c).edit().putBoolean(Setup.KEEP_ADB, false).apply(); return@toggle }
@@ -2132,8 +2296,7 @@ class LauncherSettingsActivity : Activity() {
                 .setPositiveButton("Keep it on") { _, _ -> Store.prefs(c).edit().putBoolean(Setup.KEEP_ADB, true).apply(); rebuildKeep() }
                 .setNegativeButton("Cancel") { _, _ -> rebuildKeep() }.show()
         }
-        row(k, "ADB right now", if (AdbState.enabled(c)) "On" else "Off",
-            if (AdbState.enabled(c)) pillButton("Turn off") { Ui.toast(c, AdbState.disable(c) ?: "ADB turned off"); rebuildKeep() } else null, onClick = null)
+        row(k, "ADB for a computer", "Turn network ADB on for a computer, with diagnostics", chevron()) { startActivity(Intent(c, AdbActivity::class.java)) }
     }
 
     /** Runs shell commands via local ADB with the same progress dialog, then refreshes. */
@@ -2147,7 +2310,8 @@ class LauncherSettingsActivity : Activity() {
         Thread {
             val errors = Setup.shell(c, cmds) { line -> runOnUiThread { msg.text = line } }
             runOnUiThread {
-                dlg.dismiss()
+                runCatching { dlg.dismiss() }
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (errors.isEmpty()) { if (after != null) after() else Ui.toast(c, "Done") }
                 else L.Builder(c).setTitle("Didn't work").setMessage(errors.joinToString("\n\n")).setPositiveButton("OK", null).show()
                 rebuildKeep()
@@ -2173,13 +2337,20 @@ class LauncherSettingsActivity : Activity() {
         Thread {
             val errors = Setup.run(c, work, undo) { line -> runOnUiThread { msg.text = line } }
             runOnUiThread {
-                dlg.dismiss()
+                runCatching { dlg.dismiss() }
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 if (errors.isEmpty()) Ui.toast(c, if (undo) "Undone" else "Done")
                 else L.Builder(c).setTitle("Some steps didn't work").setMessage(errors.joinToString("\n\n")).setPositiveButton("OK", null).show()
                 rebuildKeep()
                 if (needTime) startActivity(Intent(c, TimeActivity::class.java))
             }
         }.start()
+    }
+
+    /** Small grey heading at the top of a card. */
+    private fun caption(card: LinearLayout, text: String, sub: String? = null) {
+        card.addView(Ui.text(this, text.uppercase(), 11f, 0xFF6E6E6E.toInt(), medium = true).apply { letterSpacing = 0.12f; setPadding(dp(26), dp(10), dp(26), dp(4)) })
+        if (sub != null) card.addView(Ui.text(this, sub, 13f, MUTED).apply { setPadding(dp(26), 0, dp(26), dp(8)) })
     }
 
     private fun homeSection() {
@@ -2196,12 +2367,14 @@ class LauncherSettingsActivity : Activity() {
         val t = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
         t.addView(Ui.text(c, if (isHome) "Lanterna is your home screen" else "Lanterna is not your home screen", 17f, Ui.TEXT, medium = true))
         t.addView(Ui.text(c, if (isHome) "The Home key opens it. XGIMI's own home stays installed and can come back any time."
-            else "Turn it on to open Lanterna with the Home key.", 13f, Ui.SUBTLE).apply { setPadding(0, dp(4), dp(12), 0) })
+            else "Choose Lanterna to open it with the Home key.", 13f, Ui.SUBTLE).apply { setPadding(0, dp(4), dp(12), 0) })
         hero.addView(t, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         hero.addView(pillButton("Choose home app") { chooseHome() })
         main.addView(hero, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(19) })
 
+        // ---- How it looks
         val pk = card()
+        caption(pk, "Look")
         row(pk, "Home layout", HomePrefs.LAYOUTS[HomePrefs.layout(c)] + "", chevron()) {
             val keys = HomePrefs.LAYOUTS.keys.toList()
             L.Builder(c).setTitle("Home layout")
@@ -2213,15 +2386,7 @@ class LauncherSettingsActivity : Activity() {
                     HomePrefs.setLayout(c, keys[w]); d.dismiss(); rebuildKeep()
                 }.setNegativeButton("Cancel", null).show()
         }
-        row(pk, "Accent colour", "${Metro.accentKey(c).replaceFirstChar { it.uppercase() }} · ◀ ▶ to change · Lantern matches the logo", chevron(),
-            step = { d -> Store.prefs(c).edit().putString(Metro.ACCENT, cyc(Metro.ACCENTS.keys.toList(), Metro.accentKey(c), d)).apply() }) {
-            val keys = Metro.ACCENTS.keys.toList()
-            L.Builder(c).setTitle("Metro accent")
-                .setSingleChoiceItems(keys.map { it.replaceFirstChar { ch -> ch.uppercase() } }.toTypedArray(), keys.indexOf(Metro.accentKey(c))) { d, w ->
-                    Store.prefs(c).edit().putString(Metro.ACCENT, keys[w]).apply(); d.dismiss(); rebuildKeep()
-                }.setNegativeButton("Cancel", null).show()
-        }
-        row(pk, "Style", if (HomePrefs.glass(c)) "Liquid Glass · frosted panels over the artwork" else "Standard (original)", chevron(),
+        row(pk, "Style", if (HomePrefs.glass(c)) "Liquid Glass · frosted panels over the artwork" else "Standard · solid black panels", chevron(),
             step = { _ -> Store.prefs(c).edit().putString("ui_style", if (HomePrefs.glass(c)) "standard" else "glass").apply() }) {
             val keys = listOf("standard", "glass")
             L.Builder(c).setTitle("Style")
@@ -2231,25 +2396,90 @@ class LauncherSettingsActivity : Activity() {
                     Store.prefs(c).edit().putString("ui_style", keys[w]).apply(); d.dismiss(); rebuildKeep()
                 }.setNegativeButton("Cancel", null).show()
         }
-        row(pk, "Language", L.name(c), chevron()) {
-            val langs = L.LANGS
-            L.Builder(c).setTitle("Language")
-                .setSingleChoiceItems(langs.map { it.second }.toTypedArray(), langs.indexOfFirst { it.first == L.current(c) }.coerceAtLeast(0)) { d, w ->
-                    d.dismiss(); if (langs[w].first == L.current(c)) return@setSingleChoiceItems
-                    L.set(c, langs[w].first); recreate()
+        row(pk, "Accent colour", Metro.accentKey(c).replaceFirstChar { it.uppercase() } +
+            (if (HomePrefs.layout(c) == "metro") " · Lantern matches the logo" else " · used by the Metro layout"), chevron(),
+            step = { d -> Store.prefs(c).edit().putString(Metro.ACCENT, cyc(Metro.ACCENTS.keys.toList(), Metro.accentKey(c), d)).apply() }) {
+            val keys = Metro.ACCENTS.keys.toList()
+            L.Builder(c).setTitle("Accent colour")
+                .setSingleChoiceItems(keys.map { it.replaceFirstChar { ch -> ch.uppercase() } }.toTypedArray(), keys.indexOf(Metro.accentKey(c))) { d, w ->
+                    Store.prefs(c).edit().putString(Metro.ACCENT, keys[w]).apply(); d.dismiss(); rebuildKeep()
                 }.setNegativeButton("Cancel", null).show()
         }
-        toggle(pk, "English over XGIMI settings", "Reads XGIMI's Chinese menus and shows English on top (about 1–2 s after each press). Only while XGIMI Settings is open.", LiveEnglish.enabled(c)) { LiveEnglish.setEnabled(c, it) }
-        toggle(pk, "Opening animation", "The lantern intro, once after the projector turns on. Any button skips it.", Intro.enabled(c)) { Intro.setEnabled(c, it) }
-        row(pk, "Play opening animation", "See it now", chevron()) { startActivity(Intent(c, HomeActivity::class.java).putExtra("play_intro", true).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
-        row(pk, "Weather", Weather.place(c)?.let { "$it · temperature, sky and sunrise/sunset next to the clock (Open-Meteo)" } ?: "Off · choose your city", chevron()) {
+        // Background: theme circles
+        val themeRow = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(26), dp(10), dp(21), dp(10)); clipChildren = false; clipToPadding = false }
+        val tt = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+        tt.addView(Ui.text(c, "Background", 16f, Ui.TEXT, medium = true))
+        tt.addView(Ui.text(c, Ui.theme(c), 13f, Ui.SUBTLE).apply { setPadding(0, dp(3), 0, 0) })
+        themeRow.addView(tt, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        Ui.THEMES.forEach { (name, th) ->
+            val sel = name == Ui.theme(c)
+            val dot = View(c).apply {
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(th.glows[0]); setStroke(if (sel) dp(3) else 1, if (sel) Ui.TEXT else 0x40E3E3DB) }
+                layoutParams = FrameLayout.LayoutParams(dp(37), dp(37))
+            }
+            themeRow.addView(Ui.focusFrame(c, dot, 9999, scale = 1.1f) {
+                Store.prefs(c).edit().putString("theme", name).apply(); rebuildKeep()
+            })
+        }
+        pk.addView(themeRow)
+        row(pk, "Motion", Motion.STYLES[Motion.style(c)] + " · how Home moves when you press a button", chevron(),
+            step = { d -> Motion.set(c, Motion.KEY, cyc(Motion.STYLES.keys.toList(), Motion.style(c), d)) }) {
+            val keys = Motion.STYLES.keys.toList()
+            L.Builder(c).setTitle("Motion")
+                .setSingleChoiceItems(arrayOf("Classic — the original look", "Smooth — softer easing, text glides in, rows rise in",
+                    "Cinematic — smooth + artwork push-in and cards swing in from the side", "Off — no animation (fastest)"), keys.indexOf(Motion.style(c))) { d, w ->
+                    Motion.set(c, Motion.KEY, keys[w]); d.dismiss(); rebuildKeep()
+                }.setNegativeButton("Cancel", null).show()
+        }
+        row(pk, "Selected card looks like", Motion.FOCUS_STYLES[Motion.focusStyle(c)] + "", chevron(),
+            step = { d -> Motion.set(c, Motion.FOCUS, cyc(Motion.FOCUS_STYLES.keys.toList(), Motion.focusStyle(c), d)) }) {
+            val keys = Motion.FOCUS_STYLES.keys.toList()
+            L.Builder(c).setTitle("Selected card looks like")
+                .setSingleChoiceItems(keys.map { Motion.FOCUS_STYLES[it] }.toTypedArray(), keys.indexOf(Motion.focusStyle(c))) { d, w ->
+                    Motion.set(c, Motion.FOCUS, keys[w]); d.dismiss(); rebuildKeep()
+                }.setNegativeButton("Cancel", null).show()
+        }
+        toggle(pk, "Show remote hints", "Key hints along the bottom of Home", HomePrefs.hints(c)) { HomePrefs.set(c, "show_hints", it) }
+
+        // ---- What's on it
+        val k = card()
+        caption(k, "What's on Home")
+        toggle(k, "Show Inputs row", "HDMI and mirroring on Home", HomePrefs.inputs(c)) { HomePrefs.set(c, "show_inputs", it) }
+        row(k, "Shortcut tiles on Home", "Quick panel, HDMI, Wi-Fi… as favourites", chevron()) { pickShortcutTiles() }
+        val hidden = Layout.hidden(c).size
+        row(k, "Hidden apps", if (hidden == 0) "None hidden" else "$hidden apps hidden from Home", chevron()) {
+            startActivity(Intent(c, AllAppsActivity::class.java).putExtra(AllAppsActivity.EXTRA_TAB, "hidden"))
+        }
+        row(k, "Reset Home layout", "Favourites, order, names and hidden apps back to default", null) {
+            L.Builder(c).setTitle("Reset Home layout?")
+                .setMessage("Favourites, order, renamed and hidden apps go back to the defaults.")
+                .setPositiveButton("Reset") { _, _ -> Layout.reset(c); Ui.toast(c, "Layout reset"); rebuildKeep() }
+                .setNegativeButton("Cancel", null).show()
+        }
+        row(k, "Saved Home setup", DefaultSetup.savedAt(c).takeIf { it > 0 }?.let { "Saved " + java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(it)) +
+            " · layout, theme, app rows, remote buttons, motion" } ?: "Not saved yet · save how Home looks now, to come back to later", chevron()) {
+            L.Builder(c).setTitle("Saved Home setup")
+                .setItems(arrayOf("Go back to the saved setup", "Save how it is now")) { _, w ->
+                    if (w == 0) { if (DefaultSetup.restore(c)) Ui.toast(c, "Saved setup restored") else Ui.toast(c, "Nothing saved yet") }
+                    else { DefaultSetup.save(c); Ui.toast(c, "Saved") }
+                    rebuildKeep()
+                }.setNegativeButton("Cancel", null).show()
+        }
+
+        // ---- Clock, weather, language
+        val ck = card()
+        caption(ck, "Clock, weather & language")
+        toggle(ck, "24-hour clock", Clock.time(c), Clock.is24h(c)) { Clock.set24h(c, it) }
+        row(ck, "Time zone", Clock.zoneLabel(c), chevron()) { startActivity(Intent(c, TimeActivity::class.java)) }
+        row(ck, "Weather", Weather.place(c)?.let { "$it · temperature, sky and sunrise/sunset next to the clock (Open-Meteo)" } ?: "Off · choose your city", chevron()) {
             val input = android.widget.EditText(c).apply { hint = "City, e.g. Pune"; setSingleLine(); setText(Weather.place(c)?.substringBefore(",") ?: "") }
             val b = L.Builder(c).setTitle("Weather for").setView(android.widget.FrameLayout(c).apply { setPadding(dp(24), dp(8), dp(24), 0); addView(input) })
                 .setPositiveButton("Search") { _, _ ->
                     val q = input.text.toString().trim(); if (q.isEmpty()) return@setPositiveButton
                     Thread {
-                        val found = Weather.search(q)
+                        val found = runCatching { Weather.search(q) }.getOrDefault(emptyList())
                         runOnUiThread {
+                            if (isFinishing) return@runOnUiThread
                             if (found.isEmpty()) { Ui.toast(c, "No city called \"$q\" — check the spelling or the internet"); return@runOnUiThread }
                             L.Builder(c).setTitle("Which one?").setItems(found.map { it.name }.toTypedArray()) { _, w ->
                                 Weather.set(c, found[w]); Ui.toast(c, "Weather: ${found[w].name}"); rebuildKeep()
@@ -2260,45 +2490,44 @@ class LauncherSettingsActivity : Activity() {
             if (Weather.on(c)) b.setNeutralButton("Turn off") { _, _ -> Weather.set(c, null); rebuildKeep() }
             b.show()
         }
-        row(pk, "Motion", Motion.STYLES[Motion.style(c)] + " · how Home moves when you press a button", chevron(),
-            step = { d -> Motion.set(c, Motion.KEY, cyc(Motion.STYLES.keys.toList(), Motion.style(c), d)) }) {
-            val keys = Motion.STYLES.keys.toList()
-            L.Builder(c).setTitle("Motion")
-                .setSingleChoiceItems(arrayOf("Classic — the original look", "Smooth — softer easing, text glides in, rows rise in",
-                    "Cinematic — smooth + artwork push-in and cards swing in from the side", "Off — no animation (fastest)"), keys.indexOf(Motion.style(c))) { d, w ->
-                    Motion.set(c, Motion.KEY, keys[w]); d.dismiss(); rebuildKeep()
+        row(ck, "Lanterna's language", L.name(c) + " · the words in Lanterna's own screens", chevron()) {
+            val langs = L.LANGS
+            L.Builder(c).setTitle("Lanterna's language")
+                .setSingleChoiceItems(langs.map { it.second }.toTypedArray(), langs.indexOfFirst { it.first == L.current(c) }.coerceAtLeast(0)) { d, w ->
+                    d.dismiss(); if (langs[w].first == L.current(c)) return@setSingleChoiceItems
+                    L.set(c, langs[w].first); recreate()
                 }.setNegativeButton("Cancel", null).show()
         }
-        row(pk, "Focus style", Motion.FOCUS_STYLES[Motion.focusStyle(c)] + "", chevron(),
-            step = { d -> Motion.set(c, Motion.FOCUS, cyc(Motion.FOCUS_STYLES.keys.toList(), Motion.focusStyle(c), d)) }) {
-            val keys = Motion.FOCUS_STYLES.keys.toList()
-            L.Builder(c).setTitle("Selected card looks like")
-                .setSingleChoiceItems(keys.map { Motion.FOCUS_STYLES[it] }.toTypedArray(), keys.indexOf(Motion.focusStyle(c))) { d, w ->
-                    Motion.set(c, Motion.FOCUS, keys[w]); d.dismiss(); rebuildKeep()
-                }.setNegativeButton("Cancel", null).show()
-        }
-        row(pk, "Default setup", DefaultSetup.savedAt(c).takeIf { it > 0 }?.let { "Saved " + java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(it)) +
-            " · layout, theme, app rows, remote buttons, motion" } ?: "Not saved yet", chevron()) {
-            L.Builder(c).setTitle("Default setup")
-                .setItems(arrayOf("Go back to the default setup", "Save how it is now as the default")) { _, w ->
-                    if (w == 0) { if (DefaultSetup.restore(c)) Ui.toast(c, "Default setup restored") else Ui.toast(c, "No default saved yet") }
-                    else { DefaultSetup.save(c); Ui.toast(c, "Saved as the default") }
-                    rebuildKeep()
-                }.setNegativeButton("Cancel", null).show()
-        }
+    }
+
+    /** Start-up (what turns on, the intro) and what happens when nobody presses a button. */
+    private fun startupSection() {
+        val c = this
+        val k = card()
+        caption(k, "When the projector turns on")
+        toggle(k, "Start on Lanterna", "Replaces XGIMI's home after start-up" +
+            (StartOnHome.last(c)?.let { "\nLast start-up: $it" } ?: ""), StartOnHome.on(c)) { StartOnHome.set(c, it) }
+        row(k, "Projector turns on to", BootSource.current(c) + " · changed in XGIMI's own page", chevron()) { BootSource.change(c) }
+        toggle(k, "Open last app on power-on", "Skip Home after standby" + (Recent.lastApp(c)?.let { p -> " · now: " + (Apps.list(c).toMap()[p] ?: p) } ?: ""),
+            HomePrefs.openLastOnWake(c)) { HomePrefs.set(c, "open_last_on_wake", it) }
+        toggle(k, "Opening animation", "The lantern intro, once after the projector turns on. Any button skips it.", Intro.enabled(c)) { Intro.setEnabled(c, it) }
+        row(k, "Play opening animation", "See it now", chevron()) { startActivity(Intent(c, HomeActivity::class.java).putExtra("play_intro", true).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+
         // One "When idle" setting: a screensaver, the picture (laser) off, or nothing — with one shared timer.
+        val pk = card()
+        caption(pk, "When nobody presses a button")
         val ssMode = XgimiScreensaver.mode(c)
         val idleMode = if (ssMode != "off") ssMode else if (LightSaver.minutes(c) > 0) "picture_off" else "off"
         val idleMin = when (idleMode) { "picture_off" -> LightSaver.minutes(c); "off" -> Store.prefs(c).getInt("idle_minutes", 10)
             else -> XgimiScreensaver.minutes(c) }
         fun applyIdle(mode: String, min: Int) = Thread {
             Store.prefs(c).edit().putInt("idle_minutes", min).apply()
-            val err = when (mode) {
+            val err = runCatching { when (mode) {
                 "picture_off" -> { LightSaver.setMinutes(c, min); XgimiScreensaver.setMode(c, "off", null) }
                 "off" -> { LightSaver.setMinutes(c, 0); XgimiScreensaver.setMode(c, "off", null) }
                 else -> { LightSaver.setMinutes(c, 0); XgimiScreensaver.setMode(c, mode, min) }
-            }
-            runOnUiThread { if (err != null) Ui.toast(c, err); rebuildKeep() }
+            } }.getOrElse { it.message }
+            runOnUiThread { if (err != null) Ui.toast(c, err); if (!isFinishing) rebuildKeep() }
         }.start()
         fun idleName(m: String) = when (m) {
             "picture_off" -> "Picture off (saves laser hours)"; "off" -> "Nothing"
@@ -2332,11 +2561,57 @@ class LauncherSettingsActivity : Activity() {
                 startActivity(Intent(c, ScreensaverPreview::class.java))
             }
         }
-        toggle(pk, "Info card when paused", "Title, rating, cast and end time when you pause a movie or show",
+    }
+
+    /** Which apps open things, and the info shown when you pause. */
+    private fun watchSection() {
+        val c = this
+        val k = card()
+        caption(k, "Which app opens…")
+        row(k, "Movies & shows", Discover.playerName(c) + " · Home cards, voice “play …” and the picker", chevron(), step = { d -> stepPlayer(d) }) { choosePlayer() }
+        val yt = AppActions.youtubeApp(c)
+        row(k, "YouTube videos", yt?.let { AppActions.label(c, it) } ?: "None installed", chevron(),
+            step = { d -> AppActions.youtubeApps(c).takeIf { it.isNotEmpty() }?.let { AppActions.setYoutubeApp(c, cyc(it, yt, d)) } }) {
+            val list = AppActions.youtubeApps(c)
+            if (list.isEmpty()) { Ui.toast(c, "No app that plays YouTube links"); return@row }
+            L.Builder(c).setTitle("Open YouTube videos in")
+                .setSingleChoiceItems(list.map { AppActions.label(c, it) }.toTypedArray(), list.indexOf(yt)) { d, w -> AppActions.setYoutubeApp(c, list[w]); d.dismiss(); rebuildKeep() }
+                .setNegativeButton("Cancel", null).show()
+        }
+        val br = AppActions.browser(c)
+        row(k, "Web pages", br?.let { AppActions.label(c, it) } ?: "No web browser installed", chevron(),
+            step = { d -> AppActions.browsers(c).takeIf { it.isNotEmpty() }?.let { AppActions.setBrowser(c, cyc(it, br, d)) } }) {
+            val list = AppActions.browsers(c)
+            if (list.isEmpty()) { Ui.toast(c, "No web browser installed"); return@row }
+            L.Builder(c).setTitle("Open web pages in")
+                .setSingleChoiceItems(list.map { AppActions.label(c, it) }.toTypedArray(), list.indexOf(br)) { d, w -> AppActions.setBrowser(c, list[w]); d.dismiss(); rebuildKeep() }
+                .setNegativeButton("Cancel", null).show()
+        }
+        row(k, "Country", Region.name(c) + (if (Region.chosen(c)) "" else " · from your time zone") +
+            " · Trending rows, YouTube region and voice hints", chevron()) {
+            val codes = listOf(Region.OFF) + Region.all(c)
+            L.Builder(c).setTitle("Country")
+                .setSingleChoiceItems(codes.map { if (it == Region.OFF) "Off — no local trending rows" else Region.name(it) }.toTypedArray(),
+                    codes.indexOf(Region.code(c))) { d, w -> Region.set(c, codes[w]); d.dismiss(); rebuildKeep() }
+                .setNegativeButton("Cancel", null).show()
+        }
+
+        val pk = card()
+        caption(pk, "When you pause")
+        toggle(pk, "Info card", "Title, rating, cast and end time when you pause a movie or show",
             PauseCard.on(c)) { PauseCard.set(c, it) }
-        toggle(pk, "Playback info when paused", "Resolution, HDR, codec, frame rate and audio when you pause, with tips on motion smoothing and super resolution",
-            Tech.onPause(c)) { on -> Tech.setOnPause(c, on); if (on) Thread { Tech.allow(c) }.start() }
-        row(pk, "Playback info look", Tech.STYLES.first { it.first == Tech.style(c) }.second + " · " +
+        if (PauseCard.on(c)) row(pk, "Info card in these apps", PauseCard.apps(c).filter { it !in PauseCard.offApps(c) }.joinToString { Discover.label(c, it) ?: it }.ifBlank { "None" }, chevron()) {
+            val apps = PauseCard.apps(c)
+            if (apps.isEmpty()) { Ui.toast(c, "No supported player app installed"); return@row }
+            val on = apps.map { it !in PauseCard.offApps(c) }.toBooleanArray()
+            L.Builder(c).setTitle("Show the info card in")
+                .setMultiChoiceItems(apps.map { Discover.label(c, it) ?: it }.toTypedArray(), on) { _, w, v -> on[w] = v }
+                .setPositiveButton("Save") { _, _ -> PauseCard.setOffApps(c, apps.filterIndexed { i, _ -> !on[i] }.toSet()); rebuildKeep() }
+                .setNegativeButton("Cancel", null).show()
+        }
+        toggle(pk, "Playback info", "Resolution, HDR, codec, frame rate and audio when you pause, with tips on motion smoothing and super resolution",
+            Tech.onPause(c)) { on -> Tech.setOnPause(c, on); if (on) Thread { runCatching { Tech.allow(c) } }.start() }
+        if (Tech.onPause(c)) row(pk, "Playback info look", Tech.STYLES.first { it.first == Tech.style(c) }.second + " · " +
                 (if (Tech.style(c) == "band") "one thin line across the top" else "a small panel, top right"), chevron(),
             step = { d -> Tech.setStyle(c, cyc(Tech.STYLES.map { it.first }, Tech.style(c), d)) }) {
             val keys = Tech.STYLES
@@ -2345,67 +2620,21 @@ class LauncherSettingsActivity : Activity() {
                     Tech.setStyle(c, keys[w].first); d.dismiss(); rebuildKeep()
                 }.setNegativeButton("Cancel", null).show()
         }
-        if (PauseCard.on(c)) row(pk, "Info card in apps", PauseCard.apps(c).filter { it !in PauseCard.offApps(c) }.joinToString { Discover.label(c, it) ?: it }.ifBlank { "None" }, chevron()) {
-            val apps = PauseCard.apps(c)
-            val on = apps.map { it !in PauseCard.offApps(c) }.toBooleanArray()
-            L.Builder(c).setTitle("Show the info card in")
-                .setMultiChoiceItems(apps.map { Discover.label(c, it) ?: it }.toTypedArray(), on) { _, w, v -> on[w] = v }
-                .setPositiveButton("Save") { _, _ -> PauseCard.setOffApps(c, apps.filterIndexed { i, _ -> !on[i] }.toSet()); rebuildKeep() }
-                .setNegativeButton("Cancel", null).show()
-        }
-        toggle(pk, "Start on Lanterna", "Replaces XGIMI's home after start-up" +
-            (StartOnHome.last(c)?.let { "\nLast start-up: $it" } ?: ""), StartOnHome.on(c)) { StartOnHome.set(c, it) }
-        row(pk, "Projector turns on to", BootSource.current(c) + "", chevron()) { BootSource.change(c) }
-
-
-        val k = card()
-        // Background: theme circles
-        val themeRow = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(26), dp(10), dp(21), dp(10)); clipChildren = false; clipToPadding = false }
-        val tt = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
-        tt.addView(Ui.text(c, "Background", 16f, Ui.TEXT, medium = true))
-        tt.addView(Ui.text(c, Ui.theme(c), 13f, Ui.SUBTLE).apply { setPadding(0, dp(3), 0, 0) })
-        themeRow.addView(tt, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        Ui.THEMES.forEach { (name, th) ->
-            val sel = name == Ui.theme(c)
-            val dot = View(c).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(th.glows[0]); setStroke(if (sel) dp(3) else 1, if (sel) Ui.TEXT else 0x40E3E3DB) }
-                layoutParams = FrameLayout.LayoutParams(dp(37), dp(37))
-            }
-            themeRow.addView(Ui.focusFrame(c, dot, 9999, scale = 1.1f) {
-                Store.prefs(c).edit().putString("theme", name).apply()
-                window.setBackgroundDrawable(Ui.background(c)); rebuildKeep()
-            })
-        }
-        k.addView(themeRow)
-        divider(k)
-        toggle(k, "24-hour clock", Clock.time(c), Clock.is24h(c)) { Clock.set24h(c, it) }
-        toggle(k, "Show remote hints", "Key hints along the bottom of home", HomePrefs.hints(c)) { HomePrefs.set(c, "show_hints", it) }
-        toggle(k, "Show Inputs row", "HDMI and mirroring on home", HomePrefs.inputs(c)) { HomePrefs.set(c, "show_inputs", it) }
-        toggle(k, "Open last app on power-on", "Skip home after standby" + (Recent.lastApp(c)?.let { p -> " · now: " + (Apps.list(c).toMap()[p] ?: p) } ?: ""),
-            HomePrefs.openLastOnWake(c)) { HomePrefs.set(c, "open_last_on_wake", it) }
-        divider(k)
-        row(k, "Shortcut tiles on home", "Quick panel, HDMI, Wi-Fi… as favourites", chevron()) { pickShortcutTiles() }
-        val hidden = Layout.hidden(c).size
-        row(k, "Hidden apps", if (hidden == 0) "None hidden" else "$hidden apps hidden from home", chevron()) {
-            startActivity(Intent(c, AllAppsActivity::class.java).putExtra(AllAppsActivity.EXTRA_TAB, "hidden"))
-        }
-        row(k, "Time zone & clock", Clock.zoneLabel(c), chevron()) { startActivity(Intent(c, TimeActivity::class.java)) }
-        row(k, "Reset home layout", "Favourites, order, names and hidden apps back to default", null) {
-            L.Builder(c).setTitle("Reset home layout?")
-                .setMessage("Favourites, order, renamed and hidden apps go back to the defaults.")
-                .setPositiveButton("Reset") { _, _ -> Layout.reset(c); Ui.toast(c, "Layout reset"); rebuildKeep() }
-                .setNegativeButton("Cancel", null).show()
-        }
     }
 
     private fun keysSection() {
         val c = this
         val k = card()
+        caption(k, "Remote buttons")
         val n = Rules.load(c).size
-        row(k, "Remap remote buttons", if (A11y.isRunning()) "Mappings: $n · key service running" else "Mappings: $n · key service off", chevron()) { startActivity(Intent(c, KeysActivity::class.java)) }
-        row(k, "Button tester", "See the code each remote button sends", chevron()) { startActivity(Intent(c, KeyTestActivity::class.java)) }
-        divider(k)
-        row(k, "Tip", "Map a remote button to “Shortcut: Quick panel” to open it anywhere", null, onClick = null)
+        val status = when {
+            !A11y.isEnabled(c) -> "Off · changed buttons do their normal job until you turn this on"
+            Store.prefs(c).getBoolean(KeyRemapService.PAUSED, false) -> "Paused · every button does its normal job"
+            n == 0 -> "No buttons changed"
+            else -> "$n button" + (if (n == 1) "" else "s") + " changed"
+        }
+        row(k, "Change what a button does", "$status · open an app, the quick panel, play/pause…", chevron()) { startActivity(Intent(c, KeysActivity::class.java)) }
+        row(k, "Try your buttons", "Press any button to see its name and what it does now", chevron()) { startActivity(Intent(c, KeyTestActivity::class.java)) }
     }
 
     private fun voiceSection() {
@@ -2438,11 +2667,31 @@ class LauncherSettingsActivity : Activity() {
                     Thread {
                         var last = -1
                         val err = VoicePack.download(c) { p -> if (p / 10 != last / 10) { last = p; runOnUiThread { Ui.toast(c, "Voice pack $p%") } } }
-                        runOnUiThread { Ui.toast(c, err ?: "Voice pack installed"); rebuildKeep() }
+                        runOnUiThread {
+                            if (isFinishing || isDestroyed) { Ui.toast(c, err?.substringBefore('\n') ?: "Voice pack installed"); return@runOnUiThread }
+                            if (err == null) Ui.toast(c, "Voice pack installed" + (VoicePack.lastSource?.let { " (from $it)" } ?: ""))
+                            else L.Builder(c).setTitle("Voice pack not downloaded").setMessage(err + "\n\nOr download ${VoicePack.FILES.joinToString(", ") { it.name }} " +
+                                "on a phone or computer (from ${VoicePack.sources().last().second}), put them in the Download folder or on a USB stick, " +
+                                "and use \"Voice pack from USB or Download\" below.").setPositiveButton("OK", null).show()
+                            rebuildKeep()
+                        }
                     }.start()
                 }
             }
         }
+        if (!VoicePack.available(c)) row(k, "Voice pack from USB or Download", "No internet here? Put ${VoicePack.FILES.joinToString(", ") { it.name }} " +
+            "on a USB stick or in the Download folder. Each file is checked byte for byte.", pillButton("Copy") {
+            Ui.toast(c, "Looking for the voice pack…")
+            Thread {
+                val err = runCatching { VoicePack.fromStorage(c) }.getOrElse { "Couldn't look: ${it.message}" }
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    if (err == null) Ui.toast(c, "Voice pack installed")
+                    else L.Builder(c).setTitle("Voice pack not copied").setMessage(err).setPositiveButton("OK", null).show()
+                    rebuildKeep()
+                }
+            }.start()
+        }, onClick = null)
         row(k, "API key", CloudSpeech.masked(c) + " · free key: console.groq.com → API Keys", pillButton("Type") { askKey() }, onClick = null)
         row(k, "Import key from file", "From a computer: adb shell 'echo YOUR_KEY > /sdcard/Android/data/app.lanterna/files/voice_api_key.txt' — then press Import (the file is deleted)",
             pillButton("Import") { Ui.toast(c, if (CloudSpeech.importKeyFile(c)) "Key imported" else "No key file found"); rebuildKeep() }, onClick = null)
@@ -2457,7 +2706,7 @@ class LauncherSettingsActivity : Activity() {
             Ui.toast(c, if (v) "Switching Baidu voice off…" else "Turning Baidu voice back on…")
             Thread {
                 val m = if (v) EnglishVoiceOnly.apply(c) else EnglishVoiceOnly.undo(c)
-                runOnUiThread { Ui.toast(c, m); rebuildKeep() }
+                runOnUiThread { Ui.toast(c, m); if (!isFinishing) rebuildKeep() }
             }.start()
         }
     }
@@ -2474,35 +2723,22 @@ class LauncherSettingsActivity : Activity() {
             addView(Ui.text(c, "Scan with your phone's camera", 16f, Ui.TEXT, medium = true).apply { gravity = Gravity.CENTER; setPadding(0, dp(14), 0, 0) })
             addView(Ui.text(c, "Or open http://${Mdns.HOST}:${PhoneRemote.PORT} (or $base) and enter code $code · valid for 3 minutes", 13f, Ui.SUBTLE).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
         }
-        L.Builder(c).setTitle("Connect a phone").setView(box).setPositiveButton("Done") { _, _ -> rebuildKeep() }.show()
+        // Closes by itself when the phone pairs; the page is refreshed however the dialog closes (Done or Back).
+        val before = PhoneRemote.phones(c)
+        val d = L.Builder(c).setTitle("Connect a phone").setView(box).setPositiveButton("Done", null)
+            .setOnDismissListener { if (!isFinishing) rebuildKeep() }.show()
+        val h = android.os.Handler(android.os.Looper.getMainLooper())
+        val watch = object : Runnable { override fun run() {
+            if (!d.isShowing) return
+            if (PhoneRemote.phones(c) > before) { Ui.toast(c, "Phone connected"); d.dismiss(); return }
+            h.postDelayed(this, 1000)
+        } }
+        h.postDelayed(watch, 1000)
     }
 
-    /** Settings → App actions: which app "YouTube" and "the web" mean, and how voice searches inside each app. */
-    private fun appsSection() {
+    /** Lets apps such as SmartTube install their own updates (About & advanced). */
+    private fun installUpdatesRow(k: LinearLayout) {
         val c = this
-        val k = card()
-        val yt = AppActions.youtubeApp(c)
-        row(k, "YouTube app", yt?.let { AppActions.label(c, it) } ?: "None installed", chevron(),
-            step = { d -> AppActions.youtubeApps(c).takeIf { it.isNotEmpty() }?.let { AppActions.setYoutubeApp(c, cyc(it, yt, d)) } }) {
-            val list = AppActions.youtubeApps(c)
-            if (list.isEmpty()) { Ui.toast(c, "No app that plays YouTube links"); return@row }
-            L.Builder(c).setTitle("“YouTube” means")
-                .setSingleChoiceItems(list.map { AppActions.label(c, it) }.toTypedArray(), list.indexOf(yt)) { d, w -> AppActions.setYoutubeApp(c, list[w]); d.dismiss(); rebuildKeep() }
-                .setNegativeButton("Cancel", null).show()
-        }
-        divider(k)
-        val br = AppActions.browser(c)
-        row(k, "Web browser", br?.let { AppActions.label(c, it) } ?: "None installed", chevron(),
-            step = { d -> AppActions.browsers(c).takeIf { it.isNotEmpty() }?.let { AppActions.setBrowser(c, cyc(it, br, d)) } }) {
-            val list = AppActions.browsers(c)
-            if (list.isEmpty()) { Ui.toast(c, "No web browser installed"); return@row }
-            L.Builder(c).setTitle("Web browser")
-                .setSingleChoiceItems(list.map { AppActions.label(c, it) }.toTypedArray(), list.indexOf(br)) { d, w -> AppActions.setBrowser(c, list[w]); d.dismiss(); rebuildKeep() }
-                .setNegativeButton("Cancel", null).show()
-        }
-        divider(k)
-        row(k, "Open movies & shows in", Discover.playerName(c) + " · Nuvio, Stremio or another app that opens movie pages", chevron(), step = { d -> stepPlayer(d) }) { choosePlayer() }
-        divider(k)
         val inst = InstallPermission.candidates(c)
         val instOn = inst.filter { InstallPermission.allowed(c, it.first) }
         row(k, "Apps that can install updates",
@@ -2519,18 +2755,30 @@ class LauncherSettingsActivity : Activity() {
                     if (changes.isEmpty()) return@setPositiveButton
                     Ui.toast(c, "Changing…")
                     Thread {
-                        val err = InstallPermission.set(c, changes)
-                        runOnUiThread { Ui.toast(c, err ?: "Saved"); rebuildKeep() }
+                        val err = runCatching { InstallPermission.set(c, changes) }.getOrElse { it.message }
+                        runOnUiThread { Ui.toast(c, err ?: "Saved"); if (!isFinishing) rebuildKeep() }
                     }.start()
                 }.setNegativeButton("Cancel", null).show()
         }
+    }
 
+    /**
+     * Voice: how “search <app> for …” works in each app. Apps that can search (or that you set up) are listed;
+     * the rest (screensavers, system apps…) sit behind one row so the list stays short.
+     */
+    private fun searchInAppsSection() {
+        val c = this
         val a = card()
-        a.addView(Ui.text(c, "SEARCH INSIDE APPS", 11f, 0xFF6E6E6E.toInt(), medium = true).apply { letterSpacing = 0.12f; setPadding(dp(26), dp(14), 0, dp(4)) })
-        a.addView(Ui.text(c, "Say “search <app> for …” or “… on <app>”. Automatic uses what the app supports.", 13f, 0xFF8C8C8C.toInt()).apply { setPadding(dp(26), 0, dp(26), dp(8)) })
-        Apps.list(c).forEach { (pkg, label) ->
+        caption(a, "Search inside apps", "Say “search <app> for …” or “… on <app>”. Automatic uses what the app supports.")
+        val (can, cannot) = Apps.list(c).partition { (pkg, _) -> !AppActions.isAuto(c, pkg) || AppActions.method(c, pkg) != "off" }
+        can.forEach { (pkg, label) ->
             val m = AppActions.method(c, pkg)
             row(a, label, AppActions.describe(m) + if (AppActions.isAuto(c, pkg)) " · automatic" else "", chevron()) { chooseSearch(pkg, label) }
+        }
+        if (cannot.isNotEmpty()) row(a, "Other apps", "${cannot.size} apps with no search of their own · choose one to give it a search", chevron()) {
+            L.Builder(c).setTitle("Set up search in")
+                .setItems(cannot.map { it.second }.toTypedArray()) { _, w -> chooseSearch(cannot[w].first, cannot[w].second) }
+                .setNegativeButton("Cancel", null).show()
         }
     }
 
@@ -2566,8 +2814,9 @@ class LauncherSettingsActivity : Activity() {
     private fun phoneSection() {
         val c = this
         val k = card()
+        caption(k, "Phone remote")
         toggle(k, "Phone remote", "Remote and keyboard on your phone (same Wi-Fi)",
-            PhoneRemote.on(c)) { PhoneRemote.set(c, it); rebuildKeep() }
+            PhoneRemote.on(c)) { PhoneRemote.set(c, it) }
         if (PhoneRemote.on(c)) {
             divider(k)
             val addr = PhoneRemote.addresses()
@@ -2577,7 +2826,9 @@ class LauncherSettingsActivity : Activity() {
                 else "http://${Mdns.HOST}:${PhoneRemote.PORT}   ·   or " + addr.joinToString("   ·   "), null, onClick = null)
             divider(k)
             row(k, "Paired phones", "${PhoneRemote.phones(c)} · a new phone asks for a 6-digit code shown here", pillButton("Forget all") {
-                PhoneRemote.forgetPhones(c); Ui.toast(c, "Phones forgotten: they'll need a new code"); rebuildKeep()
+                L.Builder(c).setTitle("Forget all phones?").setMessage("Every paired phone will need a new code to work as a remote again.")
+                    .setPositiveButton("Forget all") { _, _ -> PhoneRemote.forgetPhones(c); Ui.toast(c, "Phones forgotten: they'll need a new code"); rebuildKeep() }
+                    .setNegativeButton("Cancel", null).show()
             }, onClick = null)
             divider(k)
             row(k, "Tip", "Add the page to your phone's home screen. Typing needs a text box selected on the projector.", null, onClick = null)
@@ -2587,18 +2838,7 @@ class LauncherSettingsActivity : Activity() {
     private fun discoverSection() {
         val c = this
         val k = card()
-        row(k, "What this adds", "Continue watching, Up next and Trending rows on Home", null, onClick = null)
-        divider(k)
-        row(k, "Open movies & shows in", Discover.playerName(c) + "", chevron(), step = { d -> stepPlayer(d) }) { choosePlayer() }
-        row(k, "Country", Region.name(c) + (if (Region.chosen(c)) "" else " · from your time zone") +
-            " · Trending in ${Region.name(c)} rows, YouTube region and voice hints", chevron()) {
-            val codes = listOf(Region.OFF) + Region.all(c)
-            L.Builder(c).setTitle("Country")
-                .setSingleChoiceItems(codes.map { if (it == Region.OFF) "Off — no local trending rows" else Region.name(it) }.toTypedArray(),
-                    codes.indexOf(Region.code(c))) { d, w -> Region.set(c, codes[w]); d.dismiss(); rebuildKeep() }
-                .setNegativeButton("Cancel", null).show()
-        }
-        divider(k)
+        caption(k, "Movies & shows", "Continue watching, Up next and Trending rows on Home. Which app opens them, and your country, are under Watching.")
         row(k, "TMDB key", Discover.mask(Discover.tmdbKey(c)) + " · free: themoviedb.org → Settings → API", pillButton("Type") {
             val input = EditText(c).apply { setSingleLine(); inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD }
             L.Builder(c).setTitle("TMDB API key (v3) or read token").setView(input)
@@ -2620,7 +2860,7 @@ class LauncherSettingsActivity : Activity() {
         row(k, "Jellyfin", if (Jellyfin.on(c)) (if (Jellyfin.installed(c)) "${Jellyfin.serverName(c)} · ${Jellyfin.userName(c)} · Continue watching and Next up join the rows"
                 else "${Jellyfin.serverName(c)} · ${Jellyfin.userName(c)} · install the Jellyfin app to open titles")
             else "Your own server: its Continue watching and Next up on Home, titles open in the Jellyfin app",
-            if (Jellyfin.on(c)) pillButton("Sign out") { Discover.io.execute { Jellyfin.signOut(c); Discover.clearCache(c); runOnUiThread { rebuildKeep() } } }
+            if (Jellyfin.on(c)) pillButton("Sign out") { Discover.io.execute { Jellyfin.signOut(c); Discover.clearCache(c); runOnUiThread { if (!isFinishing) rebuildKeep() } } }
             else pillButton("Connect") { startActivity(Intent(c, JellyfinLoginActivity::class.java)) }, onClick = null)
         row(k, "Plex", if (Plex.on(c)) (if (Plex.status.isNotEmpty()) "${Plex.serverName(c)} · ${Plex.userName(c)} · ${Plex.status}"
                 else if (Plex.installed(c)) "${Plex.serverName(c)} · ${Plex.userName(c)} · On Deck joins the rows, titles open in Plex"
@@ -2646,6 +2886,12 @@ class LauncherSettingsActivity : Activity() {
         if (!AppStore.canInstall(c)) row(k, "Allow Lanterna to install apps", "Needed once. Uses ADB for a moment, like setup does.", pillButton("Allow") {
             runShellThen("Allow installs", listOf("appops set $packageName REQUEST_INSTALL_PACKAGES allow")) { rebuildKeep() }
         }, onClick = null)
+        val problem = AppStore.lastProblem
+        if (problem != null && AppStore.APPS.any { it.id in storeInfo && storeInfo[it.id] == null }) {
+            row(k, problem.title, problem.advice, pillButton("Try again") {
+                AppStore.APPS.filter { storeInfo[it.id] == null }.forEach { storeInfo.remove(it.id) }; rebuildKeep()
+            }, onClick = null)
+        }
         divider(k)
         val loading = AppStore.APPS.filter { it.id !in storeInfo }
         AppStore.APPS.forEach { app ->
@@ -2655,8 +2901,8 @@ class LauncherSettingsActivity : Activity() {
             val status = when {
                 have != null && rel != null && AppStore.newer(rel.tag, have) -> "Installed $have · update ${rel.tag}"
                 have != null -> "Installed $have"
-                rel != null -> "Not installed · ${"%.0f".format(rel.size / 1e6)} MB · ${rel.tag}"
-                known -> "Not installed · couldn't reach GitHub"
+                rel != null -> "Not installed · " + (if (rel.size > 0) "${"%.0f".format(rel.size / 1e6)} MB · " else "") + rel.tag
+                known -> "Not installed · couldn't reach GitHub (see above)"
                 else -> "Not installed · checking…"
             }
             val btn = when {
@@ -2665,11 +2911,36 @@ class LauncherSettingsActivity : Activity() {
                 rel != null -> pillButton("Install") { storeInstall(app, rel) }
                 else -> null
             }
-            row(k, app.name, "${app.what}\n$status", btn, onClick = null)
+            row(k, app.name, "${app.what}\n$status" + (rel?.source?.takeIf { it != "GitHub" }?.let { " · from $it (developer-signed copy)" } ?: ""), btn, onClick = null)
         }
+        divider(k)
+        row(k, "From a USB stick or the Download folder", "No internet here? Download an app's APK from its GitHub page on a phone or computer and " +
+            "put it on a USB stick or in the Download folder, keeping its file name. Only the apps above, and only when the developer's signature checks out.",
+            pillButton("Search") { storeFromStorage() }, onClick = null)
         if (loading.isNotEmpty()) Thread {
             loading.forEach { a -> val r = AppStore.latest(a); runOnUiThread { storeInfo[a.id] = r } }
             runOnUiThread { if (section == "getapps") rebuildKeep() }
+        }.start()
+    }
+
+    private fun storeFromStorage() {
+        val c = this
+        if (!AppStore.canInstall(c)) { Ui.toast(c, "Allow Lanterna to install apps first (top of this page)"); return }
+        Ui.toast(c, "Looking for apps…")
+        Thread {
+            val found = runCatching { AppStore.fromStorage(c) }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val list = found.getOrNull()
+                when {
+                    list == null -> L.Builder(c).setTitle("Couldn't look").setMessage(found.exceptionOrNull()?.message ?: "Something went wrong").setPositiveButton("OK", null).show()
+                    list.isEmpty() -> L.Builder(c).setTitle("No apps found").setMessage("No APK of the apps on this page, signed by its developer, was found in Download or on a USB stick (up to two folders deep).").setPositiveButton("OK", null).show()
+                    else -> L.Builder(c).setTitle("Install which app?")
+                        .setItems(list.map { (a, f) -> "${a.name} ${runCatching { packageManager.getPackageArchiveInfo(f.path, 0)?.versionName }.getOrNull() ?: ""}".trim() }.toTypedArray()) { _, w ->
+                            Thread { runCatching { AppStore.install(c, list[w].second) }.onFailure { e -> runOnUiThread { Ui.toast(c, "Couldn't install: ${e.message}") } } }.start()
+                        }.setNegativeButton("Cancel", null).show()
+                }
+            }
         }.start()
     }
 
@@ -2686,7 +2957,8 @@ class LauncherSettingsActivity : Activity() {
                 AppStore.install(c, apk)
             }
             runOnUiThread {
-                dlg.dismiss()
+                runCatching { dlg.dismiss() }
+                if (isFinishing || isDestroyed) return@runOnUiThread
                 res.exceptionOrNull()?.let { L.Builder(c).setTitle("Not installed").setMessage(it.message ?: "Something went wrong").setPositiveButton("OK", null).show() }
             }
         }.start()
@@ -2695,9 +2967,8 @@ class LauncherSettingsActivity : Activity() {
     private fun youtubeSection() {
         val c = this
         val k = card()
-        row(k, "What this adds", "YouTube Continue watching, New from subscriptions and Recommended rows on Home. Videos open in " +
-            (AppActions.youtubeApp(c)?.let { AppActions.label(c, it) } ?: "your YouTube app") + " (change under App actions).", null, onClick = null)
-        divider(k)
+        caption(k, "YouTube", "Continue watching, New from subscriptions and Recommended rows on Home. Videos open in " +
+            (AppActions.youtubeApp(c)?.let { AppActions.label(c, it) } ?: "your YouTube app") + " (change under Watching).")
         // A — official
         row(k, "Official sign-in (stable)", "Gives New from subscriptions. Needs your own free Google Cloud app: console.cloud.google.com → " +
             "enable YouTube Data API v3 → OAuth consent screen (External, then Publish app) → Credentials → OAuth client ID → " +
@@ -2764,16 +3035,13 @@ class LauncherSettingsActivity : Activity() {
     private fun deviceSection() {
         val c = this
         val k = card()
-        row(k, "Language", "System and per-app language", chevron()) { startActivity(Intent(c, LanguageActivity::class.java)) }
-        row(k, "ADB (network debugging)", if (AdbState.enabled(c)) "On — reachable on your Wi-Fi" else "Off", chevron()) { startActivity(Intent(c, AdbActivity::class.java)) }
-        row(k, "Help support your model", "Collect what's needed to support another XGIMI model", chevron()) { startActivity(Intent(c, ModelInfoActivity::class.java)) }
+        caption(k, "About")
         row(k, "About", "Lanterna ${packageManager.getPackageInfo(packageName, 0).versionName} · free and open source", chevron()) {
             L.Builder(c).setTitle("Lanterna")
-                .setMessage("A clean English home screen and tools for the XGIMI RS 30 Ultra Max. Everything it changes is reversible under Restore & undo." +
+                .setMessage("A clean English home screen and tools for the XGIMI RS 30 Ultra Max. Everything it changes is reversible under Setup & undo." +
                     (if (Project.SOURCE_URL.isNotEmpty()) "\n\nSource: ${Project.SOURCE_URL}" else ""))
                 .setPositiveButton("OK", null).show()
         }
-        toggle(k, "Diagnostics", "Keeps small trace files for bug reports (Android/data/app.lanterna/files). Off normally.", Diagnostics.on.also { Diagnostics.load(c) }) { Diagnostics.set(c, it) }
         row(k, "Credits & notices", "TMDB, speech model, libraries", chevron()) {
             L.Builder(c).setTitle("Credits").setMessage(Project.CREDITS).setPositiveButton("OK", null).show()
         }
@@ -2789,52 +3057,76 @@ class LauncherSettingsActivity : Activity() {
             if (Project.UPI_ID.isNotEmpty()) qr("UPI (India)", "upi://pay?pa=${Project.UPI_ID}&pn=Lanterna&cu=INR")
             L.Builder(c).setTitle("Support Lanterna").setView(box).setPositiveButton("Close", null).show()
         }
+
+        val a = card()
+        caption(a, "Advanced")
+        row(a, "Projector's system language", "Opens XGIMI's hidden Chinese / English switch · Lanterna's own language is under Home screen", chevron()) {
+            startActivity(Intent(c, LanguageActivity::class.java))
+        }
+        installUpdatesRow(a)
+        row(a, "Help support your model", "Collect what's needed to support another XGIMI model", chevron()) { startActivity(Intent(c, ModelInfoActivity::class.java)) }
+        Diagnostics.load(c)
+        toggle(a, "Diagnostics", "Keeps small trace files for bug reports (Android/data/app.lanterna/files). Off normally.", Diagnostics.on) { Diagnostics.set(c, it) }
+
+        val d = card()
+        caption(d, "ADB (for a computer)")
+        adbRows(d)
     }
 
+    /** Setup & undo, lower half: backups and putting XGIMI's own choices back. Every undo asks first. */
     private fun restoreSection() {
         val c = this
         val b = card()
-        row(b, "Back up settings", "Keys, Trakt sign-in, button mappings, Home layout, pins. Saved to Download/Lanterna.", chevron()) {
+        caption(b, "Back up")
+        row(b, "Back up settings", "Keys, Trakt sign-in, button changes, Home layout, pins. Saved to Download/Lanterna.", chevron()) {
             Thread { val m = runCatching { "Saved to " + Backup.save(c) }.getOrElse { "Backup failed: ${it.message}" }; runOnUiThread { Ui.toast(c, m) } }.start()
         }
-        divider(b)
         val last = Backup.local(c)
         row(b, "Restore settings", last?.let { "Last backup: " + Backup.describe(it) } ?: "Finds your newest backup in Download/Lanterna, also after a reinstall.", chevron()) {
             Ui.toast(c, "Looking for a backup…")
             Thread {
-                val o = Backup.find(c)
+                val o = runCatching { Backup.find(c) }.getOrNull()
                 runOnUiThread {
+                    if (isFinishing) return@runOnUiThread
                     if (o == null) { Ui.toast(c, "No backup found in Download/Lanterna. You can also restore from the phone remote."); return@runOnUiThread }
                     L.Builder(c).setTitle("Restore settings?").setMessage("Restores ${Backup.describe(o)}. Settings not in the backup stay as they are.")
-                        .setPositiveButton("Restore") { _, _ -> Ui.toast(c, "Restored ${Backup.restore(c, o)} settings"); rebuildKeep() }
-                        .setNegativeButton("Cancel", null).show()
+                        .setPositiveButton("Restore") { _, _ ->
+                            Ui.toast(c, runCatching { "Restored ${Backup.restore(c, o)} settings" }.getOrElse { "That file isn't a Lanterna backup" }); rebuildKeep()
+                        }.setNegativeButton("Cancel", null).show()
                 }
             }.start()
         }
+
         val k = card()
+        caption(k, "Put XGIMI's choices back", "Each one asks before it changes anything.")
         row(k, "Default home app", if (Setup.isHome(c)) "Lanterna" else HomeRole.currentHome(c),
             pillButton("Choose") { chooseHome() }, onClick = null)
         val remap = A11y.isEnabled(c)
-        row(k, "Key service (remapper, voice button, sleep)", if (remap) "On" else "Off",
-            if (remap) pillButton("Turn off") { Ui.toast(c, A11y.setEnabled(c, false) ?: "Key service off"); rebuildKeep() } else null, onClick = null)
-        row(k, "Time zone", "${Clock.zoneId(c)} · XGIMI default: Asia/Shanghai, automatic",
-            if (Clock.zoneId(c) != "Asia/Shanghai") pillButton("Restore China") { Ui.toast(c, Clock.restoreChina(c) ?: "Time zone restored"); rebuildKeep() } else null, onClick = null)
-        row(k, "System language", "${Locales.current().toLanguageTags()} · saved original: ${Locales.original(c) ?: "unchanged"}",
-            pillButton("Chinese") { Ui.toast(c, Revert.systemLanguageChinese(c) ?: "Set to Chinese — reboot to apply fully"); rebuildKeep() }, onClick = null)
-        val adbOn = AdbState.enabled(c)
-        row(k, "ADB (network debugging)", if (adbOn) "On — reachable on your Wi-Fi" else "Off",
-            if (adbOn) pillButton("Turn off") { Ui.toast(c, AdbState.disable(c) ?: "ADB turned off"); rebuildKeep() } else null, onClick = null)
+        row(k, "Key service", (if (remap) "On" else "Off") + " · runs changed remote buttons, the voice button, the quick panel button and the phone remote",
+            if (remap) pillButton("Turn off") {
+                L.Builder(c).setTitle("Turn the key service off?")
+                    .setMessage("Changed remote buttons, the voice button, the quick panel button and the phone remote stop working until you turn it back on.")
+                    .setPositiveButton("Turn off") { _, _ -> Ui.toast(c, A11y.setEnabled(c, false) ?: "Key service off"); rebuildKeep() }
+                    .setNegativeButton("Cancel", null).show()
+            } else pillButton("Turn on") { Ui.toast(c, A11y.setEnabled(c, true) ?: "Key service on"); rebuildKeep() }, onClick = null)
+        val china = Clock.zoneId(c) == "Asia/Shanghai"
+        row(k, "Time zone", Clock.zoneId(c) + if (china) " · XGIMI's default" else " · XGIMI's default is China time (Asia/Shanghai, automatic)",
+            if (!china) pillButton("Back to China time") {
+                L.Builder(c).setTitle("Back to China time?").setMessage("The clock switches to Asia/Shanghai with automatic time zone, as XGIMI ships it.")
+                    .setPositiveButton("Change") { _, _ -> Ui.toast(c, Clock.restoreChina(c) ?: "Time zone restored"); rebuildKeep() }
+                    .setNegativeButton("Cancel", null).show()
+            } else null, onClick = null)
+        val tag = Locales.current().toLanguageTags()
+        val zh = tag.startsWith("zh")
+        row(k, "Projector's system language", if (zh) "Chinese · XGIMI's default. Lanterna shows English inside each app instead"
+                else "$tag · XGIMI's default is Chinese",
+            if (!zh) pillButton("Back to Chinese") {
+                L.Builder(c).setTitle("Projector language back to Chinese?").setMessage("XGIMI's own menus switch to Chinese after a restart.")
+                    .setPositiveButton("Change") { _, _ -> Ui.toast(c, Revert.systemLanguageChinese(c) ?: "Set to Chinese — restart to apply fully"); rebuildKeep() }
+                    .setNegativeButton("Cancel", null).show()
+            } else null, onClick = null)
         row(k, "XGIMI apps", if (Setup.isDisabled(c, Setup.BAIDU)) "Baidu voice is switched off — turn it back on from a computer: adb shell pm enable com.xgimi.duertts"
             else "All on. Lanterna never switches XGIMI apps off (one is needed at start-up).", null, onClick = null)
-    }
-
-    private fun restoreXgimi() {
-        L.Builder(this).setTitle("Restore XGIMI launcher?")
-            .setMessage("Hands the Home button back to XGIMI's default (Chinese) launcher. Lanterna stays installed; you can switch back here anytime.")
-            .setPositiveButton("Restore XGIMI") { _, _ ->
-                val home = Setup.STEPS.first { it.id == "home" }
-                runSteps(listOf(home), undo = true) // pm enable com.xgimi.home + set it as Home
-            }.setNegativeButton("Cancel", null).show()
     }
 
     /** Pick the default Home app (or let Android ask on the next Home press). */

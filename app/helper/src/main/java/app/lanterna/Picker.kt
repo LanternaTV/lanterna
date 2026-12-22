@@ -283,9 +283,16 @@ class PickActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
-        if (e.action == KeyEvent.ACTION_UP && e.keyCode in listOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MENU)) { load(); return true }
+        // Both halves of the press are ours: a lone key-down used to reach the paused player behind and start it.
+        if (e.keyCode in listOf(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MENU)) {
+            if (e.action == KeyEvent.ACTION_UP) load()
+            return true
+        }
         return super.dispatchKeyEvent(e)
     }
+
+    /** A pick is on its way: more presses wait for it (two at once gave six cards or a false "nothing found"). */
+    private var loading = false
 
     private fun text(s: String, sp: Float, color: Int, bold: Boolean = false) = TextView(this).apply {
         text = s; setTextColor(color); setTextSize(TypedValue.COMPLEX_UNIT_PX, sp * u)
@@ -293,17 +300,27 @@ class PickActivity : Activity() {
     }
 
     private fun load() {
+        if (loading) return
+        loading = true
+        // "Three more" keeps you in the same column.
+        val col = (0 until row.childCount).indexOfFirst { row.getChildAt(it).hasFocus() }.coerceAtLeast(0)
         row.removeAllViews()
         status.text = "Picking " + (request.ifBlank { "something good" }.let { "“$it”" }) + "…"
         val app = applicationContext
+        val avoid = shown.toSet()
         Discover.io.execute {
-            val (picks, understood) = runCatching { Picker.pick(app, request, shown) }.getOrDefault(emptyList<Picker.Pick>() to "")
+            val (picks, understood) = runCatching { Picker.pick(app, request, avoid) }.getOrDefault(emptyList<Picker.Pick>() to "")
             main.post {
+                loading = false
                 if (isFinishing) return@post
-                if (picks.isEmpty()) { status.text = if (request.isNotBlank()) "Nothing on TMDB matched “$request”. Try other words." else "Couldn't find anything. Check the internet, or the TMDB key in Settings."; return@post }
+                if (picks.isEmpty()) {
+                    status.text = if (request.isNotBlank()) "Nothing on TMDB matched “$request”. Try other words." else "Couldn't find anything. Check the internet, or the TMDB key in Settings."
+                    row.addView(Ui.pill(this, "Try again", null) { load() }); row.getChildAt(0)?.requestFocus()
+                    return@post
+                }
                 status.text = request.ifBlank { "Something good to watch" }.replaceFirstChar { it.uppercase() } + (if (understood.isNotBlank()) "   ·   $understood" else "")
                 picks.forEach { shown += "${it.item.type}:${it.item.tmdb}"; row.addView(card(it)) }
-                row.getChildAt(0)?.requestFocus()
+                (row.getChildAt(minOf(col, row.childCount - 1)) ?: row.getChildAt(0))?.requestFocus()
             }
         }
     }

@@ -182,7 +182,8 @@ object Rules {
         val p = Store.prefs(c)
         if (p.getBoolean("rules_seed_app_keys", false)) return
         val have = load(c)
-        val add = listOf(2119 to ("org.smarttube.stable" to "App: SmartTube"), 2126 to ("com.nuvio.tv" to "App: Nuvio"))
+        // Only on a remote Lanterna knows: on another model these codes may be other buttons, or not exist.
+        val add = (Remotes.current()?.appButtons ?: emptyList())
             .filter { (code, _) -> code !in have }
             .map { (code, app) -> KeyRule(code, Action("app", app.first, app.second), null) }
         if (add.isNotEmpty()) save(c, have.values + add)
@@ -214,6 +215,33 @@ object Rules {
         p.edit().putBoolean("rules_seed_picture_long", true).apply()
     }
     fun remove(c: Context, keyCode: Int) = save(c, load(c).values.filter { it.keyCode != keyCode })
+
+    // One-step undo for the Remote buttons screen: call remember() just before a change.
+    private const val UNDO = "key_rules_undo"
+    fun remember(c: Context) { Store.prefs(c).edit().putString(UNDO, Store.prefs(c).getString(KEY, "[]")).apply() }
+    fun canUndo(c: Context) = Store.prefs(c).contains(UNDO)
+    fun undo(c: Context) {
+        val prev = Store.prefs(c).getString(UNDO, null) ?: return
+        Store.prefs(c).edit().putString(KEY, prev).remove(UNDO).apply()
+        KeyRemapService.instance?.reload()
+    }
+
+    /**
+     * Lanterna's out-of-the-box button changes for this projector's remote: its app buttons (known remotes only) and
+     * the Shortcut button → Quick panel, hold → Brightness or Iris (if the remote has a Shortcut button).
+     */
+    fun defaults(c: Context): List<KeyRule> {
+        val apps = (Remotes.current()?.appButtons ?: emptyList()).map { (code, app) -> KeyRule(code, Action("app", app.first, app.second), null) }
+        val sc = shortcutKeyCode().takeIf { it > 0 }?.let {
+            listOf(KeyRule(it, Action("shortcut", "quick_panel", "Shortcut: Quick panel"), Action("shortcut", "brightness_iris", "Shortcut: Brightness or Iris")))
+        } ?: emptyList()
+        return apps + sc
+    }
+
+    fun resetToDefaults(c: Context) {
+        save(c, defaults(c))
+        Store.prefs(c).edit().putBoolean("rules_seed_app_keys", true).putBoolean("rules_seed_shortcut_key", true).putBoolean("rules_seed_picture_long", true).apply()
+    }
 }
 
 // ---------------------------------------------------------------- installed apps
@@ -278,6 +306,9 @@ class Shortcut(val id: String, val label: String, val icon: String, private val 
     }
 
     fun available(c: Context) = resolve(c) != null
+
+    /** Opens one of XGIMI's pop-up windows (SettingService) over the screen, rather than an app or page of its own. */
+    fun isPopup(c: Context) = resolve(c)?.first?.let { kind(it) == "service" } == true
 
     /** Returns an error message or null. */
     fun launch(c: Context): String? {

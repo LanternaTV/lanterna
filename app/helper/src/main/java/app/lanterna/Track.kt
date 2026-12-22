@@ -609,7 +609,7 @@ class TraktSearchActivity : Activity() {
         }
     }
 
-    private fun showWatchlist() {
+    private fun showWatchlist(keep: String? = null) {
         query = ""
         val app = applicationContext
         if (!Discover.traktSignedIn(app)) { setStatus("Sign in to Trakt to keep a watchlist"); fill(emptyList()); return }
@@ -620,19 +620,21 @@ class TraktSearchActivity : Activity() {
                 if (isFinishing || query.isNotEmpty()) return@post
                 loaded = true
                 setStatus(if (wl.isEmpty()) "Your watchlist is empty · search to add" else "Your watchlist · ${wl.size}")
-                fill(wl)
+                fill(wl, keep)
             }
         }
     }
 
-    private fun fill(items: List<Discover.Item>) {
+    /** [keep]: the card that had focus before the redraw (a title opened from the watchlist): it gets it back. */
+    private fun fill(items: List<Discover.Item>, keep: String? = null) {
         val c = this
+        val keepAt = keep?.let { k -> (0 until grid.childCount).flatMap { r -> (grid.getChildAt(r) as ViewGroup).let { row -> (0 until row.childCount).map { row.getChildAt(it) } } }.indexOfFirst { it.tag == k } } ?: -1
         grid.removeAllViews()
         val inner = if (metro) resources.displayMetrics.widthPixels - dp(128) else dp(W) - 2 * dp(26)
         val cellW = inner / COLS - dp(10)
         val posterW = cellW - dp(10)
         items.chunked(COLS).forEachIndexed { r, chunk ->
-            val row = LinearLayout(c).apply { clipChildren = false; clipToPadding = false }
+            val row = StayRow(c).apply { clipChildren = false; clipToPadding = false } // ◀ ▶ never jump to another row
             chunk.forEachIndexed { i, it ->
                 val card = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
                 val img = ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
@@ -643,13 +645,18 @@ class TraktSearchActivity : Activity() {
                     LinearLayout.LayoutParams(posterW, ViewGroup.LayoutParams.WRAP_CONTENT))
                 card.addView(Ui.text(c, listOf(it.year, if (it.type == "movie") "Movie" else "Show").filter { s -> s.isNotBlank() }.joinToString(" · "), 11f, GlassSheet.VALUE)
                     .apply { setPadding(dp(2), dp(1), 0, 0) })
-                row.addView(Ui.focusFrame(c, card, 12, scale = 1.06f, id = "t$r:$i", ringColor = Color.WHITE, ringDp = 2,
+                row.addView(Ui.focusFrame(c, card, 12, scale = 1.06f, id = "t:${it.navKey()}", ringColor = Color.WHITE, ringDp = 2,
                     onLong = { Discover.open(this, it) }) { Track.open(c, it) },
                     LinearLayout.LayoutParams(cellW, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8); rightMargin = dp(10) })
             }
             grid.addView(row)
         }
         if (metro) Metro.feather(c, (0 until grid.childCount).map { grid.getChildAt(it) }, dp(40).toFloat(), step = 40)
+        if (keep != null) grid.post {
+            val cards = (0 until grid.childCount).flatMap { r -> (grid.getChildAt(r) as ViewGroup).let { row -> (0 until row.childCount).map { row.getChildAt(it) } } }
+            // Same title, else the card now in its place (it was removed from the watchlist), else stay where Android put it.
+            (cards.firstOrNull { it.tag == keep } ?: cards.getOrNull(minOf(keepAt, cards.size - 1).coerceAtLeast(0)).takeIf { keepAt >= 0 })?.requestFocus()
+        }
     }
 
     private val dictate: (String) -> Unit = { words ->
@@ -662,7 +669,8 @@ class TraktSearchActivity : Activity() {
     override fun onResume() {
         super.onResume()
         Voice.dictation = dictate // voice button and phone mic type into the search box while this sheet is on top
-        if (query.isEmpty() && loaded) showWatchlist() // reflect watchlist changes made in the title sheet
+        // Reflect watchlist changes made in the title sheet, keeping the card you opened in focus.
+        if (query.isEmpty() && loaded) showWatchlist(currentFocus?.tag as? String)
     }
 
     override fun onPause() {

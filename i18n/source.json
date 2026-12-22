@@ -1,215 +1,243 @@
 [
  {
   "en": "service.adb.tcp.port={0} ->",
-  "from": "AdbActivity.kt:36"
+  "from": "AdbActivity.kt:47"
  },
  {
   "en": "persist.adb.tcp.port={0} ->",
-  "from": "AdbActivity.kt:37"
+  "from": "AdbActivity.kt:48"
  },
  {
   "en": "adb_enabled 0 ->",
-  "from": "AdbActivity.kt:39"
+  "from": "AdbActivity.kt:50"
  },
  {
   "en": "adb_enabled 1 ->",
-  "from": "AdbActivity.kt:41"
+  "from": "AdbActivity.kt:52"
  },
  {
   "en": "adb_wifi_enabled 1 ->",
-  "from": "AdbActivity.kt:42"
+  "from": "AdbActivity.kt:53"
  },
  {
   "en": "ctl.restart adbd ->",
-  "from": "AdbActivity.kt:45"
+  "from": "AdbActivity.kt:56"
  },
  {
   "en": "before: adb_enabled = {0}",
-  "from": "AdbActivity.kt:55"
- },
- {
-  "en": "1) Settings.Global.putInt ->",
-  "from": "AdbActivity.kt:57"
- },
- {
-  "en": "no exception",
-  "from": "AdbActivity.kt:58"
- },
- {
-  "en": "2) settings put ->",
-  "from": "AdbActivity.kt:61"
- },
- {
-  "en": "(no output)",
-  "from": "AdbActivity.kt:61"
- },
- {
-  "en": "3) cmd settings put ->",
-  "from": "AdbActivity.kt:63"
- },
- {
-  "en": "after: adb_enabled = {0}",
-  "from": "AdbActivity.kt:64"
- },
- {
-  "en": "-- enable sequence --",
   "from": "AdbActivity.kt:66"
  },
  {
-  "en": "port 5555 listening = {0}",
+  "en": "1) Settings.Global.putInt ->",
   "from": "AdbActivity.kt:68"
  },
  {
-  "en": "adb_enabled still not 1 -> no app can enable adb here.",
-  "from": "AdbActivity.kt:70"
+  "en": "no exception",
+  "from": "AdbActivity.kt:69"
  },
  {
-  "en": "persist.sys.usb.config -> mtp -> {0}\nsys.usb.config -> mtp -> {1}\nctl.stop adbd -> {2}",
+  "en": "2) settings put ->",
+  "from": "AdbActivity.kt:72"
+ },
+ {
+  "en": "(no output)",
+  "from": "AdbActivity.kt:72"
+ },
+ {
+  "en": "3) cmd settings put ->",
+  "from": "AdbActivity.kt:74"
+ },
+ {
+  "en": "after: adb_enabled = {0}",
+  "from": "AdbActivity.kt:75"
+ },
+ {
+  "en": "-- enable sequence --",
+  "from": "AdbActivity.kt:77"
+ },
+ {
+  "en": "port 5555 listening = {0}",
   "from": "AdbActivity.kt:79"
  },
  {
-  "en": "init.svc.adbd      = {0}   (running? stopped?)",
-  "from": "AdbActivity.kt:85"
+  "en": "adb_enabled still not 1 -> no app can enable adb here.",
+  "from": "AdbActivity.kt:81"
  },
  {
-  "en": "service.adb.tcp.port = {0}",
-  "from": "AdbActivity.kt:86"
- },
- {
-  "en": "persist.adb.tcp.port = {0}",
-  "from": "AdbActivity.kt:87"
- },
- {
-  "en": "sys.usb.config     = {0}",
-  "from": "AdbActivity.kt:88"
- },
- {
-  "en": "persist.sys.usb.config = {0}",
-  "from": "AdbActivity.kt:89"
- },
- {
-  "en": "sys.usb.state      = {0}",
+  "en": "persist.sys.usb.config -> mtp -> {0}\nsys.usb.config -> mtp -> {1}\nctl.stop adbd -> {2}",
   "from": "AdbActivity.kt:90"
  },
  {
+  "en": "init.svc.adbd      = {0}   (running? stopped?)",
+  "from": "AdbActivity.kt:96"
+ },
+ {
+  "en": "service.adb.tcp.port = {0}",
+  "from": "AdbActivity.kt:97"
+ },
+ {
+  "en": "persist.adb.tcp.port = {0}",
+  "from": "AdbActivity.kt:98"
+ },
+ {
+  "en": "sys.usb.config     = {0}",
+  "from": "AdbActivity.kt:99"
+ },
+ {
+  "en": "persist.sys.usb.config = {0}",
+  "from": "AdbActivity.kt:100"
+ },
+ {
+  "en": "sys.usb.state      = {0}",
+  "from": "AdbActivity.kt:101"
+ },
+ {
   "en": "ro.adb.secure      = {0}",
-  "from": "AdbActivity.kt:91"
+  "from": "AdbActivity.kt:102"
  },
  {
   "en": "ro.secure          = {0}",
-  "from": "AdbActivity.kt:92"
+  "from": "AdbActivity.kt:103"
  },
  {
   "en": "global adb_enabled = {0}   (0 = framework keeps adb off)",
-  "from": "AdbActivity.kt:94"
- },
- {
-  "en": "saved: {0}",
   "from": "AdbActivity.kt:105"
  },
  {
+  "en": "saved: {0}",
+  "from": "AdbActivity.kt:116"
+ },
+ {
   "en": "unknown — check Settings → Network",
-  "from": "AdbActivity.kt:126"
+  "from": "AdbActivity.kt:137"
  },
  {
-  "en": "Turn on ADB (for setup)",
-  "from": "AdbActivity.kt:141"
+  "en": "Failed",
+  "from": "AdbActivity.kt:167"
  },
  {
-  "en": "A computer needs this on once, to grant this app two permissions (change language, enable the key remapper).",
-  "from": "AdbActivity.kt:142"
- },
- {
-  "en": "Status",
-  "from": "AdbActivity.kt:144"
- },
- {
-  "en": "Network ADB: {0}",
-  "from": "AdbActivity.kt:146"
- },
- {
-  "en": "This projector's IP: {0}",
-  "from": "AdbActivity.kt:147"
- },
- {
-  "en": "On a computer:  adb connect {0}:{1}",
-  "from": "AdbActivity.kt:148"
- },
- {
-  "en": "Controls",
-  "from": "AdbActivity.kt:150"
- },
- {
-  "en": "Restart ADB",
-  "from": "AdbActivity.kt:151"
- },
- {
-  "en": "Turn ADB on (full, waits ~20s)",
-  "from": "AdbActivity.kt:151"
- },
- {
-  "en": "Turning ADB on… (up to 20 s)",
-  "from": "AdbActivity.kt:153"
- },
- {
-  "en": "ADB start attempt @ {0}\n{1}\nlistening={2}",
-  "from": "AdbActivity.kt:158"
- },
- {
-  "en": "ADB still not listening. Diagnostics saved to USB — bring the stick back.\n\n{0}",
-  "from": "AdbActivity.kt:163"
- },
- {
-  "en": "ADB is on. Port {0} is listening.",
-  "from": "AdbActivity.kt:164"
- },
- {
-  "en": "Diag also saved to USB.",
-  "from": "AdbActivity.kt:164"
- },
- {
-  "en": "Turn ADB off now",
-  "from": "AdbActivity.kt:169"
- },
- {
-  "en": "Show diagnostics",
-  "from": "AdbActivity.kt:170"
- },
- {
-  "en": "Diagnostics saved to USB (adb-diag.txt).",
-  "from": "AdbActivity.kt:173"
- },
- {
-  "en": "TEST: can an app enable adb? (the real question)",
-  "from": "AdbActivity.kt:176"
- },
- {
-  "en": "adb_enabled write test @ {0}",
+  "en": "ADB for a computer",
   "from": "AdbActivity.kt:177"
  },
  {
-  "en": "Test done — saved to USB (adb-diag.txt).",
-  "from": "AdbActivity.kt:179"
+  "en": "Network ADB lets a computer on your Wi-Fi control the projector — for set-up and troubleshooting. Most people never need it.",
+  "from": "AdbActivity.kt:178"
  },
  {
-  "en": "Diagnostics",
+  "en": "Status",
+  "from": "AdbActivity.kt:180"
+ },
+ {
+  "en": "Network ADB:",
   "from": "AdbActivity.kt:182"
  },
  {
-  "en": "Safety",
-  "from": "AdbActivity.kt:184"
+  "en": "checking…",
+  "from": "AdbActivity.kt:182"
  },
  {
-  "en": "• ADB stays on, even after a restart, until you turn it off here. It has no password on this projector, so turn it off when you are done.",
+  "en": "ON (port {0})",
+  "from": "AdbActivity.kt:182"
+ },
+ {
+  "en": "On a computer:  adb connect {0}:{1}",
+  "from": "AdbActivity.kt:183"
+ },
+ {
+  "en": "Controls",
   "from": "AdbActivity.kt:185"
  },
  {
-  "en": "• While ADB is on, any device on your Wi-Fi can connect without a prompt. Use a trusted network; turn it off when done.",
+  "en": "Turn ADB on (takes up to 20 s)",
   "from": "AdbActivity.kt:186"
  },
  {
+  "en": "Turning ADB on… (up to 20 s)",
+  "from": "AdbActivity.kt:188"
+ },
+ {
+  "en": "ADB start attempt @ {0}\n{1}\nlistening={2}",
+  "from": "AdbActivity.kt:191"
+ },
+ {
+  "en": "ADB still isn't on. Details are under Diagnostics below.",
+  "from": "AdbActivity.kt:194"
+ },
+ {
+  "en": "ADB is on. Port {0}.",
+  "from": "AdbActivity.kt:194"
+ },
+ {
+  "en": "Turn ADB off now",
+  "from": "AdbActivity.kt:197"
+ },
+ {
+  "en": "Turn ADB off?",
+  "from": "AdbActivity.kt:198"
+ },
+ {
+  "en": "A computer connected over the network loses its connection.",
+  "from": "AdbActivity.kt:198"
+ },
+ {
+  "en": "Turn off",
+  "from": "AdbActivity.kt:199"
+ },
+ {
+  "en": "Turning ADB off…",
+  "from": "AdbActivity.kt:199"
+ },
+ {
+  "en": "Cancel",
+  "from": "AdbActivity.kt:200"
+ },
+ {
+  "en": "Show diagnostics",
+  "from": "AdbActivity.kt:202"
+ },
+ {
+  "en": "Reading…",
+  "from": "AdbActivity.kt:204"
+ },
+ {
+  "en": "Diagnostics below (also saved as adb-diag.txt).",
+  "from": "AdbActivity.kt:204"
+ },
+ {
+  "en": "Check whether apps can turn ADB on (advanced)",
+  "from": "AdbActivity.kt:206"
+ },
+ {
+  "en": "Checking… (up to 20 s)",
+  "from": "AdbActivity.kt:208"
+ },
+ {
+  "en": "adb_enabled write test @ {0}",
+  "from": "AdbActivity.kt:209"
+ },
+ {
+  "en": "Check done — details below.",
+  "from": "AdbActivity.kt:211"
+ },
+ {
+  "en": "Diagnostics",
+  "from": "AdbActivity.kt:214"
+ },
+ {
+  "en": "Safety",
+  "from": "AdbActivity.kt:216"
+ },
+ {
+  "en": "• ADB stays on, even after a restart, until you turn it off here. It has no password on this projector, so turn it off when you are done.",
+  "from": "AdbActivity.kt:217"
+ },
+ {
+  "en": "• While ADB is on, any device on your Wi-Fi can connect without a prompt. Use a trusted network.",
+  "from": "AdbActivity.kt:218"
+ },
+ {
   "en": "• This only toggles a service; it writes nothing to the system and can't brick the projector.",
-  "from": "AdbActivity.kt:187"
+  "from": "AdbActivity.kt:219"
  },
  {
   "en": "Baidu voice switched off after start-up",
@@ -341,52 +369,52 @@
   "from": "AppStore.kt:42"
  },
  {
-  "en": "Lanterna",
-  "from": "AppStore.kt:56"
- },
- {
-  "en": "Download failed ({0})",
-  "from": "AppStore.kt:97"
- },
- {
-  "en": "Download wasn't secure",
-  "from": "AppStore.kt:98"
+  "en": "Accept",
+  "from": "AppStore.kt:62"
  },
  {
   "en": "File is unexpectedly large",
-  "from": "AppStore.kt:107"
+  "from": "AppStore.kt:127"
  },
  {
   "en": "The download didn't match GitHub's checksum",
-  "from": "AppStore.kt:112"
+  "from": "AppStore.kt:132"
  },
  {
   "en": "That file isn't an app",
-  "from": "AppStore.kt:121"
+  "from": "AppStore.kt:141"
  },
  {
   "en": "That file is a different app ({0})",
-  "from": "AppStore.kt:122"
+  "from": "AppStore.kt:142"
  },
  {
   "en": "It isn't signed by {0}'s developer, so it wasn't installed",
-  "from": "AppStore.kt:126"
+  "from": "AppStore.kt:147"
+ },
+ {
+  "en": "That file is for another kind of processor ({0}); this projector needs {1}",
+  "from": "AppStore.kt:155"
  },
  {
   "en": "Installed",
-  "from": "AppStore.kt:153"
+  "from": "AppStore.kt:202"
  },
  {
   "en": "Install cancelled",
-  "from": "AppStore.kt:154"
+  "from": "AppStore.kt:203"
  },
  {
   "en": "Couldn't install:",
-  "from": "AppStore.kt:155"
+  "from": "AppStore.kt:204"
  },
  {
   "en": "unknown error",
-  "from": "AppStore.kt:155"
+  "from": "AppStore.kt:204"
+ },
+ {
+  "en": "Lanterna",
+  "from": "Backup.kt:48"
  },
  {
   "en": "no uri",
@@ -431,10 +459,6 @@
  {
   "en": "Couldn't uninstall: {0}",
   "from": "Backup.kt:168"
- },
- {
-  "en": "Cancel",
-  "from": "Backup.kt:172"
  },
  {
   "en": ": allow",
@@ -721,56 +745,48 @@
   "from": "Core.kt:137"
  },
  {
-  "en": "App: SmartTube",
-  "from": "Core.kt:185"
- },
- {
-  "en": "App: Nuvio",
-  "from": "Core.kt:185"
- },
- {
   "en": "Shortcut: Quick panel",
-  "from": "Core.kt:203"
+  "from": "Core.kt:204"
  },
  {
   "en": "Shortcut: Brightness or Iris",
-  "from": "Core.kt:213"
+  "from": "Core.kt:214"
  },
  {
   "en": "Not available on this device",
-  "from": "Core.kt:284"
+  "from": "Core.kt:315"
  },
  {
   "en": "Permission CHANGE_CONFIGURATION not granted. Run the guided setup (Settings → Setup & repair).",
-  "from": "Core.kt:327"
+  "from": "Core.kt:358"
  },
  {
   "en": "LocalePicker: {0}",
-  "from": "Core.kt:337"
+  "from": "Core.kt:368"
  },
  {
   "en": "ActivityManager: {0}",
-  "from": "Core.kt:348"
+  "from": "Core.kt:379"
  },
  {
   "en": "No original language saved (nothing was changed by this app).",
-  "from": "Core.kt:354"
- },
- {
-  "en": "Permission WRITE_SECURE_SETTINGS not granted. Run the guided setup (Settings → Setup & repair).",
   "from": "Core.kt:385"
  },
  {
+  "en": "Permission WRITE_SECURE_SETTINGS not granted. Run the guided setup (Settings → Setup & repair).",
+  "from": "Core.kt:416"
+ },
+ {
   "en": "chooser (none set)",
-  "from": "Core.kt:472"
+  "from": "Core.kt:503"
  },
  {
   "en": "XGIMI home (GMUI)",
-  "from": "Core.kt:494"
+  "from": "Core.kt:525"
  },
  {
   "en": "XGIMI framework home (fallback)",
-  "from": "Core.kt:495"
+  "from": "Core.kt:526"
  },
  {
   "en": "not set",
@@ -1258,15 +1274,71 @@
  },
  {
   "en": "{0} KEY {1} action={2} repeat={3} device={4} source=0x{5} flags=0x{6} front={7}",
-  "from": "KeyRemapService.kt:91"
- },
- {
-  "en": "{0} code={1} action={2} repeat={3} lag={4}ms",
   "from": "KeyRemapService.kt:98"
  },
  {
+  "en": "{0} code={1} action={2} repeat={3} lag={4}ms",
+  "from": "KeyRemapService.kt:105"
+ },
+ {
   "en": "FAIL selftest crashed: {0}",
-  "from": "KeyRemapService.kt:136"
+  "from": "KeyRemapService.kt:143"
+ },
+ {
+  "en": "doh github.com ->",
+  "from": "KeyRemapService.kt:152"
+ },
+ {
+  "en": "FAIL doh resolve: {0}",
+  "from": "KeyRemapService.kt:152"
+ },
+ {
+  "en": "doh api.github.com: HTTP {0}, {1} bytes",
+  "from": "KeyRemapService.kt:153"
+ },
+ {
+  "en": "FAIL doh api: {0}",
+  "from": "KeyRemapService.kt:153"
+ },
+ {
+  "en": "{0} {1} tokens.txt {2}: HTTP {3}, {4} bytes, final host {5}",
+  "from": "KeyRemapService.kt:157"
+ },
+ {
+  "en": "FAIL {0} {1}: {2} ({3})",
+  "from": "KeyRemapService.kt:158"
+ },
+ {
+  "en": "storage found:",
+  "from": "KeyRemapService.kt:161"
+ },
+ {
+  "en": "{0} copy from storage: {1} bytes",
+  "from": "KeyRemapService.kt:164"
+ },
+ {
+  "en": "apps found:",
+  "from": "KeyRemapService.kt:166"
+ },
+ {
+  "en": "FAIL storage: {0}",
+  "from": "KeyRemapService.kt:167"
+ },
+ {
+  "en": "nettest started: files/nettest.log",
+  "from": "KeyRemapService.kt:170"
+ },
+ {
+  "en": "FAIL can't read {0}",
+  "from": "KeyRemapService.kt:176"
+ },
+ {
+  "en": "(no picture written)",
+  "from": "KeyRemapService.kt:179"
+ },
+ {
+  "en": "FAIL maskpage: {0}",
+  "from": "KeyRemapService.kt:180"
  },
  {
   "en": "Lantern",
@@ -1298,1867 +1370,2079 @@
  },
  {
   "en": "Cinema",
-  "from": "Launcher.kt:316"
+  "from": "Launcher.kt:356"
  },
  {
   "en": "Posters",
-  "from": "Launcher.kt:316"
+  "from": "Launcher.kt:356"
  },
  {
   "en": "Minimal",
-  "from": "Launcher.kt:317"
+  "from": "Launcher.kt:357"
  },
  {
   "en": "Metro",
-  "from": "Launcher.kt:317"
+  "from": "Launcher.kt:357"
  },
  {
   "en": "Classic",
-  "from": "Launcher.kt:317"
+  "from": "Launcher.kt:357"
  },
  {
   "en": "Test",
-  "from": "Launcher.kt:414"
+  "from": "Launcher.kt:458"
  },
  {
   "en": "Cinema layout had a problem — showing Classic",
-  "from": "Launcher.kt:528"
+  "from": "Launcher.kt:577"
  },
  {
   "en": "Classic failed",
-  "from": "Launcher.kt:528"
+  "from": "Launcher.kt:577"
  },
  {
   "en": "Home couldn't draw. These still work:",
-  "from": "Launcher.kt:537"
+  "from": "Launcher.kt:586"
  },
  {
   "en": "Open XGIMI home",
-  "from": "Launcher.kt:540"
+  "from": "Launcher.kt:589"
  },
  {
   "en": "All apps",
-  "from": "Launcher.kt:541"
+  "from": "Launcher.kt:590"
  },
  {
   "en": "Lanterna settings",
-  "from": "Launcher.kt:542"
+  "from": "Launcher.kt:591"
  },
  {
   "en": "Try again",
-  "from": "Launcher.kt:543"
+  "from": "Launcher.kt:592"
  },
  {
   "en": "Your apps",
-  "from": "Launcher.kt:593"
+  "from": "Launcher.kt:642"
  },
  {
   "en": "load queued",
-  "from": "Launcher.kt:616"
+  "from": "Launcher.kt:665"
  },
  {
   "en": "{0} failed: {1}",
-  "from": "Launcher.kt:621"
+  "from": "Launcher.kt:670"
  },
  {
   "en": "{0} timed out",
-  "from": "Launcher.kt:624"
+  "from": "Launcher.kt:673"
  },
  {
   "en": "{0}: {1} in {2} ms",
-  "from": "Launcher.kt:625"
+  "from": "Launcher.kt:674"
  },
  {
   "en": "local movies",
-  "from": "Launcher.kt:629"
+  "from": "Launcher.kt:678"
  },
  {
   "en": "local shows",
-  "from": "Launcher.kt:630"
+  "from": "Launcher.kt:679"
  },
  {
   "en": "trending movies",
-  "from": "Launcher.kt:631"
+  "from": "Launcher.kt:680"
  },
  {
   "en": "trending shows",
-  "from": "Launcher.kt:632"
+  "from": "Launcher.kt:681"
  },
  {
   "en": "Continue watching",
-  "from": "Launcher.kt:635"
+  "from": "Launcher.kt:684"
  },
  {
   "en": "continue order:",
-  "from": "Launcher.kt:635"
+  "from": "Launcher.kt:684"
  },
  {
   "en": "Trending movies",
-  "from": "Launcher.kt:636"
+  "from": "Launcher.kt:685"
  },
  {
   "en": "Trending shows",
-  "from": "Launcher.kt:636"
+  "from": "Launcher.kt:685"
  },
  {
   "en": "Jump back in",
-  "from": "Launcher.kt:717"
+  "from": "Launcher.kt:766"
  },
  {
   "en": "Resume",
-  "from": "Launcher.kt:731"
+  "from": "Launcher.kt:780"
  },
  {
   "en": "Open app",
-  "from": "Launcher.kt:736"
- },
- {
-  "en": "Welcome",
-  "from": "Launcher.kt:777"
- },
- {
-  "en": "Add favourites: hold OK on an app in All apps",
-  "from": "Launcher.kt:777"
- },
- {
-  "en": "·  last used {0}",
-  "from": "Launcher.kt:782"
- },
- {
-  "en": "Open",
-  "from": "Launcher.kt:784"
- },
- {
-  "en": "Resume stream",
   "from": "Launcher.kt:785"
  },
  {
+  "en": "Welcome",
+  "from": "Launcher.kt:826"
+ },
+ {
+  "en": "Add favourites: hold OK on an app in All apps",
+  "from": "Launcher.kt:826"
+ },
+ {
+  "en": "·  last used {0}",
+  "from": "Launcher.kt:831"
+ },
+ {
+  "en": "Open",
+  "from": "Launcher.kt:833"
+ },
+ {
+  "en": "Resume stream",
+  "from": "Launcher.kt:834"
+ },
+ {
   "en": "App not installed",
-  "from": "Launcher.kt:809"
+  "from": "Launcher.kt:858"
  },
  {
   "en": "Get apps",
-  "from": "Launcher.kt:848"
+  "from": "Launcher.kt:897"
  },
  {
   "en": "HDMI 1",
-  "from": "Launcher.kt:861"
+  "from": "Launcher.kt:910"
  },
  {
   "en": "HDMI 2",
-  "from": "Launcher.kt:861"
+  "from": "Launcher.kt:910"
  },
  {
   "en": "Mirroring",
-  "from": "Launcher.kt:868"
+  "from": "Launcher.kt:917"
  },
  {
   "en": "Hold OK",
-  "from": "Launcher.kt:872"
+  "from": "Launcher.kt:921"
  },
  {
   "en": "Options",
-  "from": "Launcher.kt:872"
+  "from": "Launcher.kt:921"
  },
  {
   "en": "Menu",
-  "from": "Launcher.kt:873"
+  "from": "Launcher.kt:922"
  },
  {
   "en": "Quick panel",
-  "from": "Launcher.kt:873"
+  "from": "Launcher.kt:922"
  },
  {
   "en": "· Connected",
-  "from": "Launcher.kt:890"
+  "from": "Launcher.kt:939"
  },
  {
   "en": "· No signal",
-  "from": "Launcher.kt:890"
+  "from": "Launcher.kt:939"
  },
  {
   "en": "Up next",
-  "from": "Launcher.kt:964"
+  "from": "Launcher.kt:1013"
  },
  {
-  "en": "Everything installed, with hide, rename and reorder",
-  "from": "Launcher.kt:1235"
+  "en": "Settings in English",
+  "from": "Launcher.kt:1176",
+  "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
  },
  {
-  "en": "SmartTube, Nuvio, game streaming and more, from their official releases",
-  "from": "Launcher.kt:1245"
- },
- {
-  "en": "Add TMDB and Trakt under Settings → Movies & shows to fill Home with what you watch.",
-  "from": "Launcher.kt:1254"
- },
- {
-  "en": "Your apps and inputs are below.",
-  "from": "Launcher.kt:1259"
- },
- {
-  "en": "Good morning",
-  "from": "Launcher.kt:1266"
- },
- {
-  "en": "Good afternoon",
-  "from": "Launcher.kt:1266"
- },
- {
-  "en": "Good evening",
-  "from": "Launcher.kt:1266"
- },
- {
-  "en": "Open in {0}",
-  "from": "Launcher.kt:1326"
- },
- {
-  "en": "Hide from this Home",
-  "from": "Launcher.kt:1326"
- },
- {
-  "en": "Remove from Continue watching (Trakt, all apps)",
-  "from": "Launcher.kt:1327"
- },
- {
-  "en": "Rate / watchlist on Trakt…",
-  "from": "Launcher.kt:1328"
- },
- {
-  "en": "Hidden: {0}",
-  "from": "Launcher.kt:1332"
- },
- {
-  "en": "Removed from Continue watching",
-  "from": "Launcher.kt:1337"
- },
- {
-  "en": "Series",
-  "from": "Launcher.kt:1363"
- },
- {
-  "en": "Press OK to play in {0}. Hold OK for other apps.",
-  "from": "Launcher.kt:1367"
- },
- {
-  "en": "Press OK to open in {0}.",
-  "from": "Launcher.kt:1368"
- },
- {
-  "en": "Moving {0}  ·  ◀ ▶ to place  ·  OK to drop",
-  "from": "Launcher.kt:1399"
- },
- {
-  "en": "Remove from favourites",
-  "from": "Launcher.kt:1520"
- },
- {
-  "en": "Add to favourites",
-  "from": "Launcher.kt:1520"
- },
- {
-  "en": "Move",
-  "from": "Launcher.kt:1521"
- },
- {
-  "en": "Rename…",
-  "from": "Launcher.kt:1523"
- },
- {
-  "en": "Show on home",
-  "from": "Launcher.kt:1525"
- },
- {
-  "en": "Hide from home",
-  "from": "Launcher.kt:1525"
- },
- {
-  "en": "App info",
-  "from": "Launcher.kt:1526"
- },
- {
-  "en": "Uninstall…",
-  "from": "Launcher.kt:1527"
- },
- {
-  "en": "Rename",
-  "from": "Launcher.kt:1562"
- },
- {
-  "en": "Reset name",
-  "from": "Launcher.kt:1564"
- },
- {
-  "en": "Package: {0}",
-  "from": "Launcher.kt:1574"
- },
- {
-  "en": "Version: {0} ({1})",
-  "from": "Launcher.kt:1576"
- },
- {
-  "en": "Installed: {0}",
-  "from": "Launcher.kt:1577"
- },
- {
-  "en": "Updated: {0}",
-  "from": "Launcher.kt:1578"
- },
- {
-  "en": "Type: XGIMI system app",
-  "from": "Launcher.kt:1580"
- },
- {
-  "en": "Type: installed by you",
-  "from": "Launcher.kt:1580"
- },
- {
-  "en": "Last opened from Lanterna: {0}",
-  "from": "Launcher.kt:1581"
- },
- {
-  "en": "OK",
-  "from": "Launcher.kt:1583"
- },
- {
-  "en": "all apps",
-  "from": "Launcher.kt:1629"
- },
- {
-  "en": "{0} shown · {1} hidden",
-  "from": "Launcher.kt:1630"
- },
- {
-  "en": "Shown",
-  "from": "Launcher.kt:1640"
- },
- {
-  "en": "Hidden",
-  "from": "Launcher.kt:1640"
- },
- {
-  "en": "A–Z",
-  "from": "Launcher.kt:1640"
- },
- {
-  "en": "No hidden apps.",
-  "from": "Launcher.kt:1700"
- },
- {
-  "en": "No apps.",
-  "from": "Launcher.kt:1700"
- },
- {
-  "en": "Move it, OK to drop",
-  "from": "Launcher.kt:1711"
- },
- {
-  "en": "Options: favourite, move, rename, hide, info",
-  "from": "Launcher.kt:1712"
- },
- {
-  "en": "Drop",
-  "from": "Launcher.kt:1713"
- },
- {
-  "en": "Close",
-  "from": "Launcher.kt:1713"
- },
- {
-  "en": "Picture check",
-  "from": "Launcher.kt:1756"
- },
- {
-  "en": "Projector",
-  "from": "Launcher.kt:1756"
- },
- {
-  "en": "Home screen",
-  "from": "Launcher.kt:1758"
- },
- {
-  "en": "Remote keys",
-  "from": "Launcher.kt:1759"
+  "en": "XGIMI's own settings, shown in English",
+  "from": "Launcher.kt:1176"
  },
  {
   "en": "Voice",
-  "from": "Launcher.kt:1760"
+  "from": "Launcher.kt:1177"
  },
  {
-  "en": "Movies & shows",
-  "from": "Launcher.kt:1761"
+  "en": "Hold the remote's mic button and speak",
+  "from": "Launcher.kt:1177"
  },
  {
-  "en": "App actions",
-  "from": "Launcher.kt:1763"
+  "en": "Volume, picture, inputs and sleep",
+  "from": "Launcher.kt:1178"
  },
  {
-  "en": "Phone remote",
-  "from": "Launcher.kt:1764"
+  "en": "Home look, remote buttons, accounts",
+  "from": "Launcher.kt:1179"
  },
  {
-  "en": "Device & ADB",
-  "from": "Launcher.kt:1765"
+  "en": "Everything installed, with hide, rename and reorder",
+  "from": "Launcher.kt:1311"
  },
  {
-  "en": "Restore & undo",
-  "from": "Launcher.kt:1766"
+  "en": "SmartTube, Nuvio, game streaming and more, from their official releases",
+  "from": "Launcher.kt:1324"
  },
  {
-  "en": "Setup & repair",
-  "from": "Launcher.kt:1767"
+  "en": "Add TMDB and Trakt under Settings → Movies & shows to fill Home with what you watch.",
+  "from": "Launcher.kt:1338"
+ },
+ {
+  "en": "Your apps and inputs are below.",
+  "from": "Launcher.kt:1346"
+ },
+ {
+  "en": "Good morning",
+  "from": "Launcher.kt:1370"
+ },
+ {
+  "en": "Good afternoon",
+  "from": "Launcher.kt:1370"
+ },
+ {
+  "en": "Good evening",
+  "from": "Launcher.kt:1370"
+ },
+ {
+  "en": "Open in {0}",
+  "from": "Launcher.kt:1432"
+ },
+ {
+  "en": "Hide from this Home",
+  "from": "Launcher.kt:1432"
+ },
+ {
+  "en": "Remove from Continue watching (Trakt, all apps)",
+  "from": "Launcher.kt:1433"
+ },
+ {
+  "en": "Rate / watchlist on Trakt…",
+  "from": "Launcher.kt:1434"
+ },
+ {
+  "en": "Hidden: {0}",
+  "from": "Launcher.kt:1438"
+ },
+ {
+  "en": "Removed from Continue watching",
+  "from": "Launcher.kt:1443"
+ },
+ {
+  "en": "Series",
+  "from": "Launcher.kt:1470"
+ },
+ {
+  "en": "Press OK to play in {0}. Hold OK for other apps.",
+  "from": "Launcher.kt:1474"
+ },
+ {
+  "en": "Press OK to open in {0}.",
+  "from": "Launcher.kt:1475"
+ },
+ {
+  "en": "Moving {0}  ·  ◀ ▶ to place  ·  OK to drop",
+  "from": "Launcher.kt:1506"
+ },
+ {
+  "en": "Remove from favourites",
+  "from": "Launcher.kt:1644"
+ },
+ {
+  "en": "Add to favourites",
+  "from": "Launcher.kt:1644"
+ },
+ {
+  "en": "Move",
+  "from": "Launcher.kt:1645"
+ },
+ {
+  "en": "Rename…",
+  "from": "Launcher.kt:1647"
+ },
+ {
+  "en": "Show on home",
+  "from": "Launcher.kt:1649"
+ },
+ {
+  "en": "Hide from home",
+  "from": "Launcher.kt:1649"
+ },
+ {
+  "en": "App info",
+  "from": "Launcher.kt:1650"
+ },
+ {
+  "en": "Uninstall…",
+  "from": "Launcher.kt:1651"
+ },
+ {
+  "en": "Rename",
+  "from": "Launcher.kt:1686"
+ },
+ {
+  "en": "Reset name",
+  "from": "Launcher.kt:1688"
+ },
+ {
+  "en": "Package: {0}",
+  "from": "Launcher.kt:1698"
+ },
+ {
+  "en": "Version: {0} ({1})",
+  "from": "Launcher.kt:1700"
+ },
+ {
+  "en": "Installed: {0}",
+  "from": "Launcher.kt:1701"
+ },
+ {
+  "en": "Updated: {0}",
+  "from": "Launcher.kt:1702"
+ },
+ {
+  "en": "Type: XGIMI system app",
+  "from": "Launcher.kt:1704"
+ },
+ {
+  "en": "Type: installed by you",
+  "from": "Launcher.kt:1704"
+ },
+ {
+  "en": "Last opened from Lanterna: {0}",
+  "from": "Launcher.kt:1705"
+ },
+ {
+  "en": "OK",
+  "from": "Launcher.kt:1707"
+ },
+ {
+  "en": "all apps",
+  "from": "Launcher.kt:1757"
+ },
+ {
+  "en": "{0} shown · {1} hidden",
+  "from": "Launcher.kt:1758"
+ },
+ {
+  "en": "Shown",
+  "from": "Launcher.kt:1768"
+ },
+ {
+  "en": "Hidden",
+  "from": "Launcher.kt:1768"
+ },
+ {
+  "en": "A–Z",
+  "from": "Launcher.kt:1768"
+ },
+ {
+  "en": "No hidden apps.",
+  "from": "Launcher.kt:1831"
+ },
+ {
+  "en": "No apps.",
+  "from": "Launcher.kt:1831"
+ },
+ {
+  "en": "Move it, OK to drop",
+  "from": "Launcher.kt:1842"
+ },
+ {
+  "en": "Options: favourite, move, rename, hide, info",
+  "from": "Launcher.kt:1843"
+ },
+ {
+  "en": "Drop",
+  "from": "Launcher.kt:1844"
+ },
+ {
+  "en": "Close",
+  "from": "Launcher.kt:1844"
+ },
+ {
+  "en": "Picture check",
+  "from": "Launcher.kt:1887"
+ },
+ {
+  "en": "Projector",
+  "from": "Launcher.kt:1887"
+ },
+ {
+  "en": "Home screen",
+  "from": "Launcher.kt:1890"
+ },
+ {
+  "en": "Watching",
+  "from": "Launcher.kt:1891"
+ },
+ {
+  "en": "Remote & phone",
+  "from": "Launcher.kt:1892"
+ },
+ {
+  "en": "Accounts",
+  "from": "Launcher.kt:1894"
+ },
+ {
+  "en": "Start-up & idle",
+  "from": "Launcher.kt:1895"
+ },
+ {
+  "en": "Setup & undo",
+  "from": "Launcher.kt:1896"
+ },
+ {
+  "en": "About & advanced",
+  "from": "Launcher.kt:1897"
  },
  {
   "en": "Settings",
-  "from": "Launcher.kt:1849"
+  "from": "Launcher.kt:1987"
  },
  {
   "en": "Lanterna {0}",
-  "from": "Launcher.kt:1869"
+  "from": "Launcher.kt:2007"
  },
  {
   "en": "{0}  ·  OK or ▶ on the menu opens it",
-  "from": "Launcher.kt:1884"
+  "from": "Launcher.kt:2022"
  },
  {
   "en": "No app installed that opens movie pages (Nuvio, Stremio…)",
-  "from": "Launcher.kt:2012"
+  "from": "Launcher.kt:2164"
  },
  {
   "en": "Open movies & shows in",
-  "from": "Launcher.kt:2014"
+  "from": "Launcher.kt:2166"
  },
  {
   "en": "Scores the picture for this room and suggests what to change.",
-  "from": "Launcher.kt:2061"
+  "from": "Launcher.kt:2211"
  },
  {
   "en": "Projector settings",
-  "from": "Launcher.kt:2062"
+  "from": "Launcher.kt:2212"
  },
  {
   "en": "XGIMI's own settings in English: picture, sound, network, system.",
-  "from": "Launcher.kt:2062",
+  "from": "Launcher.kt:2212",
   "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
  },
  {
   "en": "Welcome to Lanterna",
-  "from": "Launcher.kt:2089"
+  "from": "Launcher.kt:2240"
  },
  {
   "en": "Projector setup",
-  "from": "Launcher.kt:2089"
+  "from": "Launcher.kt:2240"
  },
  {
   "en": "Let's make this projector English-friendly.",
-  "from": "Launcher.kt:2090",
+  "from": "Launcher.kt:2241",
   "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
  },
  {
   "en": "{0} of {1} done. Everything here can be undone.",
-  "from": "Launcher.kt:2091"
+  "from": "Launcher.kt:2242"
  },
  {
   "en": "Guided setup",
-  "from": "Launcher.kt:2093"
+  "from": "Launcher.kt:2244"
  },
  {
   "en": "Run guided setup again",
-  "from": "Launcher.kt:2093"
+  "from": "Launcher.kt:2244"
  },
  {
   "en": "· {0} of {1} apps",
-  "from": "Launcher.kt:2100"
+  "from": "Launcher.kt:2251"
  },
  {
   "en": "Choose",
-  "from": "Launcher.kt:2105"
+  "from": "Launcher.kt:2256"
  },
  {
   "en": "Apply",
-  "from": "Launcher.kt:2105"
+  "from": "Launcher.kt:2256"
  },
  {
   "en": "Undo",
-  "from": "Launcher.kt:2106"
+  "from": "Launcher.kt:2257"
  },
  {
   "en": "English keyboard",
-  "from": "Launcher.kt:2115",
+  "from": "Launcher.kt:2266",
   "note": "Here \"English\" really is English (the voice model, keyboard, or the system/app language): keep it as English."
  },
  {
   "en": "LeanKeyboard isn't installed — install it from Get apps",
-  "from": "Launcher.kt:2117"
+  "from": "Launcher.kt:2268"
  },
  {
   "en": "LeanKeyboard (remote-friendly). Sogou stays installed as a backup",
-  "from": "Launcher.kt:2118"
+  "from": "Launcher.kt:2269"
  },
  {
   "en": "Now: Sogou (Chinese). Switch to LeanKeyboard",
-  "from": "Launcher.kt:2119"
+  "from": "Launcher.kt:2270"
  },
  {
   "en": "Use Sogou",
-  "from": "Launcher.kt:2123"
+  "from": "Launcher.kt:2274"
  },
  {
   "en": "Keyboard",
-  "from": "Launcher.kt:2123"
+  "from": "Launcher.kt:2274"
  },
  {
   "en": "ime set {0}",
-  "from": "Launcher.kt:2123"
+  "from": "Launcher.kt:2274"
  },
  {
   "en": "Use LeanKeyboard",
-  "from": "Launcher.kt:2124"
+  "from": "Launcher.kt:2275"
  },
  {
   "en": "ime enable {0}",
-  "from": "Launcher.kt:2124"
- },
- {
-  "en": "Keep ADB on afterwards",
-  "from": "Launcher.kt:2127"
- },
- {
-  "en": "Off is safer: this projector's ADB has no password, so while it's on anything on your Wi-Fi can control the projector.",
-  "from": "Launcher.kt:2127"
- },
- {
-  "en": "Keep ADB on?",
-  "from": "Launcher.kt:2130"
- },
- {
-  "en": "This projector's ADB has no password. While it's on, any phone, computer or app on your Wi-Fi can take full control of the projector: install apps, read files, see the screen.\n\nOnly turn this on while you're using a computer with it, on a network you trust, and turn it off afterwards.",
-  "from": "Launcher.kt:2131"
- },
- {
-  "en": "Keep it on",
-  "from": "Launcher.kt:2132"
- },
- {
-  "en": "ADB right now",
-  "from": "Launcher.kt:2135"
- },
- {
-  "en": "On",
-  "from": "Launcher.kt:2135"
- },
- {
-  "en": "Off",
-  "from": "Launcher.kt:2135"
- },
- {
-  "en": "Turn off",
-  "from": "Launcher.kt:2136"
- },
- {
-  "en": "ADB turned off",
-  "from": "Launcher.kt:2136"
- },
- {
-  "en": "Starting…",
-  "from": "Launcher.kt:2144"
- },
- {
-  "en": "Done",
-  "from": "Launcher.kt:2151"
- },
- {
-  "en": "Didn't work",
-  "from": "Launcher.kt:2152"
- },
- {
-  "en": "Undo: {0}?",
-  "from": "Launcher.kt:2159"
- },
- {
-  "en": "Undoing",
-  "from": "Launcher.kt:2171"
- },
- {
-  "en": "Setting up",
-  "from": "Launcher.kt:2171"
- },
- {
-  "en": "Undone",
-  "from": "Launcher.kt:2177"
- },
- {
-  "en": "Some steps didn't work",
-  "from": "Launcher.kt:2178"
- },
- {
-  "en": "Lanterna is your home screen",
-  "from": "Launcher.kt:2197"
- },
- {
-  "en": "Lanterna is not your home screen",
-  "from": "Launcher.kt:2197"
- },
- {
-  "en": "The Home key opens it. XGIMI's own home stays installed and can come back any time.",
-  "from": "Launcher.kt:2198"
- },
- {
-  "en": "Turn it on to open Lanterna with the Home key.",
-  "from": "Launcher.kt:2199"
- },
- {
-  "en": "Choose home app",
-  "from": "Launcher.kt:2201"
- },
- {
-  "en": "Home layout",
-  "from": "Launcher.kt:2205"
- },
- {
-  "en": "Cinema — spotlight artwork top-right, content rows",
-  "from": "Launcher.kt:2208"
- },
- {
-  "en": "Posters — tall poster cards in every row, smaller spotlight",
-  "from": "Launcher.kt:2209"
- },
- {
-  "en": "Minimal — no artwork: a big clock, weather, your apps and Continue watching",
-  "from": "Launcher.kt:2210"
- },
- {
-  "en": "Metro — giant type pages, the focused title fills the screen; restyles the quick panel too",
-  "from": "Launcher.kt:2211"
- },
- {
-  "en": "Classic — the first Lanterna look: banner, app tiles, glows",
-  "from": "Launcher.kt:2212"
- },
- {
-  "en": "Accent colour",
-  "from": "Launcher.kt:2216"
- },
- {
-  "en": "{0} · ◀ ▶ to change · Lantern matches the logo",
-  "from": "Launcher.kt:2216"
- },
- {
-  "en": "Metro accent",
-  "from": "Launcher.kt:2219"
- },
- {
-  "en": "Style",
-  "from": "Launcher.kt:2224"
- },
- {
-  "en": "Liquid Glass · frosted panels over the artwork",
-  "from": "Launcher.kt:2224"
- },
- {
-  "en": "Standard (original)",
-  "from": "Launcher.kt:2224"
- },
- {
-  "en": "Standard — solid black panels (original)",
-  "from": "Launcher.kt:2228"
- },
- {
-  "en": "Liquid Glass — the artwork melts into frosted glass, glass tiles and buttons",
-  "from": "Launcher.kt:2229"
- },
- {
-  "en": "Language",
-  "from": "Launcher.kt:2234"
+  "from": "Launcher.kt:2275"
  },
  {
   "en": "English over XGIMI settings",
-  "from": "Launcher.kt:2242",
+  "from": "Launcher.kt:2278",
   "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
  },
  {
   "en": "Reads XGIMI's Chinese menus and shows English on top (about 1–2 s after each press). Only while XGIMI Settings is open.",
-  "from": "Launcher.kt:2242",
+  "from": "Launcher.kt:2278",
   "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
  },
  {
-  "en": "Opening animation",
-  "from": "Launcher.kt:2243"
- },
- {
-  "en": "The lantern intro, once after the projector turns on. Any button skips it.",
-  "from": "Launcher.kt:2243"
- },
- {
-  "en": "Play opening animation",
-  "from": "Launcher.kt:2244"
- },
- {
-  "en": "See it now",
-  "from": "Launcher.kt:2244"
- },
- {
-  "en": "Weather",
-  "from": "Launcher.kt:2245"
- },
- {
-  "en": "{0} · temperature, sky and sunrise/sunset next to the clock (Open-Meteo)",
-  "from": "Launcher.kt:2245"
- },
- {
-  "en": "Off · choose your city",
-  "from": "Launcher.kt:2245"
- },
- {
-  "en": "City, e.g. Pune",
-  "from": "Launcher.kt:2246"
- },
- {
-  "en": "Weather for",
-  "from": "Launcher.kt:2247"
- },
- {
-  "en": "Search",
-  "from": "Launcher.kt:2248"
- },
- {
-  "en": "No city called \"{0}\" — check the spelling or the internet",
-  "from": "Launcher.kt:2253"
- },
- {
-  "en": "Which one?",
-  "from": "Launcher.kt:2254"
- },
- {
-  "en": "Weather: {0}",
-  "from": "Launcher.kt:2255"
- },
- {
-  "en": "Motion",
-  "from": "Launcher.kt:2263"
- },
- {
-  "en": "· how Home moves when you press a button",
-  "from": "Launcher.kt:2263"
- },
- {
-  "en": "Classic — the original look",
-  "from": "Launcher.kt:2267"
- },
- {
-  "en": "Smooth — softer easing, text glides in, rows rise in",
-  "from": "Launcher.kt:2267"
- },
- {
-  "en": "Cinematic — smooth + artwork push-in and cards swing in from the side",
-  "from": "Launcher.kt:2268"
- },
- {
-  "en": "Off — no animation (fastest)",
-  "from": "Launcher.kt:2268"
- },
- {
-  "en": "Focus style",
-  "from": "Launcher.kt:2272"
- },
- {
-  "en": "Selected card looks like",
-  "from": "Launcher.kt:2275"
- },
- {
-  "en": "Default setup",
-  "from": "Launcher.kt:2280"
- },
- {
-  "en": "Saved",
-  "from": "Launcher.kt:2280"
- },
- {
-  "en": "· layout, theme, app rows, remote buttons, motion",
-  "from": "Launcher.kt:2281"
- },
- {
-  "en": "Not saved yet",
-  "from": "Launcher.kt:2281"
- },
- {
-  "en": "Go back to the default setup",
-  "from": "Launcher.kt:2283"
- },
- {
-  "en": "Save how it is now as the default",
-  "from": "Launcher.kt:2283"
- },
- {
-  "en": "Default setup restored",
-  "from": "Launcher.kt:2284"
- },
- {
-  "en": "No default saved yet",
-  "from": "Launcher.kt:2284"
- },
- {
-  "en": "Saved as the default",
+  "en": "ADB (network debugging)",
   "from": "Launcher.kt:2285"
  },
  {
-  "en": "Picture off (saves laser hours)",
-  "from": "Launcher.kt:2304"
+  "en": "On · anything on your Wi-Fi can control the projector",
+  "from": "Launcher.kt:2285"
  },
  {
-  "en": "Nothing",
-  "from": "Launcher.kt:2304"
+  "en": "Off",
+  "from": "Launcher.kt:2285"
  },
  {
-  "en": "Lanterna pictures (nature, aerial, art)",
-  "from": "Launcher.kt:2305"
+  "en": "ADB turned off",
+  "from": "Launcher.kt:2288"
  },
  {
-  "en": "When idle",
-  "from": "Launcher.kt:2306"
+  "en": "Keep ADB on afterwards",
+  "from": "Launcher.kt:2291"
  },
  {
-  "en": "· after {0} min without a button press",
-  "from": "Launcher.kt:2306"
+  "en": "Off is safer: this projector's ADB has no password, so while it's on anything on your Wi-Fi can control the projector.",
+  "from": "Launcher.kt:2291"
  },
  {
-  "en": "When the projector is idle",
-  "from": "Launcher.kt:2308"
+  "en": "Keep ADB on?",
+  "from": "Launcher.kt:2294"
  },
  {
-  "en": "Idle timer",
-  "from": "Launcher.kt:2313"
+  "en": "This projector's ADB has no password. While it's on, any phone, computer or app on your Wi-Fi can take full control of the projector: install apps, read files, see the screen.\n\nOnly turn this on while you're using a computer with it, on a network you trust, and turn it off afterwards.",
+  "from": "Launcher.kt:2295"
  },
  {
-  "en": "{0} minutes",
-  "from": "Launcher.kt:2313"
+  "en": "Keep it on",
+  "from": "Launcher.kt:2296"
  },
  {
-  "en": "(only when nothing is playing)",
-  "from": "Launcher.kt:2313"
+  "en": "Turn network ADB on for a computer, with diagnostics",
+  "from": "Launcher.kt:2299"
  },
  {
-  "en": "Start after",
+  "en": "Starting…",
+  "from": "Launcher.kt:2307"
+ },
+ {
+  "en": "Done",
   "from": "Launcher.kt:2315"
  },
  {
-  "en": "1 hour",
+  "en": "Didn't work",
   "from": "Launcher.kt:2316"
  },
  {
-  "en": "Pictures",
-  "from": "Launcher.kt:2321"
+  "en": "Undo: {0}?",
+  "from": "Launcher.kt:2323"
  },
  {
-  "en": "Show pictures of",
-  "from": "Launcher.kt:2324"
- },
- {
-  "en": "Pick at least one",
-  "from": "Launcher.kt:2328"
- },
- {
-  "en": "Preview screensaver",
-  "from": "Launcher.kt:2331"
- },
- {
-  "en": "Any button closes it",
-  "from": "Launcher.kt:2331"
- },
- {
-  "en": "Info card when paused",
+  "en": "Undoing",
   "from": "Launcher.kt:2335"
  },
  {
-  "en": "Title, rating, cast and end time when you pause a movie or show",
+  "en": "Setting up",
   "from": "Launcher.kt:2335"
  },
  {
-  "en": "Playback info when paused",
-  "from": "Launcher.kt:2337"
+  "en": "Undone",
+  "from": "Launcher.kt:2342"
  },
  {
-  "en": "Resolution, HDR, codec, frame rate and audio when you pause, with tips on motion smoothing and super resolution",
-  "from": "Launcher.kt:2337"
+  "en": "Some steps didn't work",
+  "from": "Launcher.kt:2343"
  },
  {
-  "en": "Playback info look",
-  "from": "Launcher.kt:2339"
+  "en": "Lanterna is your home screen",
+  "from": "Launcher.kt:2368"
  },
  {
-  "en": "one thin line across the top",
-  "from": "Launcher.kt:2340"
+  "en": "Lanterna is not your home screen",
+  "from": "Launcher.kt:2368"
  },
  {
-  "en": "a small panel, top right",
-  "from": "Launcher.kt:2340"
+  "en": "The Home key opens it. XGIMI's own home stays installed and can come back any time.",
+  "from": "Launcher.kt:2369"
  },
  {
-  "en": "Card — a small panel, top right",
-  "from": "Launcher.kt:2344"
+  "en": "Choose Lanterna to open it with the Home key.",
+  "from": "Launcher.kt:2370"
  },
  {
-  "en": "Band — one thin line across the top",
-  "from": "Launcher.kt:2344"
+  "en": "Choose home app",
+  "from": "Launcher.kt:2372"
  },
  {
-  "en": "Info card in apps",
-  "from": "Launcher.kt:2348"
+  "en": "Look",
+  "from": "Launcher.kt:2377"
  },
  {
-  "en": "None",
-  "from": "Launcher.kt:2348"
+  "en": "Home layout",
+  "from": "Launcher.kt:2378"
  },
  {
-  "en": "Show the info card in",
-  "from": "Launcher.kt:2351"
- },
- {
-  "en": "Start on Lanterna",
-  "from": "Launcher.kt:2356"
- },
- {
-  "en": "Replaces XGIMI's home after start-up",
-  "from": "Launcher.kt:2356"
- },
- {
-  "en": "Last start-up: {0}",
-  "from": "Launcher.kt:2357"
- },
- {
-  "en": "Projector turns on to",
-  "from": "Launcher.kt:2358"
- },
- {
-  "en": "Background",
-  "from": "Launcher.kt:2365"
- },
- {
-  "en": "24-hour clock",
+  "en": "Cinema — spotlight artwork top-right, content rows",
   "from": "Launcher.kt:2381"
  },
  {
-  "en": "Show remote hints",
+  "en": "Posters — tall poster cards in every row, smaller spotlight",
   "from": "Launcher.kt:2382"
  },
  {
-  "en": "Key hints along the bottom of home",
-  "from": "Launcher.kt:2382"
- },
- {
-  "en": "Show Inputs row",
+  "en": "Minimal — no artwork: a big clock, weather, your apps and Continue watching",
   "from": "Launcher.kt:2383"
  },
  {
-  "en": "HDMI and mirroring on home",
-  "from": "Launcher.kt:2383"
- },
- {
-  "en": "Open last app on power-on",
+  "en": "Metro — giant type pages, the focused title fills the screen; restyles the quick panel too",
   "from": "Launcher.kt:2384"
  },
  {
-  "en": "Skip home after standby",
-  "from": "Launcher.kt:2384"
+  "en": "Classic — the first Lanterna look: banner, app tiles, glows",
+  "from": "Launcher.kt:2385"
  },
  {
-  "en": "· now:",
-  "from": "Launcher.kt:2384"
- },
- {
-  "en": "Shortcut tiles on home",
-  "from": "Launcher.kt:2387"
- },
- {
-  "en": "Quick panel, HDMI, Wi-Fi… as favourites",
-  "from": "Launcher.kt:2387"
- },
- {
-  "en": "Hidden apps",
+  "en": "Style",
   "from": "Launcher.kt:2389"
  },
  {
-  "en": "None hidden",
+  "en": "Liquid Glass · frosted panels over the artwork",
   "from": "Launcher.kt:2389"
  },
  {
-  "en": "{0} apps hidden from home",
+  "en": "Standard · solid black panels",
   "from": "Launcher.kt:2389"
  },
  {
-  "en": "Time zone & clock",
-  "from": "Launcher.kt:2392"
- },
- {
-  "en": "Reset home layout",
+  "en": "Standard — solid black panels (original)",
   "from": "Launcher.kt:2393"
  },
  {
-  "en": "Favourites, order, names and hidden apps back to default",
-  "from": "Launcher.kt:2393"
- },
- {
-  "en": "Reset home layout?",
+  "en": "Liquid Glass — the artwork melts into frosted glass, glass tiles and buttons",
   "from": "Launcher.kt:2394"
  },
  {
+  "en": "Accent colour",
+  "from": "Launcher.kt:2399"
+ },
+ {
+  "en": "· Lantern matches the logo",
+  "from": "Launcher.kt:2400"
+ },
+ {
+  "en": "· used by the Metro layout",
+  "from": "Launcher.kt:2400"
+ },
+ {
+  "en": "Background",
+  "from": "Launcher.kt:2411"
+ },
+ {
+  "en": "Motion",
+  "from": "Launcher.kt:2425"
+ },
+ {
+  "en": "· how Home moves when you press a button",
+  "from": "Launcher.kt:2425"
+ },
+ {
+  "en": "Classic — the original look",
+  "from": "Launcher.kt:2429"
+ },
+ {
+  "en": "Smooth — softer easing, text glides in, rows rise in",
+  "from": "Launcher.kt:2429"
+ },
+ {
+  "en": "Cinematic — smooth + artwork push-in and cards swing in from the side",
+  "from": "Launcher.kt:2430"
+ },
+ {
+  "en": "Off — no animation (fastest)",
+  "from": "Launcher.kt:2430"
+ },
+ {
+  "en": "Selected card looks like",
+  "from": "Launcher.kt:2434"
+ },
+ {
+  "en": "Show remote hints",
+  "from": "Launcher.kt:2442"
+ },
+ {
+  "en": "Key hints along the bottom of Home",
+  "from": "Launcher.kt:2442"
+ },
+ {
+  "en": "What's on Home",
+  "from": "Launcher.kt:2446"
+ },
+ {
+  "en": "Show Inputs row",
+  "from": "Launcher.kt:2447"
+ },
+ {
+  "en": "HDMI and mirroring on Home",
+  "from": "Launcher.kt:2447"
+ },
+ {
+  "en": "Shortcut tiles on Home",
+  "from": "Launcher.kt:2448"
+ },
+ {
+  "en": "Quick panel, HDMI, Wi-Fi… as favourites",
+  "from": "Launcher.kt:2448"
+ },
+ {
+  "en": "Hidden apps",
+  "from": "Launcher.kt:2450"
+ },
+ {
+  "en": "None hidden",
+  "from": "Launcher.kt:2450"
+ },
+ {
+  "en": "{0} apps hidden from Home",
+  "from": "Launcher.kt:2450"
+ },
+ {
+  "en": "Reset Home layout",
+  "from": "Launcher.kt:2453"
+ },
+ {
+  "en": "Favourites, order, names and hidden apps back to default",
+  "from": "Launcher.kt:2453"
+ },
+ {
+  "en": "Reset Home layout?",
+  "from": "Launcher.kt:2454"
+ },
+ {
   "en": "Favourites, order, renamed and hidden apps go back to the defaults.",
-  "from": "Launcher.kt:2395"
+  "from": "Launcher.kt:2455"
  },
  {
   "en": "Reset",
-  "from": "Launcher.kt:2396"
+  "from": "Launcher.kt:2456"
  },
  {
   "en": "Layout reset",
-  "from": "Launcher.kt:2396"
+  "from": "Launcher.kt:2456"
  },
  {
-  "en": "Remap remote buttons",
-  "from": "Launcher.kt:2405"
+  "en": "Saved Home setup",
+  "from": "Launcher.kt:2459"
  },
  {
-  "en": "Mappings: {0} · key service running",
-  "from": "Launcher.kt:2405"
+  "en": "Saved",
+  "from": "Launcher.kt:2459"
  },
  {
-  "en": "Mappings: {0} · key service off",
-  "from": "Launcher.kt:2405"
+  "en": "· layout, theme, app rows, remote buttons, motion",
+  "from": "Launcher.kt:2460"
  },
  {
-  "en": "Button tester",
-  "from": "Launcher.kt:2406"
+  "en": "Not saved yet · save how Home looks now, to come back to later",
+  "from": "Launcher.kt:2460"
  },
  {
-  "en": "See the code each remote button sends",
-  "from": "Launcher.kt:2406"
+  "en": "Go back to the saved setup",
+  "from": "Launcher.kt:2462"
  },
  {
-  "en": "Tip",
-  "from": "Launcher.kt:2408"
+  "en": "Save how it is now",
+  "from": "Launcher.kt:2462"
  },
  {
-  "en": "Map a remote button to “Shortcut: Quick panel” to open it anywhere",
-  "from": "Launcher.kt:2408"
+  "en": "Saved setup restored",
+  "from": "Launcher.kt:2463"
+ },
+ {
+  "en": "Nothing saved yet",
+  "from": "Launcher.kt:2463"
+ },
+ {
+  "en": "Clock, weather & language",
+  "from": "Launcher.kt:2471"
+ },
+ {
+  "en": "24-hour clock",
+  "from": "Launcher.kt:2472"
+ },
+ {
+  "en": "Time zone",
+  "from": "Launcher.kt:2473"
+ },
+ {
+  "en": "Weather",
+  "from": "Launcher.kt:2474"
+ },
+ {
+  "en": "{0} · temperature, sky and sunrise/sunset next to the clock (Open-Meteo)",
+  "from": "Launcher.kt:2474"
+ },
+ {
+  "en": "Off · choose your city",
+  "from": "Launcher.kt:2474"
+ },
+ {
+  "en": "City, e.g. Pune",
+  "from": "Launcher.kt:2475"
+ },
+ {
+  "en": "Weather for",
+  "from": "Launcher.kt:2476"
+ },
+ {
+  "en": "Search",
+  "from": "Launcher.kt:2477"
+ },
+ {
+  "en": "No city called \"{0}\" — check the spelling or the internet",
+  "from": "Launcher.kt:2483"
+ },
+ {
+  "en": "Which one?",
+  "from": "Launcher.kt:2484"
+ },
+ {
+  "en": "Weather: {0}",
+  "from": "Launcher.kt:2485"
+ },
+ {
+  "en": "Lanterna's language",
+  "from": "Launcher.kt:2493"
+ },
+ {
+  "en": "· the words in Lanterna's own screens",
+  "from": "Launcher.kt:2493"
+ },
+ {
+  "en": "When the projector turns on",
+  "from": "Launcher.kt:2507"
+ },
+ {
+  "en": "Start on Lanterna",
+  "from": "Launcher.kt:2508"
+ },
+ {
+  "en": "Replaces XGIMI's home after start-up",
+  "from": "Launcher.kt:2508"
+ },
+ {
+  "en": "Last start-up: {0}",
+  "from": "Launcher.kt:2509"
+ },
+ {
+  "en": "Projector turns on to",
+  "from": "Launcher.kt:2510"
+ },
+ {
+  "en": "· changed in XGIMI's own page",
+  "from": "Launcher.kt:2510"
+ },
+ {
+  "en": "Open last app on power-on",
+  "from": "Launcher.kt:2511"
+ },
+ {
+  "en": "Skip Home after standby",
+  "from": "Launcher.kt:2511"
+ },
+ {
+  "en": "· now:",
+  "from": "Launcher.kt:2511"
+ },
+ {
+  "en": "Opening animation",
+  "from": "Launcher.kt:2513"
+ },
+ {
+  "en": "The lantern intro, once after the projector turns on. Any button skips it.",
+  "from": "Launcher.kt:2513"
+ },
+ {
+  "en": "Play opening animation",
+  "from": "Launcher.kt:2514"
+ },
+ {
+  "en": "See it now",
+  "from": "Launcher.kt:2514"
+ },
+ {
+  "en": "When nobody presses a button",
+  "from": "Launcher.kt:2518"
+ },
+ {
+  "en": "Picture off (saves laser hours)",
+  "from": "Launcher.kt:2533"
+ },
+ {
+  "en": "Nothing",
+  "from": "Launcher.kt:2533"
+ },
+ {
+  "en": "Lanterna pictures (nature, aerial, art)",
+  "from": "Launcher.kt:2534"
+ },
+ {
+  "en": "When idle",
+  "from": "Launcher.kt:2535"
+ },
+ {
+  "en": "· after {0} min without a button press",
+  "from": "Launcher.kt:2535"
+ },
+ {
+  "en": "When the projector is idle",
+  "from": "Launcher.kt:2537"
+ },
+ {
+  "en": "Idle timer",
+  "from": "Launcher.kt:2542"
+ },
+ {
+  "en": "{0} minutes",
+  "from": "Launcher.kt:2542"
+ },
+ {
+  "en": "(only when nothing is playing)",
+  "from": "Launcher.kt:2542"
+ },
+ {
+  "en": "Start after",
+  "from": "Launcher.kt:2544"
+ },
+ {
+  "en": "1 hour",
+  "from": "Launcher.kt:2545"
+ },
+ {
+  "en": "Pictures",
+  "from": "Launcher.kt:2550"
+ },
+ {
+  "en": "Show pictures of",
+  "from": "Launcher.kt:2553"
+ },
+ {
+  "en": "Pick at least one",
+  "from": "Launcher.kt:2557"
+ },
+ {
+  "en": "Preview screensaver",
+  "from": "Launcher.kt:2560"
+ },
+ {
+  "en": "Any button closes it",
+  "from": "Launcher.kt:2560"
+ },
+ {
+  "en": "Which app opens…",
+  "from": "Launcher.kt:2570"
+ },
+ {
+  "en": "Movies & shows",
+  "from": "Launcher.kt:2571"
+ },
+ {
+  "en": "· Home cards, voice “play …” and the picker",
+  "from": "Launcher.kt:2571"
+ },
+ {
+  "en": "YouTube videos",
+  "from": "Launcher.kt:2573"
+ },
+ {
+  "en": "None installed",
+  "from": "Launcher.kt:2573"
+ },
+ {
+  "en": "No app that plays YouTube links",
+  "from": "Launcher.kt:2576"
+ },
+ {
+  "en": "Open YouTube videos in",
+  "from": "Launcher.kt:2577"
+ },
+ {
+  "en": "Web pages",
+  "from": "Launcher.kt:2582"
+ },
+ {
+  "en": "Open web pages in",
+  "from": "Launcher.kt:2586"
+ },
+ {
+  "en": "Country",
+  "from": "Launcher.kt:2590"
+ },
+ {
+  "en": "· from your time zone",
+  "from": "Launcher.kt:2590"
+ },
+ {
+  "en": "· Trending rows, YouTube region and voice hints",
+  "from": "Launcher.kt:2591"
+ },
+ {
+  "en": "Off — no local trending rows",
+  "from": "Launcher.kt:2594"
+ },
+ {
+  "en": "When you pause",
+  "from": "Launcher.kt:2600"
+ },
+ {
+  "en": "Info card",
+  "from": "Launcher.kt:2601"
+ },
+ {
+  "en": "Title, rating, cast and end time when you pause a movie or show",
+  "from": "Launcher.kt:2601"
+ },
+ {
+  "en": "Info card in these apps",
+  "from": "Launcher.kt:2603"
+ },
+ {
+  "en": "None",
+  "from": "Launcher.kt:2603"
+ },
+ {
+  "en": "No supported player app installed",
+  "from": "Launcher.kt:2605"
+ },
+ {
+  "en": "Show the info card in",
+  "from": "Launcher.kt:2607"
+ },
+ {
+  "en": "Playback info",
+  "from": "Launcher.kt:2612"
+ },
+ {
+  "en": "Resolution, HDR, codec, frame rate and audio when you pause, with tips on motion smoothing and super resolution",
+  "from": "Launcher.kt:2612"
+ },
+ {
+  "en": "Playback info look",
+  "from": "Launcher.kt:2614"
+ },
+ {
+  "en": "one thin line across the top",
+  "from": "Launcher.kt:2615"
+ },
+ {
+  "en": "a small panel, top right",
+  "from": "Launcher.kt:2615"
+ },
+ {
+  "en": "Card — a small panel, top right",
+  "from": "Launcher.kt:2619"
+ },
+ {
+  "en": "Band — one thin line across the top",
+  "from": "Launcher.kt:2619"
+ },
+ {
+  "en": "Remote buttons",
+  "from": "Launcher.kt:2628"
+ },
+ {
+  "en": "Off · changed buttons do their normal job until you turn this on",
+  "from": "Launcher.kt:2631"
+ },
+ {
+  "en": "Paused · every button does its normal job",
+  "from": "Launcher.kt:2632"
+ },
+ {
+  "en": "No buttons changed",
+  "from": "Launcher.kt:2633"
+ },
+ {
+  "en": "{0} button",
+  "from": "Launcher.kt:2634"
+ },
+ {
+  "en": "Change what a button does",
+  "from": "Launcher.kt:2636"
+ },
+ {
+  "en": "{0} · open an app, the quick panel, play/pause…",
+  "from": "Launcher.kt:2636"
+ },
+ {
+  "en": "Try your buttons",
+  "from": "Launcher.kt:2637"
+ },
+ {
+  "en": "Press any button to see its name and what it does now",
+  "from": "Launcher.kt:2637"
  },
  {
   "en": "Voice button",
-  "from": "Launcher.kt:2414"
+  "from": "Launcher.kt:2643"
  },
  {
   "en": "Hold the remote's mic button and speak (English, offline)",
-  "from": "Launcher.kt:2414",
+  "from": "Launcher.kt:2643",
   "note": "Here \"English\" really is English (the voice model, keyboard, or the system/app language): keep it as English."
  },
  {
   "en": "Keep voice ready",
-  "from": "Launcher.kt:2415"
+  "from": "Launcher.kt:2644"
  },
  {
   "en": "Instant on-projector replies; uses ~290 MB",
-  "from": "Launcher.kt:2415"
+  "from": "Launcher.kt:2644"
  },
  {
   "en": "Microphone & commands",
-  "from": "Launcher.kt:2417"
+  "from": "Launcher.kt:2646"
  },
  {
   "en": "Pick the mic, test it, see what you can say",
-  "from": "Launcher.kt:2417"
+  "from": "Launcher.kt:2646"
  },
  {
   "en": "Online voice ({0})",
-  "from": "Launcher.kt:2420"
+  "from": "Launcher.kt:2649"
  },
  {
   "en": "Sends the clip recorded while you hold the button to {0}, with the titles on your Home screen so names are heard right. Faster and frees ~276 MB. Needs internet and an API key.",
-  "from": "Launcher.kt:2421"
+  "from": "Launcher.kt:2650"
  },
  {
   "en": "Offline voice pack",
-  "from": "Launcher.kt:2426"
+  "from": "Launcher.kt:2655"
  },
  {
   "en": "Built into this build",
-  "from": "Launcher.kt:2427"
+  "from": "Launcher.kt:2656"
  },
  {
   "en": "Installed ({0} MB) · works without internet · OK to remove",
-  "from": "Launcher.kt:2428"
+  "from": "Launcher.kt:2657"
  },
  {
   "en": "Not installed · {0} MB download · only needed for voice without internet",
-  "from": "Launcher.kt:2429"
+  "from": "Launcher.kt:2658"
  },
  {
   "en": "Remove the offline voice pack?",
-  "from": "Launcher.kt:2433"
+  "from": "Launcher.kt:2662"
  },
  {
   "en": "Frees {0} MB. Voice keeps working with an online key.",
-  "from": "Launcher.kt:2434"
+  "from": "Launcher.kt:2663"
  },
  {
   "en": "Remove",
-  "from": "Launcher.kt:2435"
+  "from": "Launcher.kt:2664"
  },
  {
   "en": "Downloading the voice pack ({0} MB)…",
-  "from": "Launcher.kt:2437"
+  "from": "Launcher.kt:2666"
  },
  {
   "en": "Voice pack {0}%",
-  "from": "Launcher.kt:2440"
+  "from": "Launcher.kt:2669"
  },
  {
   "en": "Voice pack installed",
-  "from": "Launcher.kt:2441"
+  "from": "Launcher.kt:2671"
+ },
+ {
+  "en": "(from {0})",
+  "from": "Launcher.kt:2672"
+ },
+ {
+  "en": "Voice pack not downloaded",
+  "from": "Launcher.kt:2673"
+ },
+ {
+  "en": "Or download {0} on a phone or computer (from {1}), put them in the Download folder or on a USB stick, and use \"Voice pack from USB or Download\" below.",
+  "from": "Launcher.kt:2673"
+ },
+ {
+  "en": "Voice pack from USB or Download",
+  "from": "Launcher.kt:2682"
+ },
+ {
+  "en": "No internet here? Put {0} on a USB stick or in the Download folder. Each file is checked byte for byte.",
+  "from": "Launcher.kt:2682"
+ },
+ {
+  "en": "Copy",
+  "from": "Launcher.kt:2683"
+ },
+ {
+  "en": "Looking for the voice pack…",
+  "from": "Launcher.kt:2684"
+ },
+ {
+  "en": "Couldn't look: {0}",
+  "from": "Launcher.kt:2686"
+ },
+ {
+  "en": "Voice pack not copied",
+  "from": "Launcher.kt:2690"
  },
  {
   "en": "API key",
-  "from": "Launcher.kt:2446"
+  "from": "Launcher.kt:2695"
  },
  {
   "en": "· free key: console.groq.com → API Keys",
-  "from": "Launcher.kt:2446"
+  "from": "Launcher.kt:2695"
  },
  {
   "en": "Type",
-  "from": "Launcher.kt:2446"
+  "from": "Launcher.kt:2695"
  },
  {
   "en": "Import key from file",
-  "from": "Launcher.kt:2447"
+  "from": "Launcher.kt:2696"
  },
  {
   "en": "From a computer: adb shell 'echo YOUR_KEY > /sdcard/Android/data/app.lanterna/files/voice_api_key.txt' — then press Import (the file is deleted)",
-  "from": "Launcher.kt:2447"
+  "from": "Launcher.kt:2696"
  },
  {
   "en": "Import",
-  "from": "Launcher.kt:2448"
+  "from": "Launcher.kt:2697"
  },
  {
   "en": "Key imported",
-  "from": "Launcher.kt:2448"
+  "from": "Launcher.kt:2697"
  },
  {
   "en": "No key file found",
-  "from": "Launcher.kt:2448"
+  "from": "Launcher.kt:2697"
  },
  {
   "en": "Service",
-  "from": "Launcher.kt:2449"
+  "from": "Launcher.kt:2698"
  },
  {
   "en": "Change",
-  "from": "Launcher.kt:2449"
+  "from": "Launcher.kt:2698"
  },
  {
   "en": "Smarter understanding",
-  "from": "Launcher.kt:2450"
+  "from": "Launcher.kt:2699"
  },
  {
   "en": "Fixes misheard names and commands with Groq's free text model",
-  "from": "Launcher.kt:2450"
+  "from": "Launcher.kt:2699"
  },
  {
   "en": "Fall back to on-projector voice",
-  "from": "Launcher.kt:2451"
+  "from": "Launcher.kt:2700"
  },
  {
   "en": "Use the built-in model if online fails",
-  "from": "Launcher.kt:2451"
+  "from": "Launcher.kt:2700"
  },
  {
   "en": "English only (no Chinese pop-up)",
-  "from": "Launcher.kt:2453",
+  "from": "Launcher.kt:2702",
   "note": "Here \"English\" really is English (the voice model, keyboard, or the system/app language): keep it as English."
  },
  {
   "en": "XGIMI turns its Baidu voice back on at every start-up. On: Lanterna switches it off 30 s after start-up finishes.",
-  "from": "Launcher.kt:2454"
+  "from": "Launcher.kt:2703"
  },
  {
   "en": "Last: {0}",
-  "from": "Launcher.kt:2455"
+  "from": "Launcher.kt:2704"
  },
  {
   "en": "Switching Baidu voice off…",
-  "from": "Launcher.kt:2457"
+  "from": "Launcher.kt:2706"
  },
  {
   "en": "Turning Baidu voice back on…",
-  "from": "Launcher.kt:2457"
+  "from": "Launcher.kt:2706"
  },
  {
   "en": "Not connected to a network",
-  "from": "Launcher.kt:2467"
+  "from": "Launcher.kt:2716"
  },
  {
   "en": "Scan with your phone's camera",
-  "from": "Launcher.kt:2474"
+  "from": "Launcher.kt:2723"
  },
  {
   "en": "Connect a phone",
-  "from": "Launcher.kt:2477"
+  "from": "Launcher.kt:2728"
  },
  {
-  "en": "YouTube app",
-  "from": "Launcher.kt:2485"
- },
- {
-  "en": "None installed",
-  "from": "Launcher.kt:2485"
- },
- {
-  "en": "No app that plays YouTube links",
-  "from": "Launcher.kt:2488"
- },
- {
-  "en": "“YouTube” means",
-  "from": "Launcher.kt:2489"
- },
- {
-  "en": "Web browser",
-  "from": "Launcher.kt:2495"
- },
- {
-  "en": "· Nuvio, Stremio or another app that opens movie pages",
-  "from": "Launcher.kt:2504"
+  "en": "Phone connected",
+  "from": "Launcher.kt:2733"
  },
  {
   "en": "Apps that can install updates",
-  "from": "Launcher.kt:2508"
+  "from": "Launcher.kt:2744"
  },
  {
   "en": "No installed app asks for this",
-  "from": "Launcher.kt:2509"
+  "from": "Launcher.kt:2745"
  },
  {
   "en": "None · lets apps like SmartTube update themselves",
-  "from": "Launcher.kt:2510"
- },
- {
-  "en": "No installed app asks to install apps",
-  "from": "Launcher.kt:2512"
- },
- {
-  "en": "Can install apps and updates",
-  "from": "Launcher.kt:2514"
- },
- {
-  "en": "Changing…",
-  "from": "Launcher.kt:2520"
- },
- {
-  "en": "SEARCH INSIDE APPS",
-  "from": "Launcher.kt:2529"
- },
- {
-  "en": "Say “search <app> for …” or “… on <app>”. Automatic uses what the app supports.",
-  "from": "Launcher.kt:2530"
- },
- {
-  "en": "· automatic",
-  "from": "Launcher.kt:2533"
- },
- {
-  "en": "Automatic ({0})",
-  "from": "Launcher.kt:2541"
- },
- {
-  "en": "Custom link…",
-  "from": "Launcher.kt:2546"
- },
- {
-  "en": "No search, just open the app",
-  "from": "Launcher.kt:2547"
- },
- {
-  "en": "Search in {0}",
-  "from": "Launcher.kt:2550"
- },
- {
-  "en": "Link for {0}",
-  "from": "Launcher.kt:2558"
- },
- {
-  "en": "{q} is replaced by what you say.",
-  "from": "Launcher.kt:2558"
- },
- {
-  "en": "The link needs {q}",
-  "from": "Launcher.kt:2561"
- },
- {
-  "en": "Remote and keyboard on your phone (same Wi-Fi)",
-  "from": "Launcher.kt:2569"
- },
- {
-  "en": "Scan a QR code with the phone camera",
-  "from": "Launcher.kt:2574"
- },
- {
-  "en": "Address",
-  "from": "Launcher.kt:2576"
- },
- {
-  "en": "Paired phones",
-  "from": "Launcher.kt:2579"
- },
- {
-  "en": "{0} · a new phone asks for a 6-digit code shown here",
-  "from": "Launcher.kt:2579"
- },
- {
-  "en": "Forget all",
-  "from": "Launcher.kt:2579"
- },
- {
-  "en": "Phones forgotten: they'll need a new code",
-  "from": "Launcher.kt:2580"
- },
- {
-  "en": "Add the page to your phone's home screen. Typing needs a text box selected on the projector.",
-  "from": "Launcher.kt:2583"
- },
- {
-  "en": "What this adds",
-  "from": "Launcher.kt:2590"
- },
- {
-  "en": "Continue watching, Up next and Trending rows on Home",
-  "from": "Launcher.kt:2590"
- },
- {
-  "en": "Country",
-  "from": "Launcher.kt:2593"
- },
- {
-  "en": "· from your time zone",
-  "from": "Launcher.kt:2593"
- },
- {
-  "en": "· Trending in {0} rows, YouTube region and voice hints",
-  "from": "Launcher.kt:2594"
- },
- {
-  "en": "Off — no local trending rows",
-  "from": "Launcher.kt:2597"
- },
- {
-  "en": "TMDB key",
-  "from": "Launcher.kt:2602"
- },
- {
-  "en": "· free: themoviedb.org → Settings → API",
-  "from": "Launcher.kt:2602"
- },
- {
-  "en": "TMDB API key (v3) or read token",
-  "from": "Launcher.kt:2604"
- },
- {
-  "en": "Trakt app",
-  "from": "Launcher.kt:2608"
- },
- {
-  "en": "ID {0} · secret {1} · free: trakt.tv/oauth/applications",
-  "from": "Launcher.kt:2608"
- },
- {
-  "en": "Import keys from file",
-  "from": "Launcher.kt:2609"
- },
- {
-  "en": "From a computer, put lines tmdb=…  trakt_id=…  (trakt_secret=… only if your app has one) in Android/data/app.lanterna/files/keys.txt, then press Import (the file is deleted)",
-  "from": "Launcher.kt:2609"
- },
- {
-  "en": "Trakt account",
-  "from": "Launcher.kt:2613"
- },
- {
-  "en": "Signed in",
-  "from": "Launcher.kt:2613"
- },
- {
-  "en": "Not signed in — you'll enter a short code on your phone",
-  "from": "Launcher.kt:2613"
- },
- {
-  "en": "Sign out",
-  "from": "Launcher.kt:2614"
- },
- {
-  "en": "Import the Trakt Client ID first",
-  "from": "Launcher.kt:2616"
- },
- {
-  "en": "{0} · {1} · Continue watching and Next up join the rows",
-  "from": "Launcher.kt:2620"
- },
- {
-  "en": "{0} · {1} · install the Jellyfin app to open titles",
-  "from": "Launcher.kt:2621"
- },
- {
-  "en": "Your own server: its Continue watching and Next up on Home, titles open in the Jellyfin app",
-  "from": "Launcher.kt:2622"
- },
- {
-  "en": "Plex",
-  "from": "Launcher.kt:2625"
- },
- {
-  "en": "{0} · {1} · On Deck joins the rows, titles open in Plex",
-  "from": "Launcher.kt:2626"
- },
- {
-  "en": "{0} · {1} · install the Plex app to open titles",
-  "from": "Launcher.kt:2627"
- },
- {
-  "en": "Your Plex server's On Deck on Home, titles open in the Plex app. Free, no Plex Pass",
-  "from": "Launcher.kt:2628"
- },
- {
-  "en": "Hidden from Continue watching",
-  "from": "Launcher.kt:2632"
- },
- {
-  "en": "Titles: {0} (hold OK on a card to hide)",
-  "from": "Launcher.kt:2632"
- },
- {
-  "en": "Show again",
-  "from": "Launcher.kt:2633"
- },
- {
-  "en": "They'll be back next time you open Home",
-  "from": "Launcher.kt:2633"
- },
- {
-  "en": "Refresh now",
-  "from": "Launcher.kt:2634"
- },
- {
-  "en": "Rows refresh by themselves every 3 hours",
-  "from": "Launcher.kt:2634"
- },
- {
-  "en": "Refresh",
-  "from": "Launcher.kt:2634"
- },
- {
-  "en": "Will refresh next time you open Home",
-  "from": "Launcher.kt:2634"
- },
- {
-  "en": "Useful apps",
-  "from": "Launcher.kt:2645"
- },
- {
-  "en": "Straight from each developer's official GitHub releases. Every download is checked — right app, right developer signature — and Android asks you before installing.",
-  "from": "Launcher.kt:2645"
- },
- {
-  "en": "Allow Lanterna to install apps",
-  "from": "Launcher.kt:2646"
- },
- {
-  "en": "Needed once. Uses ADB for a moment, like setup does.",
-  "from": "Launcher.kt:2646"
- },
- {
-  "en": "Allow",
-  "from": "Launcher.kt:2646"
- },
- {
-  "en": "Allow installs",
-  "from": "Launcher.kt:2647"
- },
- {
-  "en": "Installed {0} · update {1}",
-  "from": "Launcher.kt:2656"
- },
- {
-  "en": "Installed {0}",
-  "from": "Launcher.kt:2657"
- },
- {
-  "en": "Not installed · {0} MB · {1}",
-  "from": "Launcher.kt:2658"
- },
- {
-  "en": "Not installed · couldn't reach GitHub",
-  "from": "Launcher.kt:2659"
- },
- {
-  "en": "Not installed · checking…",
-  "from": "Launcher.kt:2660"
- },
- {
-  "en": "Update",
-  "from": "Launcher.kt:2663"
- },
- {
-  "en": "Install",
-  "from": "Launcher.kt:2665"
- },
- {
-  "en": "Allow Lanterna to install apps first (top of this page)",
-  "from": "Launcher.kt:2678"
- },
- {
-  "en": "Downloading {0}…",
-  "from": "Launcher.kt:2679"
- },
- {
-  "en": "Downloading {0}… {1}%",
-  "from": "Launcher.kt:2684"
- },
- {
-  "en": "Checked: genuine {0}. Opening the installer…",
-  "from": "Launcher.kt:2685"
- },
- {
-  "en": "Not installed",
-  "from": "Launcher.kt:2690"
- },
- {
-  "en": "Something went wrong",
-  "from": "Launcher.kt:2690"
- },
- {
-  "en": "YouTube Continue watching, New from subscriptions and Recommended rows on Home. Videos open in",
-  "from": "Launcher.kt:2698"
- },
- {
-  "en": "your YouTube app",
-  "from": "Launcher.kt:2699"
- },
- {
-  "en": "(change under App actions).",
-  "from": "Launcher.kt:2699"
- },
- {
-  "en": "Official sign-in (stable)",
-  "from": "Launcher.kt:2702"
- },
- {
-  "en": "Gives New from subscriptions. Needs your own free Google Cloud app: console.cloud.google.com → enable YouTube Data API v3 → OAuth consent screen (External, then Publish app) → Credentials → OAuth client ID → TVs and Limited Input devices.",
-  "from": "Launcher.kt:2702"
- },
- {
-  "en": "Google app",
-  "from": "Launcher.kt:2705"
- },
- {
-  "en": "ID {0} · secret {1} · or keys.txt lines youtube_id=… youtube_secret=… (Movies & shows → Import)",
-  "from": "Launcher.kt:2705"
- },
- {
-  "en": "…apps.googleusercontent.com",
-  "from": "Launcher.kt:2708"
- },
- {
-  "en": "GOCSPX-…",
-  "from": "Launcher.kt:2709"
- },
- {
-  "en": "Client ID",
-  "from": "Launcher.kt:2710"
- },
- {
-  "en": "Client secret (leave empty to keep)",
-  "from": "Launcher.kt:2711"
- },
- {
-  "en": "Google OAuth client",
-  "from": "Launcher.kt:2712"
- },
- {
-  "en": "Official account",
-  "from": "Launcher.kt:2717"
- },
- {
-  "en": "Add the Google client ID and secret first",
-  "from": "Launcher.kt:2720"
- },
- {
-  "en": "TV app sign-in (unofficial)",
-  "from": "Launcher.kt:2726"
- },
- {
-  "en": "Gives Recommended and Continue watching (and subscriptions if you skip the official one). Signs in the way SmartTube does, with a code on your phone. Not allowed by YouTube's terms and may stop working at any time.",
-  "from": "Launcher.kt:2726"
- },
- {
-  "en": "TV app account",
-  "from": "Launcher.kt:2728"
- },
- {
-  "en": "Not signed in",
-  "from": "Launcher.kt:2728"
- },
- {
-  "en": "Import the TV client first: keys.txt lines youtube_tv_id=… youtube_tv_secret=… (Movies & shows → Import)",
-  "from": "Launcher.kt:2731"
- },
- {
-  "en": "Use TV app rows",
-  "from": "Launcher.kt:2734"
- },
- {
-  "en": "Off hides Recommended and Continue watching without signing out",
-  "from": "Launcher.kt:2734"
- },
- {
-  "en": "Last problem",
-  "from": "Launcher.kt:2735"
- },
- {
-  "en": "YouTube rows refresh by themselves every 30 minutes",
-  "from": "Launcher.kt:2737"
- },
- {
-  "en": "gsk_…",
-  "from": "Launcher.kt:2742"
- },
- {
-  "en": "Online voice API key",
-  "from": "Launcher.kt:2743"
- },
- {
-  "en": "Online voice on",
   "from": "Launcher.kt:2746"
  },
  {
-  "en": "Address (OpenAI-style, ends in /v1)",
+  "en": "No installed app asks to install apps",
+  "from": "Launcher.kt:2748"
+ },
+ {
+  "en": "Can install apps and updates",
+  "from": "Launcher.kt:2750"
+ },
+ {
+  "en": "Changing…",
   "from": "Launcher.kt:2756"
  },
  {
-  "en": "Model",
-  "from": "Launcher.kt:2757"
+  "en": "Search inside apps",
+  "from": "Launcher.kt:2772"
  },
  {
-  "en": "Online voice service",
-  "from": "Launcher.kt:2758"
+  "en": "Say “search <app> for …” or “… on <app>”. Automatic uses what the app supports.",
+  "from": "Launcher.kt:2772"
  },
  {
-  "en": "Groq default",
-  "from": "Launcher.kt:2760"
- },
- {
-  "en": "System and per-app language",
-  "from": "Launcher.kt:2767"
- },
- {
-  "en": "ADB (network debugging)",
-  "from": "Launcher.kt:2768"
- },
- {
-  "en": "On — reachable on your Wi-Fi",
-  "from": "Launcher.kt:2768"
- },
- {
-  "en": "Help support your model",
-  "from": "Launcher.kt:2769"
- },
- {
-  "en": "Collect what's needed to support another XGIMI model",
-  "from": "Launcher.kt:2769"
- },
- {
-  "en": "About",
-  "from": "Launcher.kt:2770"
- },
- {
-  "en": "Lanterna {0} · free and open source",
-  "from": "Launcher.kt:2770"
- },
- {
-  "en": "A clean English home screen and tools for the XGIMI RS 30 Ultra Max. Everything it changes is reversible under Restore & undo.",
-  "from": "Launcher.kt:2772",
-  "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
- },
- {
-  "en": "Source: {0}",
-  "from": "Launcher.kt:2773"
- },
- {
-  "en": "Keeps small trace files for bug reports (Android/data/app.lanterna/files). Off normally.",
+  "en": "· automatic",
   "from": "Launcher.kt:2776"
  },
  {
-  "en": "Credits & notices",
-  "from": "Launcher.kt:2777"
- },
- {
-  "en": "TMDB, speech model, libraries",
-  "from": "Launcher.kt:2777"
- },
- {
-  "en": "Credits",
+  "en": "Other apps",
   "from": "Launcher.kt:2778"
  },
  {
-  "en": "Support Lanterna",
-  "from": "Launcher.kt:2780"
+  "en": "{0} apps with no search of their own · choose one to give it a search",
+  "from": "Launcher.kt:2778"
  },
  {
-  "en": "Scan with your phone to chip in · thank you",
-  "from": "Launcher.kt:2780"
+  "en": "Set up search in",
+  "from": "Launcher.kt:2779"
  },
  {
-  "en": "Ko-fi · card or PayPal",
-  "from": "Launcher.kt:2788"
- },
- {
-  "en": "UPI (India)",
+  "en": "Automatic ({0})",
   "from": "Launcher.kt:2789"
  },
  {
-  "en": "Back up settings",
-  "from": "Launcher.kt:2797"
+  "en": "Custom link…",
+  "from": "Launcher.kt:2794"
  },
  {
-  "en": "Keys, Trakt sign-in, button mappings, Home layout, pins. Saved to Download/Lanterna.",
-  "from": "Launcher.kt:2797"
+  "en": "No search, just open the app",
+  "from": "Launcher.kt:2795"
  },
  {
-  "en": "Saved to",
+  "en": "Search in {0}",
   "from": "Launcher.kt:2798"
  },
  {
-  "en": "Backup failed: {0}",
-  "from": "Launcher.kt:2798"
+  "en": "Link for {0}",
+  "from": "Launcher.kt:2806"
  },
  {
-  "en": "Restore settings",
-  "from": "Launcher.kt:2802"
+  "en": "{q} is replaced by what you say.",
+  "from": "Launcher.kt:2806"
  },
  {
-  "en": "Last backup:",
-  "from": "Launcher.kt:2802"
- },
- {
-  "en": "Finds your newest backup in Download/Lanterna, also after a reinstall.",
-  "from": "Launcher.kt:2802"
- },
- {
-  "en": "Looking for a backup…",
-  "from": "Launcher.kt:2803"
- },
- {
-  "en": "No backup found in Download/Lanterna. You can also restore from the phone remote.",
-  "from": "Launcher.kt:2807"
- },
- {
-  "en": "Restore settings?",
-  "from": "Launcher.kt:2808"
- },
- {
-  "en": "Restores {0}. Settings not in the backup stay as they are.",
-  "from": "Launcher.kt:2808"
- },
- {
-  "en": "Restore",
+  "en": "The link needs {q}",
   "from": "Launcher.kt:2809"
  },
  {
-  "en": "Restored {0} settings",
-  "from": "Launcher.kt:2809"
+  "en": "Phone remote",
+  "from": "Launcher.kt:2817"
  },
  {
-  "en": "Default home app",
-  "from": "Launcher.kt:2815"
- },
- {
-  "en": "Key service (remapper, voice button, sleep)",
+  "en": "Remote and keyboard on your phone (same Wi-Fi)",
   "from": "Launcher.kt:2818"
  },
  {
-  "en": "Key service off",
-  "from": "Launcher.kt:2819"
- },
- {
-  "en": "Time zone",
-  "from": "Launcher.kt:2820"
- },
- {
-  "en": "{0} · XGIMI default: Asia/Shanghai, automatic",
-  "from": "Launcher.kt:2820"
- },
- {
-  "en": "Restore China",
-  "from": "Launcher.kt:2821"
- },
- {
-  "en": "Time zone restored",
-  "from": "Launcher.kt:2821"
- },
- {
-  "en": "System language",
-  "from": "Launcher.kt:2822"
- },
- {
-  "en": "{0} · saved original: {1}",
-  "from": "Launcher.kt:2822"
- },
- {
-  "en": "Chinese",
+  "en": "Scan a QR code with the phone camera",
   "from": "Launcher.kt:2823"
  },
  {
-  "en": "Set to Chinese — reboot to apply fully",
-  "from": "Launcher.kt:2823"
+  "en": "Address",
+  "from": "Launcher.kt:2825"
  },
  {
-  "en": "XGIMI apps",
-  "from": "Launcher.kt:2827"
- },
- {
-  "en": "Baidu voice is switched off — turn it back on from a computer: adb shell pm enable com.xgimi.duertts",
-  "from": "Launcher.kt:2827"
- },
- {
-  "en": "All on. Lanterna never switches XGIMI apps off (one is needed at start-up).",
+  "en": "Paired phones",
   "from": "Launcher.kt:2828"
  },
  {
-  "en": "Restore XGIMI launcher?",
-  "from": "Launcher.kt:2832"
+  "en": "{0} · a new phone asks for a 6-digit code shown here",
+  "from": "Launcher.kt:2828"
  },
  {
-  "en": "Hands the Home button back to XGIMI's default (Chinese) launcher. Lanterna stays installed; you can switch back here anytime.",
-  "from": "Launcher.kt:2833"
+  "en": "Forget all",
+  "from": "Launcher.kt:2828"
  },
  {
-  "en": "Restore XGIMI",
+  "en": "Forget all phones?",
+  "from": "Launcher.kt:2829"
+ },
+ {
+  "en": "Every paired phone will need a new code to work as a remote again.",
+  "from": "Launcher.kt:2829"
+ },
+ {
+  "en": "Phones forgotten: they'll need a new code",
+  "from": "Launcher.kt:2830"
+ },
+ {
+  "en": "Tip",
   "from": "Launcher.kt:2834"
  },
  {
-  "en": "Ask me every time (Android's chooser)",
+  "en": "Add the page to your phone's home screen. Typing needs a text box selected on the projector.",
+  "from": "Launcher.kt:2834"
+ },
+ {
+  "en": "Continue watching, Up next and Trending rows on Home. Which app opens them, and your country, are under Watching.",
+  "from": "Launcher.kt:2841"
+ },
+ {
+  "en": "TMDB key",
+  "from": "Launcher.kt:2842"
+ },
+ {
+  "en": "· free: themoviedb.org → Settings → API",
+  "from": "Launcher.kt:2842"
+ },
+ {
+  "en": "TMDB API key (v3) or read token",
   "from": "Launcher.kt:2844"
  },
  {
-  "en": "Home app",
+  "en": "Trakt app",
   "from": "Launcher.kt:2848"
  },
  {
+  "en": "ID {0} · secret {1} · free: trakt.tv/oauth/applications",
+  "from": "Launcher.kt:2848"
+ },
+ {
+  "en": "Import keys from file",
+  "from": "Launcher.kt:2849"
+ },
+ {
+  "en": "From a computer, put lines tmdb=…  trakt_id=…  (trakt_secret=… only if your app has one) in Android/data/app.lanterna/files/keys.txt, then press Import (the file is deleted)",
+  "from": "Launcher.kt:2849"
+ },
+ {
+  "en": "Trakt account",
+  "from": "Launcher.kt:2853"
+ },
+ {
+  "en": "Signed in",
+  "from": "Launcher.kt:2853"
+ },
+ {
+  "en": "Not signed in — you'll enter a short code on your phone",
+  "from": "Launcher.kt:2853"
+ },
+ {
+  "en": "Sign out",
+  "from": "Launcher.kt:2854"
+ },
+ {
+  "en": "Import the Trakt Client ID first",
+  "from": "Launcher.kt:2856"
+ },
+ {
+  "en": "{0} · {1} · Continue watching and Next up join the rows",
+  "from": "Launcher.kt:2860"
+ },
+ {
+  "en": "{0} · {1} · install the Jellyfin app to open titles",
+  "from": "Launcher.kt:2861"
+ },
+ {
+  "en": "Your own server: its Continue watching and Next up on Home, titles open in the Jellyfin app",
+  "from": "Launcher.kt:2862"
+ },
+ {
+  "en": "Plex",
+  "from": "Launcher.kt:2865"
+ },
+ {
+  "en": "{0} · {1} · On Deck joins the rows, titles open in Plex",
+  "from": "Launcher.kt:2866"
+ },
+ {
+  "en": "{0} · {1} · install the Plex app to open titles",
+  "from": "Launcher.kt:2867"
+ },
+ {
+  "en": "Your Plex server's On Deck on Home, titles open in the Plex app. Free, no Plex Pass",
+  "from": "Launcher.kt:2868"
+ },
+ {
+  "en": "Hidden from Continue watching",
+  "from": "Launcher.kt:2872"
+ },
+ {
+  "en": "Titles: {0} (hold OK on a card to hide)",
+  "from": "Launcher.kt:2872"
+ },
+ {
+  "en": "Show again",
+  "from": "Launcher.kt:2873"
+ },
+ {
+  "en": "They'll be back next time you open Home",
+  "from": "Launcher.kt:2873"
+ },
+ {
+  "en": "Refresh now",
+  "from": "Launcher.kt:2874"
+ },
+ {
+  "en": "Rows refresh by themselves every 3 hours",
+  "from": "Launcher.kt:2874"
+ },
+ {
+  "en": "Refresh",
+  "from": "Launcher.kt:2874"
+ },
+ {
+  "en": "Will refresh next time you open Home",
+  "from": "Launcher.kt:2874"
+ },
+ {
+  "en": "Useful apps",
+  "from": "Launcher.kt:2885"
+ },
+ {
+  "en": "Straight from each developer's official GitHub releases. Every download is checked — right app, right developer signature — and Android asks you before installing.",
+  "from": "Launcher.kt:2885"
+ },
+ {
+  "en": "Allow Lanterna to install apps",
+  "from": "Launcher.kt:2886"
+ },
+ {
+  "en": "Needed once. Uses ADB for a moment, like setup does.",
+  "from": "Launcher.kt:2886"
+ },
+ {
+  "en": "Allow",
+  "from": "Launcher.kt:2886"
+ },
+ {
+  "en": "Allow installs",
+  "from": "Launcher.kt:2887"
+ },
+ {
+  "en": "Installed {0} · update {1}",
+  "from": "Launcher.kt:2902"
+ },
+ {
+  "en": "Installed {0}",
+  "from": "Launcher.kt:2903"
+ },
+ {
+  "en": "Not installed ·",
+  "from": "Launcher.kt:2904"
+ },
+ {
+  "en": "{0} MB ·",
+  "from": "Launcher.kt:2904"
+ },
+ {
+  "en": "Not installed · couldn't reach GitHub (see above)",
+  "from": "Launcher.kt:2905"
+ },
+ {
+  "en": "Not installed · checking…",
+  "from": "Launcher.kt:2906"
+ },
+ {
+  "en": "Update",
+  "from": "Launcher.kt:2909"
+ },
+ {
+  "en": "Install",
+  "from": "Launcher.kt:2911"
+ },
+ {
+  "en": "· from {0} (developer-signed copy)",
+  "from": "Launcher.kt:2914"
+ },
+ {
+  "en": "From a USB stick or the Download folder",
+  "from": "Launcher.kt:2917"
+ },
+ {
+  "en": "No internet here? Download an app's APK from its GitHub page on a phone or computer and put it on a USB stick or in the Download folder, keeping its file name. Only the apps above, and only when the developer's signature checks out.",
+  "from": "Launcher.kt:2917"
+ },
+ {
+  "en": "Allow Lanterna to install apps first (top of this page)",
+  "from": "Launcher.kt:2928"
+ },
+ {
+  "en": "Looking for apps…",
+  "from": "Launcher.kt:2929"
+ },
+ {
+  "en": "Couldn't look",
+  "from": "Launcher.kt:2936"
+ },
+ {
+  "en": "Something went wrong",
+  "from": "Launcher.kt:2936"
+ },
+ {
+  "en": "No apps found",
+  "from": "Launcher.kt:2937"
+ },
+ {
+  "en": "No APK of the apps on this page, signed by its developer, was found in Download or on a USB stick (up to two folders deep).",
+  "from": "Launcher.kt:2937"
+ },
+ {
+  "en": "Install which app?",
+  "from": "Launcher.kt:2938"
+ },
+ {
+  "en": "Couldn't install: {0}",
+  "from": "Launcher.kt:2940"
+ },
+ {
+  "en": "Downloading {0}…",
+  "from": "Launcher.kt:2950"
+ },
+ {
+  "en": "Downloading {0}… {1}%",
+  "from": "Launcher.kt:2955"
+ },
+ {
+  "en": "Checked: genuine {0}. Opening the installer…",
+  "from": "Launcher.kt:2956"
+ },
+ {
+  "en": "Not installed",
+  "from": "Launcher.kt:2962"
+ },
+ {
+  "en": "Continue watching, New from subscriptions and Recommended rows on Home. Videos open in",
+  "from": "Launcher.kt:2970"
+ },
+ {
+  "en": "your YouTube app",
+  "from": "Launcher.kt:2971"
+ },
+ {
+  "en": "(change under Watching).",
+  "from": "Launcher.kt:2971"
+ },
+ {
+  "en": "Official sign-in (stable)",
+  "from": "Launcher.kt:2973"
+ },
+ {
+  "en": "Gives New from subscriptions. Needs your own free Google Cloud app: console.cloud.google.com → enable YouTube Data API v3 → OAuth consent screen (External, then Publish app) → Credentials → OAuth client ID → TVs and Limited Input devices.",
+  "from": "Launcher.kt:2973"
+ },
+ {
+  "en": "Google app",
+  "from": "Launcher.kt:2976"
+ },
+ {
+  "en": "ID {0} · secret {1} · or keys.txt lines youtube_id=… youtube_secret=… (Movies & shows → Import)",
+  "from": "Launcher.kt:2976"
+ },
+ {
+  "en": "…apps.googleusercontent.com",
+  "from": "Launcher.kt:2979"
+ },
+ {
+  "en": "GOCSPX-…",
+  "from": "Launcher.kt:2980"
+ },
+ {
+  "en": "Client ID",
+  "from": "Launcher.kt:2981"
+ },
+ {
+  "en": "Client secret (leave empty to keep)",
+  "from": "Launcher.kt:2982"
+ },
+ {
+  "en": "Google OAuth client",
+  "from": "Launcher.kt:2983"
+ },
+ {
+  "en": "Official account",
+  "from": "Launcher.kt:2988"
+ },
+ {
+  "en": "Add the Google client ID and secret first",
+  "from": "Launcher.kt:2991"
+ },
+ {
+  "en": "TV app sign-in (unofficial)",
+  "from": "Launcher.kt:2997"
+ },
+ {
+  "en": "Gives Recommended and Continue watching (and subscriptions if you skip the official one). Signs in the way SmartTube does, with a code on your phone. Not allowed by YouTube's terms and may stop working at any time.",
+  "from": "Launcher.kt:2997"
+ },
+ {
+  "en": "TV app account",
+  "from": "Launcher.kt:2999"
+ },
+ {
+  "en": "Not signed in",
+  "from": "Launcher.kt:2999"
+ },
+ {
+  "en": "Import the TV client first: keys.txt lines youtube_tv_id=… youtube_tv_secret=… (Movies & shows → Import)",
+  "from": "Launcher.kt:3002"
+ },
+ {
+  "en": "Use TV app rows",
+  "from": "Launcher.kt:3005"
+ },
+ {
+  "en": "Off hides Recommended and Continue watching without signing out",
+  "from": "Launcher.kt:3005"
+ },
+ {
+  "en": "Last problem",
+  "from": "Launcher.kt:3006"
+ },
+ {
+  "en": "YouTube rows refresh by themselves every 30 minutes",
+  "from": "Launcher.kt:3008"
+ },
+ {
+  "en": "gsk_…",
+  "from": "Launcher.kt:3013"
+ },
+ {
+  "en": "Online voice API key",
+  "from": "Launcher.kt:3014"
+ },
+ {
+  "en": "Online voice on",
+  "from": "Launcher.kt:3017"
+ },
+ {
+  "en": "Address (OpenAI-style, ends in /v1)",
+  "from": "Launcher.kt:3027"
+ },
+ {
+  "en": "Model",
+  "from": "Launcher.kt:3028"
+ },
+ {
+  "en": "Online voice service",
+  "from": "Launcher.kt:3029"
+ },
+ {
+  "en": "Groq default",
+  "from": "Launcher.kt:3031"
+ },
+ {
+  "en": "About",
+  "from": "Launcher.kt:3038"
+ },
+ {
+  "en": "Lanterna {0} · free and open source",
+  "from": "Launcher.kt:3039"
+ },
+ {
+  "en": "A clean English home screen and tools for the XGIMI RS 30 Ultra Max. Everything it changes is reversible under Setup & undo.",
+  "from": "Launcher.kt:3041"
+ },
+ {
+  "en": "Source: {0}",
+  "from": "Launcher.kt:3042"
+ },
+ {
+  "en": "Credits & notices",
+  "from": "Launcher.kt:3045"
+ },
+ {
+  "en": "TMDB, speech model, libraries",
+  "from": "Launcher.kt:3045"
+ },
+ {
+  "en": "Credits",
+  "from": "Launcher.kt:3046"
+ },
+ {
+  "en": "Support Lanterna",
+  "from": "Launcher.kt:3048"
+ },
+ {
+  "en": "Scan with your phone to chip in · thank you",
+  "from": "Launcher.kt:3048"
+ },
+ {
+  "en": "Ko-fi · card or PayPal",
+  "from": "Launcher.kt:3056"
+ },
+ {
+  "en": "UPI (India)",
+  "from": "Launcher.kt:3057"
+ },
+ {
+  "en": "Advanced",
+  "from": "Launcher.kt:3062"
+ },
+ {
+  "en": "Projector's system language",
+  "from": "Launcher.kt:3063"
+ },
+ {
+  "en": "Opens XGIMI's hidden Chinese / English switch · Lanterna's own language is under Home screen",
+  "from": "Launcher.kt:3063"
+ },
+ {
+  "en": "Help support your model",
+  "from": "Launcher.kt:3067"
+ },
+ {
+  "en": "Collect what's needed to support another XGIMI model",
+  "from": "Launcher.kt:3067"
+ },
+ {
+  "en": "Keeps small trace files for bug reports (Android/data/app.lanterna/files). Off normally.",
+  "from": "Launcher.kt:3069"
+ },
+ {
+  "en": "ADB (for a computer)",
+  "from": "Launcher.kt:3072"
+ },
+ {
+  "en": "Back up",
+  "from": "Launcher.kt:3080"
+ },
+ {
+  "en": "Back up settings",
+  "from": "Launcher.kt:3081"
+ },
+ {
+  "en": "Keys, Trakt sign-in, button changes, Home layout, pins. Saved to Download/Lanterna.",
+  "from": "Launcher.kt:3081"
+ },
+ {
+  "en": "Saved to",
+  "from": "Launcher.kt:3082"
+ },
+ {
+  "en": "Backup failed: {0}",
+  "from": "Launcher.kt:3082"
+ },
+ {
+  "en": "Restore settings",
+  "from": "Launcher.kt:3085"
+ },
+ {
+  "en": "Last backup:",
+  "from": "Launcher.kt:3085"
+ },
+ {
+  "en": "Finds your newest backup in Download/Lanterna, also after a reinstall.",
+  "from": "Launcher.kt:3085"
+ },
+ {
+  "en": "Looking for a backup…",
+  "from": "Launcher.kt:3086"
+ },
+ {
+  "en": "No backup found in Download/Lanterna. You can also restore from the phone remote.",
+  "from": "Launcher.kt:3091"
+ },
+ {
+  "en": "Restore settings?",
+  "from": "Launcher.kt:3092"
+ },
+ {
+  "en": "Restores {0}. Settings not in the backup stay as they are.",
+  "from": "Launcher.kt:3092"
+ },
+ {
+  "en": "Restore",
+  "from": "Launcher.kt:3093"
+ },
+ {
+  "en": "Restored {0} settings",
+  "from": "Launcher.kt:3094"
+ },
+ {
+  "en": "That file isn't a Lanterna backup",
+  "from": "Launcher.kt:3094"
+ },
+ {
+  "en": "Put XGIMI's choices back",
+  "from": "Launcher.kt:3101"
+ },
+ {
+  "en": "Each one asks before it changes anything.",
+  "from": "Launcher.kt:3101"
+ },
+ {
+  "en": "Default home app",
+  "from": "Launcher.kt:3102"
+ },
+ {
+  "en": "Key service",
+  "from": "Launcher.kt:3105"
+ },
+ {
+  "en": "On",
+  "from": "Launcher.kt:3105"
+ },
+ {
+  "en": "· runs changed remote buttons, the voice button, the quick panel button and the phone remote",
+  "from": "Launcher.kt:3105"
+ },
+ {
+  "en": "Turn the key service off?",
+  "from": "Launcher.kt:3107"
+ },
+ {
+  "en": "Changed remote buttons, the voice button, the quick panel button and the phone remote stop working until you turn it back on.",
+  "from": "Launcher.kt:3108"
+ },
+ {
+  "en": "Key service off",
+  "from": "Launcher.kt:3109"
+ },
+ {
+  "en": "Turn on",
+  "from": "Launcher.kt:3111"
+ },
+ {
+  "en": "Key service on",
+  "from": "Launcher.kt:3111"
+ },
+ {
+  "en": "· XGIMI's default",
+  "from": "Launcher.kt:3113"
+ },
+ {
+  "en": "· XGIMI's default is China time (Asia/Shanghai, automatic)",
+  "from": "Launcher.kt:3113"
+ },
+ {
+  "en": "Back to China time",
+  "from": "Launcher.kt:3114"
+ },
+ {
+  "en": "Back to China time?",
+  "from": "Launcher.kt:3115"
+ },
+ {
+  "en": "The clock switches to Asia/Shanghai with automatic time zone, as XGIMI ships it.",
+  "from": "Launcher.kt:3115"
+ },
+ {
+  "en": "Time zone restored",
+  "from": "Launcher.kt:3116"
+ },
+ {
+  "en": "Chinese · XGIMI's default. Lanterna shows English inside each app instead",
+  "from": "Launcher.kt:3121"
+ },
+ {
+  "en": "{0} · XGIMI's default is Chinese",
+  "from": "Launcher.kt:3122"
+ },
+ {
+  "en": "Back to Chinese",
+  "from": "Launcher.kt:3123"
+ },
+ {
+  "en": "Projector language back to Chinese?",
+  "from": "Launcher.kt:3124"
+ },
+ {
+  "en": "XGIMI's own menus switch to Chinese after a restart.",
+  "from": "Launcher.kt:3124"
+ },
+ {
+  "en": "Set to Chinese — restart to apply fully",
+  "from": "Launcher.kt:3125"
+ },
+ {
+  "en": "XGIMI apps",
+  "from": "Launcher.kt:3128"
+ },
+ {
+  "en": "Baidu voice is switched off — turn it back on from a computer: adb shell pm enable com.xgimi.duertts",
+  "from": "Launcher.kt:3128"
+ },
+ {
+  "en": "All on. Lanterna never switches XGIMI apps off (one is needed at start-up).",
+  "from": "Launcher.kt:3129"
+ },
+ {
+  "en": "Ask me every time (Android's chooser)",
+  "from": "Launcher.kt:3136"
+ },
+ {
+  "en": "Home app",
+  "from": "Launcher.kt:3140"
+ },
+ {
   "en": "Home app: {0}",
-  "from": "Launcher.kt:2852"
+  "from": "Launcher.kt:3144"
  },
  {
   "en": "{0} is now the home app",
-  "from": "Launcher.kt:2852"
- },
- {
-  "en": "Shortcut tiles on Home",
-  "from": "Launcher.kt:2860"
+  "from": "Launcher.kt:3144"
  },
  {
   "en": "Never",
@@ -3274,339 +3558,367 @@
  },
  {
   "en": "continue watching",
-  "from": "Metro.kt:492"
- },
- {
-  "en": "youtube · continue",
-  "from": "Metro.kt:492"
- },
- {
-  "en": "up next",
-  "from": "Metro.kt:492"
- },
- {
-  "en": "new from subscriptions",
   "from": "Metro.kt:495"
  },
  {
+  "en": "youtube · continue",
+  "from": "Metro.kt:495"
+ },
+ {
+  "en": "up next",
+  "from": "Metro.kt:495"
+ },
+ {
+  "en": "new from subscriptions",
+  "from": "Metro.kt:498"
+ },
+ {
   "en": "trending in {0}",
-  "from": "Metro.kt:499"
+  "from": "Metro.kt:502"
  },
  {
   "en": "shows in {0}",
-  "from": "Metro.kt:499"
+  "from": "Metro.kt:502"
  },
  {
   "en": "S{0} E{1} · {2}% watched",
-  "from": "Metro.kt:533"
+  "from": "Metro.kt:536"
  },
  {
   "en": "OK plays in {0} · hold OK for more",
-  "from": "Metro.kt:545"
+  "from": "Metro.kt:548"
  },
  {
   "en": "OK opens in {0} · hold OK to rate or add to your watchlist",
-  "from": "Metro.kt:546"
+  "from": "Metro.kt:549"
  },
  {
   "en": "S{0} E{1}",
-  "from": "Metro.kt:580"
+  "from": "Metro.kt:583"
  },
  {
   "en": "hdmi 1",
-  "from": "Metro.kt:629"
- },
- {
-  "en": "hdmi 2",
-  "from": "Metro.kt:629"
- },
- {
-  "en": "get apps",
   "from": "Metro.kt:632"
  },
  {
+  "en": "hdmi 2",
+  "from": "Metro.kt:632"
+ },
+ {
+  "en": "get apps",
+  "from": "Metro.kt:635"
+ },
+ {
   "en": "search movies & shows",
-  "from": "Metro.kt:652"
+  "from": "Metro.kt:655"
  },
  {
   "en": "or hold the mic",
-  "from": "Metro.kt:652"
+  "from": "Metro.kt:655"
  },
  {
   "en": "sound output",
-  "from": "MetroQuick.kt:144"
- },
- {
-  "en": "sound mode",
-  "from": "MetroQuick.kt:145"
- },
- {
-  "en": "picture mode",
-  "from": "MetroQuick.kt:148"
- },
- {
-  "en": "picture settings",
-  "from": "MetroQuick.kt:150"
- },
- {
-  "en": "picture check",
-  "from": "MetroQuick.kt:152"
- },
- {
-  "en": "score and tips",
-  "from": "MetroQuick.kt:152"
- },
- {
-  "en": "playback info",
-  "from": "MetroQuick.kt:153"
- },
- {
-  "en": "resolution, HDR, fps",
-  "from": "MetroQuick.kt:153"
- },
- {
-  "en": "tilt shift",
-  "from": "MetroQuick.kt:156"
- },
- {
-  "en": "remove keystone",
   "from": "MetroQuick.kt:157"
  },
  {
-  "en": "test patterns",
+  "en": "sound mode",
   "from": "MetroQuick.kt:158"
  },
  {
-  "en": "4K, focus",
-  "from": "MetroQuick.kt:158"
+  "en": "picture mode",
+  "from": "MetroQuick.kt:161"
  },
  {
-  "en": "all inputs",
-  "from": "MetroQuick.kt:164"
+  "en": "picture settings",
+  "from": "MetroQuick.kt:163"
  },
  {
-  "en": "turns on to",
+  "en": "picture check",
   "from": "MetroQuick.kt:165"
  },
  {
+  "en": "score and tips",
+  "from": "MetroQuick.kt:165"
+ },
+ {
+  "en": "playback info",
+  "from": "MetroQuick.kt:166"
+ },
+ {
+  "en": "resolution, HDR, fps",
+  "from": "MetroQuick.kt:166"
+ },
+ {
+  "en": "tilt shift",
+  "from": "MetroQuick.kt:169"
+ },
+ {
+  "en": "remove keystone",
+  "from": "MetroQuick.kt:170"
+ },
+ {
+  "en": "test patterns",
+  "from": "MetroQuick.kt:171"
+ },
+ {
+  "en": "4K, focus",
+  "from": "MetroQuick.kt:171"
+ },
+ {
+  "en": "all inputs",
+  "from": "MetroQuick.kt:177"
+ },
+ {
+  "en": "turns on to",
+  "from": "MetroQuick.kt:178"
+ },
+ {
   "en": "in English",
-  "from": "MetroQuick.kt:172",
+  "from": "MetroQuick.kt:185",
   "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\"). Very short: a subtitle under a tile."
  },
  {
   "en": "movies & shows",
-  "from": "MetroQuick.kt:174"
+  "from": "MetroQuick.kt:187"
  },
  {
   "en": "search, rate",
-  "from": "MetroQuick.kt:174"
+  "from": "MetroQuick.kt:187"
  },
  {
   "en": "XGIMI quick menu",
-  "from": "MetroQuick.kt:175"
+  "from": "MetroQuick.kt:188"
  },
  {
   "en": "XGIMI settings",
-  "from": "MetroQuick.kt:176"
+  "from": "MetroQuick.kt:189"
  },
  {
   "en": "about projector",
-  "from": "MetroQuick.kt:177"
+  "from": "MetroQuick.kt:190"
  },
  {
   "en": "sleep now",
-  "from": "MetroQuick.kt:178"
+  "from": "MetroQuick.kt:191"
  },
  {
   "en": "go home",
-  "from": "MetroQuick.kt:179"
+  "from": "MetroQuick.kt:192"
  },
  {
   "en": "Unpinned {0}",
-  "from": "MetroQuick.kt:200"
+  "from": "MetroQuick.kt:215"
  },
  {
   "en": "Pinned {0}",
-  "from": "MetroQuick.kt:201"
- },
- {
-  "en": "Quick settings",
   "from": "MetroQuick.kt:216"
  },
  {
+  "en": "Quick settings",
+  "from": "MetroQuick.kt:231"
+ },
+ {
   "en": "Favourites · hold OK to pin",
-  "from": "MetroQuick.kt:224"
+  "from": "MetroQuick.kt:239"
  },
  {
   "en": "favourites · hold OK to pin",
-  "from": "MetroQuick.kt:224"
+  "from": "MetroQuick.kt:239"
  },
  {
   "en": "after this",
-  "from": "MetroQuick.kt:245"
+  "from": "MetroQuick.kt:260"
  },
  {
   "en": "{0} min",
-  "from": "MetroQuick.kt:245"
+  "from": "MetroQuick.kt:260"
  },
  {
   "en": "{0} min left",
-  "from": "MetroQuick.kt:247"
+  "from": "MetroQuick.kt:262"
  },
  {
   "en": "Sleep timer",
-  "from": "MetroQuick.kt:248"
+  "from": "MetroQuick.kt:263"
+ },
+ {
+  "en": "Hdmi",
+  "from": "MetroQuick.kt:347"
+ },
+ {
+  "en": "Wi-fi",
+  "from": "MetroQuick.kt:347"
  },
  {
   "en": "Sound · light · sleep",
-  "from": "MetroQuick.kt:445"
+  "from": "MetroQuick.kt:472"
  },
  {
   "en": "Volume",
-  "from": "MetroQuick.kt:447"
+  "from": "MetroQuick.kt:474"
  },
  {
   "en": "Brightness",
-  "from": "MetroQuick.kt:451"
+  "from": "MetroQuick.kt:478"
  },
  {
   "en": "After this",
-  "from": "MetroQuick.kt:456"
+  "from": "MetroQuick.kt:483"
  },
  {
   "en": "Sleep",
-  "from": "MetroQuick.kt:458"
+  "from": "MetroQuick.kt:485"
  },
  {
   "en": "More",
-  "from": "MetroQuick.kt:467"
+  "from": "MetroQuick.kt:494"
  },
  {
   "en": "Something",
-  "from": "MetroQuick.kt:487"
+  "from": "MetroQuick.kt:522"
  },
  {
   "en": "Now playing",
-  "from": "MetroQuick.kt:489"
+  "from": "MetroQuick.kt:524"
  },
  {
   "en": "now playing",
-  "from": "MetroQuick.kt:525"
+  "from": "MetroQuick.kt:560"
  },
  {
   "en": "Not available",
-  "from": "MetroQuick.kt:687"
+  "from": "MetroQuick.kt:725"
+ },
+ {
+  "en": "“[hidden]”",
+  "from": "ModelInfo.kt:55"
  },
  {
   "en": "Reading the basics…",
-  "from": "ModelInfo.kt:59"
+  "from": "ModelInfo.kt:64"
  },
  {
   "en": "Starting ADB inside the projector…",
-  "from": "ModelInfo.kt:61"
+  "from": "ModelInfo.kt:66"
  },
  {
   "en": "Basics saved. Full details need ADB, which didn't start here ({0}). That's fine, the basics still help.",
-  "from": "ModelInfo.kt:63"
+  "from": "ModelInfo.kt:68"
  },
  {
   "en": "(failed: {0})",
-  "from": "ModelInfo.kt:65"
+  "from": "ModelInfo.kt:70"
  },
  {
   "en": "XGIMI screens…",
-  "from": "ModelInfo.kt:72"
+  "from": "ModelInfo.kt:77"
  },
  {
   "en": "Action: \"",
-  "from": "ModelInfo.kt:79"
+  "from": "ModelInfo.kt:84"
  },
  {
   "en": "Category: \"",
-  "from": "ModelInfo.kt:79"
+  "from": "ModelInfo.kt:84"
  },
  {
   "en": "getevent -lp",
-  "from": "ModelInfo.kt:83"
+  "from": "ModelInfo.kt:88"
  },
  {
   "en": "KeyLayoutFile: (\\S+)",
-  "from": "ModelInfo.kt:87"
- },
- {
-  "en": "settings list global",
   "from": "ModelInfo.kt:92"
  },
  {
-  "en": "settings list system",
-  "from": "ModelInfo.kt:93"
- },
- {
-  "en": "Projector details saved.",
+  "en": "settings list global",
   "from": "ModelInfo.kt:97"
  },
  {
+  "en": "settings list system",
+  "from": "ModelInfo.kt:98"
+ },
+ {
+  "en": "Projector details saved.",
+  "from": "ModelInfo.kt:102"
+ },
+ {
   "en": "# time key code scan action repeat device source",
-  "from": "ModelInfo.kt:109"
+  "from": "ModelInfo.kt:116"
  },
  {
   "en": "{0} {1} code={2} scan={3} {4} repeat={5} device=\"{6}\" vendor={7} product={8} source=0x{9}",
-  "from": "ModelInfo.kt:120"
+  "from": "ModelInfo.kt:135"
  },
  {
   "en": "{0} · scan {1}",
-  "from": "ModelInfo.kt:124"
+  "from": "ModelInfo.kt:139"
+ },
+ {
+  "en": "(opened another screen)",
+  "from": "ModelInfo.kt:154"
+ },
+ {
+  "en": "{0} ^ {1} opened another screen",
+  "from": "ModelInfo.kt:155"
  },
  {
   "en": "down repeat=0",
-  "from": "ModelInfo.kt:146"
+  "from": "ModelInfo.kt:177"
  },
  {
   "en": "· scan",
-  "from": "ModelInfo.kt:147"
+  "from": "ModelInfo.kt:178"
  },
  {
   "en": "Open your projector's settings with the remote.",
-  "from": "ModelInfo.kt:161"
+  "from": "ModelInfo.kt:192"
  },
  {
   "en": "## window",
-  "from": "ModelInfo.kt:195"
+  "from": "ModelInfo.kt:226"
  },
  {
-  "en": "screen: {0}",
-  "from": "ModelInfo.kt:206"
+  "en": "screen: {0}\nprivacy: {1}",
+  "from": "ModelInfo.kt:241"
+ },
+ {
+  "en": "$1=\"[hidden]\"",
+  "from": "ModelInfo.kt:242"
  },
  {
   "en": "Lanterna saved page {0}",
-  "from": "ModelInfo.kt:208"
+  "from": "ModelInfo.kt:244"
+ },
+ {
+  "en": "Lanterna saved page {0} (text only)",
+  "from": "ModelInfo.kt:244"
  },
  {
   "en": "text=\"",
-  "from": "ModelInfo.kt:228"
+  "from": "ModelInfo.kt:265"
  },
  {
   "en": "desc=\"",
-  "from": "ModelInfo.kt:229"
+  "from": "ModelInfo.kt:266"
  },
  {
   "en": "Lanterna model info\nModel: {0}\nAndroid: {1} (SDK {2})\nLanterna: {3}\nRemote buttons recorded: {4}\nSettings pages: {5}\n\nAttach this zip to a New model issue: {6}/issues/new?template=new-model.yml",
-  "from": "ModelInfo.kt:263"
+  "from": "ModelInfo.kt:300"
  },
  {
   "en": "USB stick: {0}",
-  "from": "ModelInfo.kt:278"
+  "from": "ModelInfo.kt:315"
  },
  {
   "en": "Internal storage: Download/{0}",
-  "from": "ModelInfo.kt:283"
+  "from": "ModelInfo.kt:320"
  },
  {
   "en": "Lanterna's folder: {0}",
-  "from": "ModelInfo.kt:286"
+  "from": "ModelInfo.kt:323"
  },
  {
-  "en": "Lanterna is built on the RS 30 Ultra Max. To support another XGIMI model, it needs a look inside yours. This collects it into one zip you can attach on GitHub. It only reads, nothing is changed. Serial numbers, network names and addresses are left out.",
+  "en": "Lanterna is built on the RS 30 Ultra Max. To support another XGIMI model, it needs a look inside yours. This collects it into one zip you can attach on GitHub. It only reads, nothing is changed. Serial numbers, addresses, device and network names are left out, and covered over in the settings pictures.",
   "from": "ModelInfoActivity.kt:26"
  },
  {
@@ -3614,124 +3926,140 @@
   "from": "ModelInfoActivity.kt:31"
  },
  {
-  "en": "Press every button once, slowly: power, up, down, left, right, OK, back, home, settings/menu, volume up, volume down, mic, then every other button. Hold one of them for 2 seconds.",
+  "en": "Press every button once, slowly: up, down, left, right, OK, back, volume up, volume down, mic, then every other button, with home and settings/menu last. Hold one of them for 2 seconds. Don't press power: it may turn the projector off.",
   "from": "ModelInfoActivity.kt:32"
  },
  {
-  "en": "When you're done, hold Back for 3 seconds.",
+  "en": "Some buttons open the projector's own screen anyway. That's fine, it's noted: press Back once to close it, and Lanterna comes back to this page by itself.",
   "from": "ModelInfoActivity.kt:34"
  },
  {
-  "en": "Waiting for the first press…",
+  "en": "When you're done, hold Back for 3 seconds.",
   "from": "ModelInfoActivity.kt:36"
+ },
+ {
+  "en": "Waiting for the first press…",
+  "from": "ModelInfoActivity.kt:38"
  },
  {
   "en": "Got {0}:",
-  "from": "ModelInfoActivity.kt:36"
+  "from": "ModelInfoActivity.kt:38"
  },
  {
   "en": "1 · PROJECTOR DETAILS",
-  "from": "ModelInfoActivity.kt:40"
+  "from": "ModelInfoActivity.kt:42"
  },
  {
   "en": "✓ Collected.",
-  "from": "ModelInfoActivity.kt:41"
- },
- {
-  "en": "Model, firmware, apps, XGIMI's screens, inputs and remote layouts. About 20 seconds.",
-  "from": "ModelInfoActivity.kt:41"
- },
- {
-  "en": "Collect again",
   "from": "ModelInfoActivity.kt:43"
  },
  {
-  "en": "Collect details",
+  "en": "Model, firmware, apps, XGIMI's screens, inputs and remote layouts. About 20 seconds.",
   "from": "ModelInfoActivity.kt:43"
  },
  {
   "en": "Working…",
-  "from": "ModelInfoActivity.kt:44"
- },
- {
-  "en": "Didn't finish: {0}",
   "from": "ModelInfoActivity.kt:46"
  },
  {
+  "en": "Collect again",
+  "from": "ModelInfoActivity.kt:46"
+ },
+ {
+  "en": "Collect details",
+  "from": "ModelInfoActivity.kt:46"
+ },
+ {
+  "en": "Didn't finish: {0}",
+  "from": "ModelInfoActivity.kt:50"
+ },
+ {
   "en": "2 · REMOTE BUTTONS",
-  "from": "ModelInfoActivity.kt:51"
+  "from": "ModelInfoActivity.kt:55"
  },
  {
   "en": "✓ Buttons recorded: {0}",
-  "from": "ModelInfoActivity.kt:53"
- },
- {
-  "en": "Press each button once so Lanterna can see what it sends.",
-  "from": "ModelInfoActivity.kt:53"
- },
- {
-  "en": "Record again",
-  "from": "ModelInfoActivity.kt:54"
- },
- {
-  "en": "Record remote buttons",
-  "from": "ModelInfoActivity.kt:54"
- },
- {
-  "en": "3 · XGIMI SETTINGS PAGES",
-  "from": "ModelInfoActivity.kt:56"
- },
- {
-  "en": "✓ Pages captured: {0}",
   "from": "ModelInfoActivity.kt:57"
  },
  {
-  "en": "Opens XGIMI's settings. Move around the pages you use (picture, sound, projection, input, system) and Lanterna saves the text and a picture of each one. Skip Wi-Fi and account pages. Press Home when you're done.",
+  "en": "Press each button once so Lanterna can see what it sends.",
+  "from": "ModelInfoActivity.kt:57"
+ },
+ {
+  "en": "The key service is off, so buttons that leave this page can't be recorded. Turn it on in Settings → Setup & undo first for the best result.",
   "from": "ModelInfoActivity.kt:58"
  },
  {
-  "en": "Capture more pages",
+  "en": "Record again",
   "from": "ModelInfoActivity.kt:60"
+ },
+ {
+  "en": "Record remote buttons",
+  "from": "ModelInfoActivity.kt:60"
+ },
+ {
+  "en": "3 · XGIMI SETTINGS PAGES",
+  "from": "ModelInfoActivity.kt:62"
+ },
+ {
+  "en": "✓ Pages captured: {0}",
+  "from": "ModelInfoActivity.kt:63"
+ },
+ {
+  "en": "Opens XGIMI's settings. Move around the pages you use (picture, sound, projection, input, system) and Lanterna saves the text and a picture of each one. Skip Wi-Fi and account pages. Press Home when you're done.",
+  "from": "ModelInfoActivity.kt:64"
+ },
+ {
+  "en": "Capture more pages",
+  "from": "ModelInfoActivity.kt:66"
  },
  {
   "en": "Capture settings pages",
-  "from": "ModelInfoActivity.kt:60"
+  "from": "ModelInfoActivity.kt:66"
  },
  {
   "en": "Turn on Lanterna's key service first (Setup & repair).",
-  "from": "ModelInfoActivity.kt:61"
- },
- {
-  "en": "4 · SAVE",
-  "from": "ModelInfoActivity.kt:65"
- },
- {
-  "en": "Makes the zip and saves it to internal storage (Download) and to a USB stick if one is plugged in.",
   "from": "ModelInfoActivity.kt:67"
  },
  {
-  "en": "Save zip",
-  "from": "ModelInfoActivity.kt:68"
- },
- {
-  "en": "Saving…",
-  "from": "ModelInfoActivity.kt:69"
- },
- {
-  "en": "Didn't save: {0}",
-  "from": "ModelInfoActivity.kt:70"
- },
- {
-  "en": "Start over",
+  "en": "4 · SAVE",
   "from": "ModelInfoActivity.kt:71"
  },
  {
-  "en": "Easiest: on your phone, open the phone remote (Settings → Phone remote), tap ☰ → Download model info, then open a New model issue on GitHub and attach it, with a photo of your remote. Scan to open the issue form:",
+  "en": "Makes the zip and saves it to internal storage (Download) and to a USB stick if one is plugged in.",
+  "from": "ModelInfoActivity.kt:73"
+ },
+ {
+  "en": "Save zip",
   "from": "ModelInfoActivity.kt:74"
  },
  {
-  "en": "Save again",
+  "en": "Saving…",
+  "from": "ModelInfoActivity.kt:76"
+ },
+ {
+  "en": "Didn't save: {0}",
+  "from": "ModelInfoActivity.kt:77"
+ },
+ {
+  "en": "Start over",
+  "from": "ModelInfoActivity.kt:78"
+ },
+ {
+  "en": "Start over?",
   "from": "ModelInfoActivity.kt:79"
+ },
+ {
+  "en": "This clears the details, buttons and pages collected so far.",
+  "from": "ModelInfoActivity.kt:79"
+ },
+ {
+  "en": "Easiest: on your phone, open the phone remote (Settings → Phone remote), tap ☰ → Download model info, then open a New model issue on GitHub and attach it, with a photo of your remote. Scan to open the issue form:",
+  "from": "ModelInfoActivity.kt:85"
+ },
+ {
+  "en": "Save again",
+  "from": "ModelInfoActivity.kt:90"
  },
  {
   "en": "Classic (original)",
@@ -3815,124 +4143,240 @@
  },
  {
   "en": "Game streaming",
-  "from": "Names.kt:159"
- },
- {
-  "en": "Movies & series",
-  "from": "Names.kt:160"
- },
- {
-  "en": "HDR passthrough",
   "from": "Names.kt:162"
  },
  {
-  "en": "From your phone",
+  "en": "Movies & series",
   "from": "Names.kt:163"
  },
  {
-  "en": "USB & storage",
+  "en": "HDR passthrough",
   "from": "Names.kt:165"
  },
  {
-  "en": "XGIMI main menu",
+  "en": "From your phone",
   "from": "Names.kt:166"
  },
  {
-  "en": "Clean & optimise",
-  "from": "Names.kt:167"
- },
- {
-  "en": "Screensaver",
+  "en": "USB & storage",
   "from": "Names.kt:168"
  },
  {
-  "en": "Firmware updates",
+  "en": "XGIMI main menu",
   "from": "Names.kt:169"
  },
  {
-  "en": "Account & support",
+  "en": "Clean & optimise",
+  "from": "Names.kt:170"
+ },
+ {
+  "en": "Screensaver",
   "from": "Names.kt:171"
  },
  {
-  "en": "Tips",
+  "en": "Firmware updates",
   "from": "Names.kt:172"
  },
  {
+  "en": "Account & support",
+  "from": "Names.kt:174"
+ },
+ {
+  "en": "Tips",
+  "from": "Names.kt:175"
+ },
+ {
   "en": "Music",
-  "from": "Names.kt:173"
+  "from": "Names.kt:176"
  },
  {
   "en": "App",
-  "from": "Names.kt:179"
+  "from": "Names.kt:182"
  },
  {
   "en": "HDMI input",
-  "from": "Names.kt:185"
- },
- {
-  "en": "Volume, picture, sleep",
-  "from": "Names.kt:186"
- },
- {
-  "en": "Search, rate, watchlist",
-  "from": "Names.kt:187"
- },
- {
-  "en": "XGIMI shortcut menu",
   "from": "Names.kt:188"
  },
  {
+  "en": "Volume, picture, sleep",
+  "from": "Names.kt:189"
+ },
+ {
+  "en": "Search, rate, watchlist",
+  "from": "Names.kt:190"
+ },
+ {
+  "en": "XGIMI shortcut menu",
+  "from": "Names.kt:191"
+ },
+ {
   "en": "XGIMI menu in English",
-  "from": "Names.kt:190",
+  "from": "Names.kt:193",
   "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
  },
  {
   "en": "Network",
-  "from": "Names.kt:191"
+  "from": "Names.kt:194"
  },
  {
   "en": "Remote & audio",
-  "from": "Names.kt:192"
+  "from": "Names.kt:195"
  },
  {
   "en": "Hold the mic button",
-  "from": "Names.kt:193"
- },
- {
-  "en": "Movie, Sport, Game…",
   "from": "Names.kt:196"
  },
  {
-  "en": "Manual corners",
-  "from": "Names.kt:197"
- },
- {
-  "en": "Aperture: contrast vs brightness",
-  "from": "Names.kt:198"
- },
- {
-  "en": "Shortcut",
+  "en": "Movie, Sport, Game…",
   "from": "Names.kt:199"
  },
  {
+  "en": "Manual corners",
+  "from": "Names.kt:200"
+ },
+ {
+  "en": "Aperture: contrast vs brightness",
+  "from": "Names.kt:201"
+ },
+ {
+  "en": "Shortcut",
+  "from": "Names.kt:202"
+ },
+ {
   "en": "just now",
-  "from": "Names.kt:223"
- },
- {
-  "en": "{0} min ago",
-  "from": "Names.kt:224"
- },
- {
-  "en": "1 hour ago",
-  "from": "Names.kt:225"
- },
- {
-  "en": "{0} hours ago",
   "from": "Names.kt:226"
  },
  {
-  "en": "{0} days ago",
+  "en": "{0} min ago",
+  "from": "Names.kt:227"
+ },
+ {
+  "en": "1 hour ago",
   "from": "Names.kt:228"
+ },
+ {
+  "en": "{0} hours ago",
+  "from": "Names.kt:229"
+ },
+ {
+  "en": "{0} days ago",
+  "from": "Names.kt:231"
+ },
+ {
+  "en": "The projector couldn't find {0}.",
+  "from": "Net.kt:36"
+ },
+ {
+  "en": "Its network didn't answer the name lookup (DNS), so nothing could be downloaded. Try:\n• check the projector is online: open any streaming app;\n• set your router's DNS, or the projector's in XGIMI's network settings, to 1.1.1.1 or 8.8.8.8;\n• or connect the projector to another network, such as a phone hotspot, just for the download.",
+  "from": "Net.kt:37"
+ },
+ {
+  "en": "{0} didn't answer.",
+  "from": "Net.kt:41"
+ },
+ {
+  "en": "The network may be slow, or it blocks {0}. Try again in a minute, or use another network such as a phone hotspot.",
+  "from": "Net.kt:42"
+ },
+ {
+  "en": "The secure connection to {0} failed.",
+  "from": "Net.kt:43"
+ },
+ {
+  "en": "Check the projector's date and time (a wrong clock breaks secure connections), then try again. Some networks also intercept secure connections; another network such as a phone hotspot may work.",
+  "from": "Net.kt:44"
+ },
+ {
+  "en": "The download didn't work.",
+  "from": "Net.kt:46"
+ },
+ {
+  "en": "{0} is limiting this network right now.",
+  "from": "Net.kt:51"
+ },
+ {
+  "en": "GitHub allows a few lookups an hour per network. Try again in an hour.",
+  "from": "Net.kt:51"
+ },
+ {
+  "en": "The file isn't on {0} any more.",
+  "from": "Net.kt:52"
+ },
+ {
+  "en": "A newer Lanterna may have a new address for it.",
+  "from": "Net.kt:52"
+ },
+ {
+  "en": "{0} had a problem ({1}).",
+  "from": "Net.kt:53"
+ },
+ {
+  "en": "Try again in a few minutes.",
+  "from": "Net.kt:53"
+ },
+ {
+  "en": "The download didn't work ({0}).",
+  "from": "Net.kt:54"
+ },
+ {
+  "en": "redirected to an insecure address",
+  "from": "Net.kt:88"
+ },
+ {
+  "en": "refusing an insecure address",
+  "from": "Net.kt:122"
+ },
+ {
+  "en": "certificate isn't for {0}",
+  "from": "Net.kt:132"
+ },
+ {
+  "en": "GET {0} HTTP/1.1r\nHost: {1}r\nUser-Agent: Lanternar\nAccept-Encoding: identityr\nConnection: closer",
+  "from": "Net.kt:134"
+ },
+ {
+  "en": "bad answer from {0}",
+  "from": "Net.kt:139"
+ },
+ {
+  "en": "too many redirects",
+  "from": "Net.kt:144"
+ },
+ {
+  "en": "connection closed",
+  "from": "Net.kt:163"
+ },
+ {
+  "en": "header too long",
+  "from": "Net.kt:166"
+ },
+ {
+  "en": "location page: picture not saved",
+  "from": "PageMask.kt:54"
+ },
+ {
+  "en": "picture not saved: {0}",
+  "from": "PageMask.kt:57"
+ },
+ {
+  "en": "picture not saved: couldn't check it for private details",
+  "from": "PageMask.kt:58"
+ },
+ {
+  "en": "picture not saved: timed out",
+  "from": "PageMask.kt:65"
+ },
+ {
+  "en": "nothing private found",
+  "from": "PageMask.kt:104"
+ },
+ {
+  "en": "covered {0} private line(s)",
+  "from": "PageMask.kt:110"
+ },
+ {
+  "en": "(device/network page: unknown names covered)",
+  "from": "PageMask.kt:110"
  },
  {
   "en": "Lanterna 4K",
@@ -4328,39 +4772,39 @@
  },
  {
   "en": "{0}h {1}m",
-  "from": "PauseCard.kt:216"
+  "from": "PauseCard.kt:225"
  },
  {
   "en": "With",
-  "from": "PauseCard.kt:221"
+  "from": "PauseCard.kt:230"
  },
  {
   "en": "{0} min left  ·  ends at {1}",
-  "from": "PauseCard.kt:226"
+  "from": "PauseCard.kt:235"
  },
  {
   "en": "Nothing is playing",
-  "from": "PauseCard.kt:261"
- },
- {
-  "en": "(about {0} min left)",
   "from": "PauseCard.kt:270"
  },
  {
+  "en": "(about {0} min left)",
+  "from": "PauseCard.kt:279"
+ },
+ {
   "en": "player stopped ({0})",
-  "from": "PauseCard.kt:286"
+  "from": "PauseCard.kt:295"
  },
  {
   "en": "paused at the end",
-  "from": "PauseCard.kt:289"
- },
- {
-  "en": "next title started: {0}",
   "from": "PauseCard.kt:298"
  },
  {
+  "en": "next title started: {0}",
+  "from": "PauseCard.kt:307"
+ },
+ {
   "en": "player closed",
-  "from": "PauseCard.kt:301"
+  "from": "PauseCard.kt:310"
  },
  {
   "en": "Unauthorized",
@@ -4461,10 +4905,6 @@
  {
   "en": "Wrong code",
   "from": "PhoneRemote.kt:277"
- },
- {
-  "en": "Phone connected",
-  "from": "PhoneRemote.kt:282"
  },
  {
   "en": "You can use it as a remote now",
@@ -4572,19 +5012,19 @@
  },
  {
   "en": "something good",
-  "from": "Picker.kt:297"
+  "from": "Picker.kt:308"
  },
  {
   "en": "Nothing on TMDB matched “{0}”. Try other words.",
-  "from": "Picker.kt:303"
+  "from": "Picker.kt:317"
  },
  {
   "en": "Couldn't find anything. Check the internet, or the TMDB key in Settings.",
-  "from": "Picker.kt:303"
+  "from": "Picker.kt:317"
  },
  {
   "en": "Something good to watch",
-  "from": "Picker.kt:304"
+  "from": "Picker.kt:321"
  },
  {
   "en": "service call {0} {1} {2}",
@@ -4736,579 +5176,575 @@
  },
  {
   "en": "☀ Bright room",
-  "from": "PictureCheck.kt:199"
+  "from": "PictureCheck.kt:211"
  },
  {
   "en": "☾ Dark room",
-  "from": "PictureCheck.kt:199"
+  "from": "PictureCheck.kt:211"
  },
  {
   "en": "Advanced: on",
-  "from": "PictureCheck.kt:205"
+  "from": "PictureCheck.kt:217"
  },
  {
   "en": "Advanced: off",
-  "from": "PictureCheck.kt:205"
+  "from": "PictureCheck.kt:217"
  },
  {
   "en": "Nothing to fix",
-  "from": "PictureCheck.kt:226"
+  "from": "PictureCheck.kt:238"
  },
  {
   "en": "Things you could improve: {0}",
-  "from": "PictureCheck.kt:226"
+  "from": "PictureCheck.kt:238"
  },
  {
   "en": "· {0}% of the ideal picture",
-  "from": "PictureCheck.kt:227"
- },
- {
-  "en": "Geometry, optics and picture settings · judged for a {0} room",
-  "from": "PictureCheck.kt:228"
- },
- {
-  "en": "Geometry and optics · turn on Advanced for picture settings",
-  "from": "PictureCheck.kt:229"
- },
- {
-  "en": "Geometry & optics",
-  "from": "PictureCheck.kt:235"
- },
- {
-  "en": "Dolby Vision setup →",
-  "from": "PictureCheck.kt:237"
- },
- {
-  "en": "Couldn't read the picture settings.",
   "from": "PictureCheck.kt:239"
  },
  {
-  "en": "An estimate from the settings: it counts pixels and detail the settings throw away, not focus, screen or room light. Nothing is changed unless you press a button.",
+  "en": "Geometry, optics and picture settings · judged for a {0} room",
   "from": "PictureCheck.kt:240"
  },
  {
+  "en": "Geometry and optics · turn on Advanced for picture settings",
+  "from": "PictureCheck.kt:241"
+ },
+ {
+  "en": "Geometry & optics",
+  "from": "PictureCheck.kt:247"
+ },
+ {
+  "en": "Dolby Vision setup →",
+  "from": "PictureCheck.kt:249"
+ },
+ {
+  "en": "Couldn't read the picture settings.",
+  "from": "PictureCheck.kt:251"
+ },
+ {
+  "en": "An estimate from the settings: it counts pixels and detail the settings throw away, not focus, screen or room light. Nothing is changed unless you press a button.",
+  "from": "PictureCheck.kt:252"
+ },
+ {
   "en": "OK → {0}",
-  "from": "PictureCheck.kt:267"
+  "from": "PictureCheck.kt:279"
  },
  {
   "en": "i32 0 i32 {0}",
-  "from": "PictureCheck.kt:355"
+  "from": "PictureCheck.kt:369"
  },
  {
   "en": "Custom",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "Game",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "Performance",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "Sport",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "AI picture",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "HDR Vivid",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "Master colour accuracy",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "Office",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "IMAX Enhanced",
-  "from": "PictureCheck.kt:359"
+  "from": "PictureCheck.kt:373"
  },
  {
   "en": "Weak",
-  "from": "PictureCheck.kt:360"
+  "from": "PictureCheck.kt:374"
  },
  {
   "en": "Medium",
-  "from": "PictureCheck.kt:360"
+  "from": "PictureCheck.kt:374"
  },
  {
   "en": "Strong",
-  "from": "PictureCheck.kt:360"
+  "from": "PictureCheck.kt:374"
  },
  {
   "en": "Auto",
-  "from": "PictureCheck.kt:360"
+  "from": "PictureCheck.kt:374"
  },
  {
   "en": "ST.2084 (PQ)",
-  "from": "PictureCheck.kt:364"
+  "from": "PictureCheck.kt:378"
  },
  {
   "en": "Dolby Vision",
-  "from": "PictureCheck.kt:365"
+  "from": "PictureCheck.kt:379"
  },
  {
   "en": "Signal",
-  "from": "PictureCheck.kt:375"
+  "from": "PictureCheck.kt:389"
  },
  {
   "en": "· what's playing now",
-  "from": "PictureCheck.kt:375"
+  "from": "PictureCheck.kt:389"
  },
  {
   "en": "Dolby Vision Bright",
-  "from": "PictureCheck.kt:379"
- },
- {
-  "en": "Dolby Vision Soft",
-  "from": "PictureCheck.kt:379"
- },
- {
-  "en": "Dolby Vision Custom",
-  "from": "PictureCheck.kt:379"
- },
- {
-  "en": "Picture mode",
-  "from": "PictureCheck.kt:381"
- },
- {
-  "en": "{0} · Dolby's reference",
-  "from": "PictureCheck.kt:381"
- },
- {
-  "en": "{0} · made for lit rooms",
-  "from": "PictureCheck.kt:382"
- },
- {
-  "en": "Bright lifts Dolby's tone curve (+0.3) for lit rooms. In the dark, Soft shows it as mastered.",
-  "from": "PictureCheck.kt:383"
- },
- {
-  "en": "In a lit room Bright lifts shadows and mid-tones inside Dolby's tone mapping, without clipping.",
-  "from": "PictureCheck.kt:384"
- },
- {
-  "en": "Dolby screen",
   "from": "PictureCheck.kt:393"
  },
  {
-  "en": "The iris (f/{0}) lets through only {1}% of the light, so Dolby expects a brighter picture than you get and midtones look dull. Set the Dolby screen gain to {2}, or open the iris to f/2.0.",
-  "from": "PictureCheck.kt:394"
+  "en": "Dolby Vision Soft",
+  "from": "PictureCheck.kt:393"
  },
  {
-  "en": "Dolby uses these to work out how bright the picture really is (about 307 nits on a 100\", gain-1.0 screen). Enter your real screen size and gain (a plain wall is about 1.0). A lower gain makes Dolby render brighter.",
+  "en": "Dolby Vision Custom",
+  "from": "PictureCheck.kt:393"
+ },
+ {
+  "en": "Picture mode",
+  "from": "PictureCheck.kt:395"
+ },
+ {
+  "en": "{0} · Dolby's reference",
+  "from": "PictureCheck.kt:395"
+ },
+ {
+  "en": "{0} · made for lit rooms",
+  "from": "PictureCheck.kt:396"
+ },
+ {
+  "en": "Bright lifts Dolby's tone curve (+0.3) for lit rooms. In the dark, Soft shows it as mastered.",
   "from": "PictureCheck.kt:397"
  },
  {
-  "en": "{0} · XGIMI's reference",
-  "from": "PictureCheck.kt:403"
+  "en": "In a lit room Bright lifts shadows and mid-tones inside Dolby's tone mapping, without clipping.",
+  "from": "PictureCheck.kt:398"
  },
  {
-  "en": "Movie starts with DCI-P3 colour, the warm Movie white and extra processing; the checks below score how yours is set. Master colour accuracy is the reference: Rec.709, BT.1886, D65, processing off.",
-  "from": "PictureCheck.kt:405"
- },
- {
-  "en": "Custom modes start from Movie, Sport or Master colour accuracy; the checks below score how it's set.",
+  "en": "Dolby screen",
   "from": "PictureCheck.kt:407"
  },
  {
-  "en": "AI picture is a fixed vivid preset: oversaturated colour table, widest gamut and a cool white, with AI contrast and super-resolution on. Its scene-detection AI never runs on this firmware, and its settings are locked.",
+  "en": "The iris (f/{0}) lets through only {1}% of the light, so Dolby expects a brighter picture than you get and midtones look dull. Set the Dolby screen gain to {2}, or open the iris to f/2.0.",
   "from": "PictureCheck.kt:408"
  },
  {
-  "en": "Fine for daytime TV; Movie gives more control.",
-  "from": "PictureCheck.kt:409"
- },
- {
-  "en": "Use Master colour accuracy for films.",
-  "from": "PictureCheck.kt:409"
- },
- {
-  "en": "Sport stretches normal video to BT.2020 colour (oversaturated) with the vivid colour table and noise reduction off.",
+  "en": "Dolby uses these to work out how bright the picture really is (about 307 nits on a 100\", gain-1.0 screen). Enter your real screen size and gain (a plain wall is about 1.0). A lower gain makes Dolby render brighter.",
   "from": "PictureCheck.kt:411"
  },
  {
-  "en": "Performance forces Boost light and the widest gamut, with a loud fan and mains power only.",
-  "from": "PictureCheck.kt:412"
+  "en": "{0} · XGIMI's reference",
+  "from": "PictureCheck.kt:417"
  },
  {
-  "en": "It's the brightest option for a very bright room.",
-  "from": "PictureCheck.kt:413"
+  "en": "Movie starts with DCI-P3 colour, the warm Movie white and extra processing; the checks below score how yours is set. Master colour accuracy is the reference: Rec.709, BT.1886, D65, processing off.",
+  "from": "PictureCheck.kt:419"
  },
  {
-  "en": "Too much light and colour for a dark room.",
-  "from": "PictureCheck.kt:413"
- },
- {
-  "en": "Game cuts input lag for playing; for films use Master colour accuracy or Movie.",
-  "from": "PictureCheck.kt:414"
- },
- {
-  "en": "Office is Rec.709 with a warm white, tuned for slides. Movie or Master colour accuracy suit films.",
-  "from": "PictureCheck.kt:415"
- },
- {
-  "en": "Master colour accuracy shows films and shows as mastered.",
-  "from": "PictureCheck.kt:416"
- },
- {
-  "en": "Motion smoothing",
+  "en": "Custom modes start from Movie, Sport or Master colour accuracy; the checks below score how it's set.",
   "from": "PictureCheck.kt:421"
  },
  {
-  "en": "Original frame rate",
-  "from": "PictureCheck.kt:421"
- },
- {
-  "en": "Smoothing invents in-between frames: films look like video (\"soap opera\") and fast motion can warp. Set it to Off or Original frame rate for films; Weak is fine for sport.",
+  "en": "AI picture is a fixed vivid preset: oversaturated colour table, widest gamut and a cool white, with AI contrast and super-resolution on. Its scene-detection AI never runs on this firmware, and its settings are locked.",
   "from": "PictureCheck.kt:422"
  },
  {
-  "en": "Sharpening above ~30 adds halos around edges and grain. 0–25 shows the detail that's really there.",
+  "en": "Fine for daytime TV; Movie gives more control.",
+  "from": "PictureCheck.kt:423"
+ },
+ {
+  "en": "Use Master colour accuracy for films.",
+  "from": "PictureCheck.kt:423"
+ },
+ {
+  "en": "Sport stretches normal video to BT.2020 colour (oversaturated) with the vivid colour table and noise reduction off.",
+  "from": "PictureCheck.kt:425"
+ },
+ {
+  "en": "Performance forces Boost light and the widest gamut, with a loud fan and mains power only.",
+  "from": "PictureCheck.kt:426"
+ },
+ {
+  "en": "It's the brightest option for a very bright room.",
   "from": "PictureCheck.kt:427"
  },
  {
-  "en": "High sharpening adds visible halos and harsh grain. Bring it down to 0–25.",
+  "en": "Too much light and colour for a dark room.",
+  "from": "PictureCheck.kt:427"
+ },
+ {
+  "en": "Game cuts input lag for playing; for films use Master colour accuracy or Movie.",
   "from": "PictureCheck.kt:428"
  },
  {
-  "en": "Noise reduction",
-  "from": "PictureCheck.kt:433"
+  "en": "Office is Rec.709 with a warm white, tuned for slides. Movie or Master colour accuracy suit films.",
+  "from": "PictureCheck.kt:429"
  },
  {
-  "en": "Fine for streams; with good sources (Blu-ray, 4K remux) Off keeps film grain and fine texture.",
-  "from": "PictureCheck.kt:434"
+  "en": "Master colour accuracy shows films and shows as mastered.",
+  "from": "PictureCheck.kt:430"
  },
  {
-  "en": "Medium smooths away film grain and fine texture (skin, fabric). Weak or Off looks more natural on good streams.",
+  "en": "Motion smoothing",
   "from": "PictureCheck.kt:435"
  },
  {
-  "en": "Strong noise reduction wipes out fine detail and makes faces waxy. Use Off or Weak.",
+  "en": "Original frame rate",
+  "from": "PictureCheck.kt:435"
+ },
+ {
+  "en": "Smoothing invents in-between frames: films look like video (\"soap opera\") and fast motion can warp. Set it to Off or Original frame rate for films; Weak is fine for sport.",
   "from": "PictureCheck.kt:436"
  },
  {
-  "en": "local contrast",
+  "en": "Sharpening above ~30 adds halos around edges and grain. 0–25 shows the detail that's really there.",
+  "from": "PictureCheck.kt:441"
+ },
+ {
+  "en": "High sharpening adds visible halos and harsh grain. Bring it down to 0–25.",
   "from": "PictureCheck.kt:442"
  },
  {
-  "en": "dynamic contrast",
-  "from": "PictureCheck.kt:442"
- },
- {
-  "en": "AI contrast",
-  "from": "PictureCheck.kt:443"
- },
- {
-  "en": "Contrast helpers",
-  "from": "PictureCheck.kt:444"
- },
- {
-  "en": "All off",
-  "from": "PictureCheck.kt:445"
- },
- {
-  "en": "In a lit room, dynamic contrast, AI contrast and local contrast (Medium) add the punch that room light washes out.",
-  "from": "PictureCheck.kt:445"
- },
- {
-  "en": "Local contrast",
+  "en": "Noise reduction",
   "from": "PictureCheck.kt:447"
  },
  {
-  "en": "Local contrast reshapes tones per area: punchy, but it crushes shadow detail and changes the look. Off for accuracy.",
+  "en": "Fine for streams; with good sources (Blu-ray, 4K remux) Off keeps film grain and fine texture.",
   "from": "PictureCheck.kt:448"
  },
  {
-  "en": "Dynamic contrast",
+  "en": "Medium smooths away film grain and fine texture (skin, fabric). Weak or Off looks more natural on good streams.",
   "from": "PictureCheck.kt:449"
  },
  {
-  "en": "Changes the tone curve scene by scene, so brightness pumps and shadows shift. Off for films.",
-  "from": "PictureCheck.kt:449"
- },
- {
-  "en": "Adjusts contrast on its own per scene. Off for an accurate picture.",
+  "en": "Strong noise reduction wipes out fine detail and makes faces waxy. Use Off or Weak.",
   "from": "PictureCheck.kt:450"
  },
  {
-  "en": "Colour optimisation",
-  "from": "PictureCheck.kt:452"
+  "en": "local contrast",
+  "from": "PictureCheck.kt:456"
  },
  {
-  "en": "Pushes colours beyond the source (oversaturated skin and skies).",
-  "from": "PictureCheck.kt:452"
+  "en": "dynamic contrast",
+  "from": "PictureCheck.kt:456"
  },
  {
-  "en": "Optional in daylight.",
-  "from": "PictureCheck.kt:452"
- },
- {
-  "en": "Off for accurate colour.",
-  "from": "PictureCheck.kt:452"
- },
- {
-  "en": "Dynamic black",
+  "en": "AI contrast",
   "from": "PictureCheck.kt:457"
  },
  {
-  "en": "It deepens projected black in dark scenes, but in a lit room the black you see is room light on the screen, so it does almost nothing.",
-  "from": "PictureCheck.kt:457"
- },
- {
-  "en": "At low brightness with the cool Standard white, the laser dimming tints dark scenes blue (it skips the calibrated colour table). Turn it off, or use a warmer white.",
+  "en": "Contrast helpers",
   "from": "PictureCheck.kt:458"
  },
  {
-  "en": "Dims the laser in dark scenes and lifts the pixels to match: darker bars and fades. Off if you see brightness pumping or a blue cast.",
+  "en": "All off",
   "from": "PictureCheck.kt:459"
  },
  {
-  "en": "Super resolution",
+  "en": "In a lit room, dynamic contrast, AI contrast and local contrast (Medium) add the punch that room light washes out.",
+  "from": "PictureCheck.kt:459"
+ },
+ {
+  "en": "Local contrast",
+  "from": "PictureCheck.kt:461"
+ },
+ {
+  "en": "Local contrast reshapes tones per area: punchy, but it crushes shadow detail and changes the look. Off for accuracy.",
   "from": "PictureCheck.kt:462"
  },
  {
-  "en": "Adds artificial edge detail; can look crisp on low-res streams but adds artefacts on 4K.",
-  "from": "PictureCheck.kt:462"
+  "en": "Dynamic contrast",
+  "from": "PictureCheck.kt:463"
  },
  {
-  "en": "Gamma",
-  "from": "PictureCheck.kt:467"
+  "en": "Changes the tone curve scene by scene, so brightness pumps and shadows shift. Off for films.",
+  "from": "PictureCheck.kt:463"
  },
  {
-  "en": "· lifts shadows above the room light",
-  "from": "PictureCheck.kt:469"
+  "en": "Adjusts contrast on its own per scene. Off for an accurate picture.",
+  "from": "PictureCheck.kt:464"
  },
  {
-  "en": "In a lit room {0} sinks dark detail below the room light on the screen. Use 2.2, or 2.0–2.1 in strong sun.",
-  "from": "PictureCheck.kt:470"
+  "en": "Colour optimisation",
+  "from": "PictureCheck.kt:466"
  },
  {
-  "en": "Too flat even for daylight: the picture looks washed out. Use 2.0–2.2.",
+  "en": "Pushes colours beyond the source (oversaturated skin and skies).",
+  "from": "PictureCheck.kt:466"
+ },
+ {
+  "en": "Optional in daylight.",
+  "from": "PictureCheck.kt:466"
+ },
+ {
+  "en": "Off for accurate colour.",
+  "from": "PictureCheck.kt:466"
+ },
+ {
+  "en": "Dynamic black",
   "from": "PictureCheck.kt:471"
  },
  {
-  "en": "· reference for dark rooms",
+  "en": "It deepens projected black in dark scenes, but in a lit room the black you see is room light on the screen, so it does almost nothing.",
+  "from": "PictureCheck.kt:471"
+ },
+ {
+  "en": "At low brightness with the cool Standard white, the laser dimming tints dark scenes blue (it skips the calibrated colour table). Turn it off, or use a warmer white.",
+  "from": "PictureCheck.kt:472"
+ },
+ {
+  "en": "Dims the laser in dark scenes and lifts the pixels to match: darker bars and fades. Off if you see brightness pumping or a blue cast.",
   "from": "PictureCheck.kt:473"
  },
  {
-  "en": "2.2 is fine with some light on; in a dark room BT.1886 or 2.4 gives the depth films are graded with.",
-  "from": "PictureCheck.kt:474"
- },
- {
-  "en": "For films in the dark use BT.1886 or 2.4. {0} makes shadows {1}.",
-  "from": "PictureCheck.kt:475"
- },
- {
-  "en": "BT.1886 (dark room) or 2.2 (some light) matches how films are mastered.",
+  "en": "Super resolution",
   "from": "PictureCheck.kt:476"
  },
  {
-  "en": "Native (widest)",
-  "from": "PictureCheck.kt:480"
+  "en": "Adds artificial edge detail; can look crisp on low-res streams but adds artefacts on 4K.",
+  "from": "PictureCheck.kt:476"
  },
  {
-  "en": "Adobe RGB",
-  "from": "PictureCheck.kt:480"
+  "en": "Gamma",
+  "from": "PictureCheck.kt:481"
  },
  {
-  "en": "Colour space",
-  "from": "PictureCheck.kt:482"
- },
- {
-  "en": "For HDR use BT.2020 (or Auto) so the wide colours land where they should.",
-  "from": "PictureCheck.kt:482"
- },
- {
-  "en": "{0} · right for SDR",
+  "en": "· lifts shadows above the room light",
   "from": "PictureCheck.kt:483"
  },
  {
-  "en": "Wider than the Rec.709 that SDR is made in: more vivid, which helps against room light, but skin and greens drift.",
+  "en": "In a lit room {0} sinks dark detail below the room light on the screen. Use 2.2, or 2.0–2.1 in strong sun.",
   "from": "PictureCheck.kt:484"
  },
  {
-  "en": "SDR films and shows are made in Rec.709. {0} stretches them: oversaturated, orange skin, neon greens.",
+  "en": "Too flat even for daylight: the picture looks washed out. Use 2.0–2.2.",
   "from": "PictureCheck.kt:485"
  },
  {
-  "en": "Colour temperature",
+  "en": "· reference for dark rooms",
+  "from": "PictureCheck.kt:487"
+ },
+ {
+  "en": "2.2 is fine with some light on; in a dark room BT.1886 or 2.4 gives the depth films are graded with.",
+  "from": "PictureCheck.kt:488"
+ },
+ {
+  "en": "For films in the dark use BT.1886 or 2.4. {0} makes shadows {1}.",
+  "from": "PictureCheck.kt:489"
+ },
+ {
+  "en": "BT.1886 (dark room) or 2.2 (some light) matches how films are mastered.",
   "from": "PictureCheck.kt:490"
+ },
+ {
+  "en": "Native (widest)",
+  "from": "PictureCheck.kt:494"
+ },
+ {
+  "en": "Adobe RGB",
+  "from": "PictureCheck.kt:494"
+ },
+ {
+  "en": "Colour space",
+  "from": "PictureCheck.kt:496"
+ },
+ {
+  "en": "For HDR use BT.2020 (or Auto) so the wide colours land where they should.",
+  "from": "PictureCheck.kt:496"
+ },
+ {
+  "en": "{0} · right for SDR",
+  "from": "PictureCheck.kt:497"
+ },
+ {
+  "en": "Wider than the Rec.709 that SDR is made in: more vivid, which helps against room light, but skin and greens drift.",
+  "from": "PictureCheck.kt:498"
+ },
+ {
+  "en": "SDR films and shows are made in Rec.709. {0} stretches them: oversaturated, orange skin, neon greens.",
+  "from": "PictureCheck.kt:499"
+ },
+ {
+  "en": "Colour temperature",
+  "from": "PictureCheck.kt:504"
  },
  {
   "en": "D65 · the film standard",
-  "from": "PictureCheck.kt:490"
+  "from": "PictureCheck.kt:504"
  },
  {
   "en": "Warm",
-  "from": "PictureCheck.kt:491"
+  "from": "PictureCheck.kt:505"
  },
  {
   "en": "D65 is the white point films are graded on; {0} is close.",
-  "from": "PictureCheck.kt:491"
+  "from": "PictureCheck.kt:505"
  },
  {
   "en": "Brightness & colour",
-  "from": "PictureCheck.kt:491"
+  "from": "PictureCheck.kt:505"
  },
  {
   "en": "Standard (cool)",
-  "from": "PictureCheck.kt:492"
+  "from": "PictureCheck.kt:506"
  },
  {
   "en": "Standard is bluish. D65 (or Warm) is the white films are graded on.",
-  "from": "PictureCheck.kt:492"
+  "from": "PictureCheck.kt:506"
  },
  {
   "en": "D65 is the white point films are graded on.",
-  "from": "PictureCheck.kt:493"
+  "from": "PictureCheck.kt:507"
  },
  {
   "en": "Brightness (black level)",
-  "from": "PictureCheck.kt:498"
- },
- {
-  "en": "This sets the black level, not light output: too high greys out blacks, too low crushes shadow detail. Keep it near 50.",
-  "from": "PictureCheck.kt:498"
- },
- {
-  "en": "Contrast (white level)",
-  "from": "PictureCheck.kt:499"
- },
- {
-  "en": "Too high clips bright detail (clouds, faces in sunlight); too low dulls the picture. Keep it near 50.",
-  "from": "PictureCheck.kt:499"
- },
- {
-  "en": "Colour (saturation)",
-  "from": "PictureCheck.kt:500"
- },
- {
-  "en": "Away from 50 colours drift from the source. 50 is accurate",
-  "from": "PictureCheck.kt:500"
- },
- {
-  "en": "; 52–56 counters room light.",
-  "from": "PictureCheck.kt:500"
- },
- {
-  "en": "Tint",
-  "from": "PictureCheck.kt:501"
- },
- {
-  "en": "Tint shifts skin tones toward green or magenta. 50 is neutral.",
-  "from": "PictureCheck.kt:501"
- },
- {
-  "en": "White balance",
-  "from": "PictureCheck.kt:503"
- },
- {
-  "en": "Factory (all 50)",
-  "from": "PictureCheck.kt:503"
- },
- {
-  "en": "Custom ({0})",
-  "from": "PictureCheck.kt:504"
- },
- {
-  "en": "Custom gains: fine if you calibrated with a meter; otherwise put them back to 50.",
-  "from": "PictureCheck.kt:504"
- },
- {
-  "en": "· {0}% of full light",
-  "from": "PictureCheck.kt:509"
- },
- {
-  "en": "Iris",
-  "from": "PictureCheck.kt:511"
- },
- {
-  "en": "{0} · wide open",
-  "from": "PictureCheck.kt:511"
- },
- {
-  "en": "Open it to f/2.0 for 25% more light against the room.",
   "from": "PictureCheck.kt:512"
  },
  {
-  "en": "In a lit room light beats contrast: f/2.0 lets {0}% more light through.",
+  "en": "This sets the black level, not light output: too high greys out blacks, too low crushes shadow detail. Keep it near 50.",
+  "from": "PictureCheck.kt:512"
+ },
+ {
+  "en": "Contrast (white level)",
   "from": "PictureCheck.kt:513"
  },
  {
-  "en": "Wide open gives the most light but the greyest blacks. f/3.0–5.5 deepens blacks in a dark room.",
-  "from": "PictureCheck.kt:516"
+  "en": "Too high clips bright detail (clouds, faces in sunlight); too low dulls the picture. Keep it near 50.",
+  "from": "PictureCheck.kt:513"
  },
  {
-  "en": "f/7.0 gives the deepest blacks but only 20% of the light, and locks the brightness setting. Fine on a small screen.",
+  "en": "Colour (saturation)",
+  "from": "PictureCheck.kt:514"
+ },
+ {
+  "en": "Away from 50 colours drift from the source. 50 is accurate",
+  "from": "PictureCheck.kt:514"
+ },
+ {
+  "en": "; 52–56 counters room light.",
+  "from": "PictureCheck.kt:514"
+ },
+ {
+  "en": "Tint",
+  "from": "PictureCheck.kt:515"
+ },
+ {
+  "en": "Tint shifts skin tones toward green or magenta. 50 is neutral.",
+  "from": "PictureCheck.kt:515"
+ },
+ {
+  "en": "White balance",
   "from": "PictureCheck.kt:517"
  },
  {
-  "en": "Light (laser)",
-  "from": "PictureCheck.kt:520"
+  "en": "Factory (all 50)",
+  "from": "PictureCheck.kt:517"
  },
  {
-  "en": "Boost (10+) · maximum",
-  "from": "PictureCheck.kt:520"
+  "en": "Custom ({0})",
+  "from": "PictureCheck.kt:518"
  },
  {
-  "en": "Boost is for bright rooms: in the dark it greys blacks and widens colour.",
-  "from": "PictureCheck.kt:520"
+  "en": "Custom gains: fine if you calibrated with a meter; otherwise put them back to 50.",
+  "from": "PictureCheck.kt:518"
  },
  {
-  "en": "{0} of 10",
-  "from": "PictureCheck.kt:524"
+  "en": "· {0}% of full light",
+  "from": "PictureCheck.kt:523"
  },
  {
-  "en": "Turn it up to 9–10 (or Boost): more projected light is the only thing that beats room light.",
+  "en": "Iris",
   "from": "PictureCheck.kt:525"
  },
  {
-  "en": "Far too dim for a lit room: the room light on the screen becomes your black. Turn it up to 9–10.",
+  "en": "{0} · wide open",
+  "from": "PictureCheck.kt:525"
+ },
+ {
+  "en": "Open it to f/2.0 for 25% more light against the room.",
   "from": "PictureCheck.kt:526"
  },
  {
-  "en": "Very dim: fine on a small screen, but HDR loses its highlights.",
-  "from": "PictureCheck.kt:529"
+  "en": "In a lit room light beats contrast: f/2.0 lets {0}% more light through.",
+  "from": "PictureCheck.kt:527"
  },
  {
-  "en": "In a dark room 3–7 is easier on the eyes and quieter, and blacks look deeper. Keep 8–10 for HDR or daytime.",
+  "en": "Wide open gives the most light but the greyest blacks. f/3.0–5.5 deepens blacks in a dark room.",
   "from": "PictureCheck.kt:530"
  },
  {
+  "en": "f/7.0 gives the deepest blacks but only 20% of the light, and locks the brightness setting. Fine on a small screen.",
+  "from": "PictureCheck.kt:531"
+ },
+ {
+  "en": "Light (laser)",
+  "from": "PictureCheck.kt:534"
+ },
+ {
+  "en": "Boost (10+) · maximum",
+  "from": "PictureCheck.kt:534"
+ },
+ {
+  "en": "Boost is for bright rooms: in the dark it greys blacks and widens colour.",
+  "from": "PictureCheck.kt:534"
+ },
+ {
+  "en": "{0} of 10",
+  "from": "PictureCheck.kt:538"
+ },
+ {
+  "en": "Turn it up to 9–10 (or Boost): more projected light is the only thing that beats room light.",
+  "from": "PictureCheck.kt:539"
+ },
+ {
+  "en": "Far too dim for a lit room: the room light on the screen becomes your black. Turn it up to 9–10.",
+  "from": "PictureCheck.kt:540"
+ },
+ {
+  "en": "Very dim: fine on a small screen, but HDR loses its highlights.",
+  "from": "PictureCheck.kt:543"
+ },
+ {
+  "en": "In a dark room 3–7 is easier on the eyes and quieter, and blacks look deeper. Keep 8–10 for HDR or daytime.",
+  "from": "PictureCheck.kt:544"
+ },
+ {
   "en": "Ambient adaptation",
-  "from": "PictureCheck.kt:533"
+  "from": "PictureCheck.kt:547"
  },
  {
   "en": "It runs the laser at full in a lit room and dims it when the room goes dark. Any manual brightness change switches it off.",
-  "from": "PictureCheck.kt:533"
+  "from": "PictureCheck.kt:547"
  },
  {
   "en": "HDR tone mapping",
-  "from": "PictureCheck.kt:534"
+  "from": "PictureCheck.kt:548"
  },
  {
   "en": "Dynamic",
-  "from": "PictureCheck.kt:534"
+  "from": "PictureCheck.kt:548"
  },
  {
   "en": "Static",
-  "from": "PictureCheck.kt:535"
+  "from": "PictureCheck.kt:549"
  },
  {
   "en": "Dynamic tone mapping adapts each scene to what the projector can show: more highlight detail in HDR.",
-  "from": "PictureCheck.kt:535"
- },
- {
-  "en": "Accept",
-  "from": "Plex.kt:40"
+  "from": "PictureCheck.kt:549"
  },
  {
   "en": "Android",
@@ -5536,133 +5972,24 @@
   "from": "QrCode.kt:32"
  },
  {
-  "en": "Sound",
-  "from": "QuickPanel.kt:113"
- },
- {
-  "en": "Sound output",
-  "from": "QuickPanel.kt:139"
- },
- {
-  "en": "Sound mode",
-  "from": "QuickPanel.kt:140"
- },
- {
-  "en": "Play / pause",
-  "from": "QuickPanel.kt:148"
- },
- {
-  "en": "Full screen",
-  "from": "QuickPanel.kt:152"
- },
- {
-  "en": "Close player",
-  "from": "QuickPanel.kt:153"
- },
- {
-  "en": "Picture",
-  "from": "QuickPanel.kt:158"
- },
- {
-  "en": "Auto-correct",
-  "from": "QuickPanel.kt:165"
- },
- {
-  "en": "Tilt shift",
-  "from": "QuickPanel.kt:166"
- },
- {
-  "en": "Score and tips",
-  "from": "QuickPanel.kt:168"
- },
- {
-  "en": "Test patterns",
-  "from": "QuickPanel.kt:169"
- },
- {
-  "en": "4K alignment, focus…",
-  "from": "QuickPanel.kt:169"
- },
- {
-  "en": "Inputs",
-  "from": "QuickPanel.kt:173"
- },
- {
-  "en": "All inputs",
-  "from": "QuickPanel.kt:177"
- },
- {
-  "en": "Turns on to",
-  "from": "QuickPanel.kt:179"
- },
- {
-  "en": "Connections",
-  "from": "QuickPanel.kt:183"
- },
- {
-  "en": "Connected",
-  "from": "QuickPanel.kt:185"
- },
- {
-  "en": "Offline",
-  "from": "QuickPanel.kt:185"
- },
- {
-  "en": "Bluetooth",
-  "from": "QuickPanel.kt:186"
- },
- {
-  "en": "Now",
-  "from": "QuickPanel.kt:205"
- },
- {
-  "en": "Sleeping after {0} ends",
-  "from": "QuickPanel.kt:207"
- },
- {
-  "en": "Sleeping in about {0} min",
-  "from": "QuickPanel.kt:208"
- },
- {
-  "en": "Settings in English",
-  "from": "QuickPanel.kt:215",
-  "note": "Here \"English\" means the readable menus Lanterna gives you: write the name of YOUR language instead (e.g. German: \"auf Deutsch\")."
- },
- {
-  "en": "About projector",
-  "from": "QuickPanel.kt:217"
- },
- {
-  "en": "Home settings",
-  "from": "QuickPanel.kt:218"
- },
- {
-  "en": "Go home",
-  "from": "QuickPanel.kt:219"
- },
- {
-  "en": "Speaker",
-  "from": "QuickPanel.kt:230"
- },
- {
   "en": "● connected",
-  "from": "QuickPanel.kt:359"
+  "from": "QuickPanel.kt:90"
  },
  {
   "en": "no signal",
-  "from": "QuickPanel.kt:360"
+  "from": "QuickPanel.kt:91"
  },
  {
   "en": "nothing plugged in",
-  "from": "QuickPanel.kt:361"
+  "from": "QuickPanel.kt:92"
  },
  {
   "en": "Sleep failed — press Power on the remote",
-  "from": "QuickPanel.kt:403"
+  "from": "QuickPanel.kt:134"
  },
  {
   "en": "Sleep needs the key remapper service; turn it on in Home settings → Remote buttons",
-  "from": "QuickPanel.kt:408"
+  "from": "QuickPanel.kt:139"
  },
  {
   "en": "Trending in {0} · Movies",
@@ -5733,230 +6060,501 @@
   "from": "ReportActivity.kt:90"
  },
  {
-  "en": "Current system language: {0}",
-  "from": "Screens.kt:19"
+  "en": "Chinese",
+  "from": "Screens.kt:20"
  },
  {
-  "en": "Open XGIMI's hidden language page  (no adb needed)",
-  "from": "Screens.kt:21"
+  "en": "English",
+  "from": "Screens.kt:20"
  },
  {
-  "en": "Your firmware has a Chinese/English switch inside XGIMI's settings, just hidden from the menu. Try these in order — one should land on a page with 中文 / English. Pick English (英语).",
-  "from": "Screens.kt:22",
-  "note": "Here \"English\" really is English (the voice model, keyboard, or the system/app language): keep it as English."
+  "en": "({0}). Lanterna already shows each of your apps in English; this only changes XGIMI's own menus.",
+  "from": "Screens.kt:20"
  },
  {
-  "en": "Try A — language (single page)",
+  "en": "XGIMI's hidden language switch",
   "from": "Screens.kt:23"
  },
  {
-  "en": "Trying A…",
-  "from": "Screens.kt:23"
- },
- {
-  "en": "Try B — language short (single page)",
+  "en": "XGIMI's settings have a Chinese / English switch that is hidden from the menu. Try these in order until one opens a page with 中文 and English, then pick English.",
   "from": "Screens.kt:24"
  },
  {
-  "en": "Trying B…",
-  "from": "Screens.kt:24"
- },
- {
-  "en": "Try C — language node 'civ' page",
+  "en": "Open the language switch",
   "from": "Screens.kt:25"
  },
  {
-  "en": "Trying C…",
+  "en": "Opening…",
   "from": "Screens.kt:25"
  },
  {
-  "en": "Try D — general then language",
+  "en": "Try another way (2)",
   "from": "Screens.kt:26"
  },
  {
-  "en": "Opened general — look for 语言",
-  "from": "Screens.kt:26"
+  "en": "Try another way (3)",
+  "from": "Screens.kt:27"
  },
  {
-  "en": "Fallback: our own switch  (needs the adb permission, which this firmware blocks)",
+  "en": "Open XGIMI's General settings",
   "from": "Screens.kt:28"
  },
  {
-  "en": "Saved original (for undo): {0}",
-  "from": "Screens.kt:29"
+  "en": "Look for 语言 (Language)",
+  "from": "Screens.kt:28"
  },
  {
-  "en": "⚠ CHANGE_CONFIGURATION not granted — use XGIMI's page above instead.",
-  "from": "Screens.kt:30"
+  "en": "Or switch it from here",
+  "from": "Screens.kt:32"
  },
  {
   "en": "English (US)",
-  "from": "Screens.kt:31",
+  "from": "Screens.kt:33",
   "note": "Here \"English\" really is English (the voice model, keyboard, or the system/app language): keep it as English."
  },
  {
   "en": "中文 简体 (Chinese)",
-  "from": "Screens.kt:31"
+  "from": "Screens.kt:33"
  },
  {
   "en": "Language set to {0}",
-  "from": "Screens.kt:32"
+  "from": "Screens.kt:34"
  },
  {
-  "en": "Restore original language",
-  "from": "Screens.kt:34"
+  "en": "Back to the original language",
+  "from": "Screens.kt:37"
  },
  {
   "en": "Original language restored",
-  "from": "Screens.kt:34"
+  "from": "Screens.kt:37"
  },
  {
-  "en": "Remote buttons",
-  "from": "Screens.kt:42"
+  "en": "Left app button",
+  "from": "Screens.kt:67"
  },
  {
-  "en": "Key remapper:",
-  "from": "Screens.kt:44"
+  "en": "Right app button",
+  "from": "Screens.kt:67"
  },
  {
-  "en": "enabled, starting…",
-  "from": "Screens.kt:46"
- },
- {
-  "en": "Paused: all buttons work as normal.",
-  "from": "Screens.kt:50"
- },
- {
-  "en": "Turn remapper off",
-  "from": "Screens.kt:52"
- },
- {
-  "en": "Turn remapper on",
-  "from": "Screens.kt:52"
- },
- {
-  "en": "Remapper off",
-  "from": "Screens.kt:53"
- },
- {
-  "en": "Remapper on",
-  "from": "Screens.kt:53"
- },
- {
-  "en": "Hold time for long press: {0} ms. Arrow keys and OK can't be remapped (you need them to move around).",
-  "from": "Screens.kt:59"
- },
- {
-  "en": "Mappings",
-  "from": "Screens.kt:61"
- },
- {
-  "en": "None yet.",
-  "from": "Screens.kt:63"
- },
- {
-  "en": "Delete",
+  "en": "next to Menu",
   "from": "Screens.kt:68"
  },
  {
-  "en": "+ Add mapping",
-  "from": "Screens.kt:73"
+  "en": "App: SmartTube",
+  "from": "Screens.kt:69"
  },
  {
-  "en": "Press the remote button to remap",
-  "from": "Screens.kt:79"
+  "en": "App: Nuvio",
+  "from": "Screens.kt:69"
  },
  {
-  "en": "Arrows and OK keep working for moving around. Use the Cancel button to stop.",
-  "from": "Screens.kt:80"
- },
- {
-  "en": "{0}: short press does…",
+  "en": "Shortcut button",
   "from": "Screens.kt:95"
  },
  {
-  "en": "{0}: hold does…",
-  "from": "Screens.kt:96"
- },
- {
-  "en": "Same as short press",
-  "from": "Screens.kt:96"
- },
- {
-  "en": "Saved. Turn the remapper on to use it.",
+  "en": "Focus button",
   "from": "Screens.kt:98"
  },
  {
-  "en": "Press each remote button. Buttons that never show up here are handled by the firmware first and can't be remapped. Press Back twice quickly to leave.",
-  "from": "Screens.kt:130"
+  "en": "Power button",
+  "from": "Screens.kt:99"
  },
  {
-  "en": "Waiting for a button…",
-  "from": "Screens.kt:131"
+  "en": "Source button",
+  "from": "Screens.kt:100"
  },
  {
-  "en": "{0}  {1}  scan={2}  repeat={3}  device={4}",
-  "from": "Screens.kt:145"
+  "en": "Picture mode button",
+  "from": "Screens.kt:101"
  },
  {
-  "en": "Undo & safety",
-  "from": "Screens.kt:163"
+  "en": "Shortcut 1 button",
+  "from": "Screens.kt:102"
  },
  {
-  "en": "Everything this app changed, with a way back. Undo here before uninstalling: uninstalling alone doesn't restore the language.",
-  "from": "Screens.kt:164"
+  "en": "Shortcut 2 button",
+  "from": "Screens.kt:103"
  },
  {
-  "en": "Now: {0}   Original: {1}",
-  "from": "Screens.kt:167"
+  "en": "Brightness button",
+  "from": "Screens.kt:104"
+ },
+ {
+  "en": "Mic button",
+  "from": "Screens.kt:105"
+ },
+ {
+  "en": "Menu button",
+  "from": "Screens.kt:106"
+ },
+ {
+  "en": "Back button",
+  "from": "Screens.kt:107"
  },
  {
   "en": "Home button",
+  "from": "Screens.kt:108"
+ },
+ {
+  "en": "Settings button",
+  "from": "Screens.kt:109"
+ },
+ {
+  "en": "Mute button",
+  "from": "Screens.kt:112"
+ },
+ {
+  "en": "Play / pause button",
+  "from": "Screens.kt:113"
+ },
+ {
+  "en": "Up",
+  "from": "Screens.kt:116"
+ },
+ {
+  "en": "Down",
+  "from": "Screens.kt:116"
+ },
+ {
+  "en": "Left",
+  "from": "Screens.kt:117"
+ },
+ {
+  "en": "Right",
+  "from": "Screens.kt:117"
+ },
+ {
+  "en": "Button {0}",
+  "from": "Screens.kt:120"
+ },
+ {
+  "en": "its normal job",
+  "from": "Screens.kt:131"
+ },
+ {
+  "en": "nothing (blocked)",
+  "from": "Screens.kt:132"
+ },
+ {
+  "en": "to {0}",
+  "from": "Screens.kt:136"
+ },
+ {
+  "en": "Button changes are OFF: every button does its normal job. (Lanterna's key service is switched off.)",
+  "from": "Screens.kt:152"
+ },
+ {
+  "en": "Turn button changes on",
+  "from": "Screens.kt:153"
+ },
+ {
+  "en": "Button changes on",
+  "from": "Screens.kt:153"
+ },
+ {
+  "en": "Paused: every button does its normal job for now.",
+  "from": "Screens.kt:156"
+ },
+ {
+  "en": "Resume button changes",
+  "from": "Screens.kt:157"
+ },
+ {
+  "en": "1 · Choose “Change a button”, then press that button on your remote.\n2 · Pick what a press should do.\n3 · If you like, also pick what holding it does.",
+  "from": "Screens.kt:160"
+ },
+ {
+  "en": "Remotes differ between projector models, and Lanterna doesn't know every button of this one. If a button shows a number instead of a name, open it and choose “Name this button”.",
+  "from": "Screens.kt:161"
+ },
+ {
+  "en": "Your buttons",
+  "from": "Screens.kt:164"
+ },
+ {
+  "en": "No buttons changed — every button does its normal job.",
+  "from": "Screens.kt:166"
+ },
+ {
+  "en": "{0}   ·   press: {1}",
+  "from": "Screens.kt:168"
+ },
+ {
+  "en": "·   hold: {0}",
+  "from": "Screens.kt:168"
+ },
+ {
+  "en": "+ Change a button",
+  "from": "Screens.kt:170"
+ },
+ {
+  "en": "Undo & reset",
   "from": "Screens.kt:172"
  },
  {
-  "en": "Home opens: {0}.  Our home option: {1}",
+  "en": "Undo last change",
   "from": "Screens.kt:173"
  },
  {
-  "en": "Give Home back to XGIMI",
-  "from": "Screens.kt:175"
+  "en": "Back to Lanterna's defaults",
+  "from": "Screens.kt:174"
  },
  {
-  "en": "Done. If Android asks which app to use for Home, pick XGIMI and 'Always'.",
+  "en": "Back to Lanterna's defaults?",
+  "from": "Screens.kt:176"
+ },
+ {
+  "en": "Lanterna has no default button changes for this remote, so every button goes back to its normal job.",
   "from": "Screens.kt:177"
  },
  {
-  "en": "Use this app as Home",
-  "from": "Screens.kt:181"
+  "en": "• {0}: press {1}",
+  "from": "Screens.kt:178"
  },
  {
-  "en": "Pick Lanterna and 'Always' (始终) in the next window.",
+  "en": ", hold {0}",
+  "from": "Screens.kt:178"
+ },
+ {
+  "en": "Other changed buttons go back to their normal job.",
+  "from": "Screens.kt:179"
+ },
+ {
+  "en": "You can undo this.",
+  "from": "Screens.kt:179"
+ },
+ {
+  "en": "Back to the defaults",
+  "from": "Screens.kt:180"
+ },
+ {
+  "en": "Every button back to its normal job",
   "from": "Screens.kt:183"
  },
  {
-  "en": "Remapper: {0}, {1} mapping(s)",
-  "from": "Screens.kt:190"
+  "en": "Undo every button change?",
+  "from": "Screens.kt:184"
  },
  {
-  "en": "Delete all mappings",
-  "from": "Screens.kt:192"
+  "en": "All {0} changed buttons go back to their normal job. You can undo this.",
+  "from": "Screens.kt:184"
  },
  {
-  "en": "Permissions",
-  "from": "Screens.kt:194"
+  "en": "Undo all",
+  "from": "Screens.kt:185"
  },
  {
-  "en": "Change language: {0}",
+  "en": "Every button does its normal job",
+  "from": "Screens.kt:185"
+ },
+ {
+  "en": "Pause button changes",
+  "from": "Screens.kt:188"
+ },
+ {
+  "en": "Holding means keeping the button down for about half a second. Arrows, OK, Home and Power can't be changed.",
+  "from": "Screens.kt:189"
+ },
+ {
+  "en": "Change what a press does (now: {0})",
   "from": "Screens.kt:195"
  },
  {
-  "en": "Turn remapper on/off: {0}",
+  "en": "Change what holding does (now: {0})",
   "from": "Screens.kt:196"
  },
  {
-  "en": "Lanterna only connects to the services you set up (TMDB, Trakt, Groq, Google, Open-Meteo, picture sources). It turns on local ADB only for the steps that need it.",
+  "en": "Name this button",
   "from": "Screens.kt:197"
+ },
+ {
+  "en": "Back to its normal job",
+  "from": "Screens.kt:198"
+ },
+ {
+  "en": "{0} — a press should…",
+  "from": "Screens.kt:200"
+ },
+ {
+  "en": "{0} — holding it should…",
+  "from": "Screens.kt:201"
+ },
+ {
+  "en": "{0} does its normal job again",
+  "from": "Screens.kt:203"
+ },
+ {
+  "en": "e.g. Red button, Netflix button",
+  "from": "Screens.kt:211"
+ },
+ {
+  "en": "What does it say or show on your remote? Leave empty to use Lanterna's name.",
+  "from": "Screens.kt:215"
+ },
+ {
+  "en": "Tip: open it and choose “Name this button” so it's easy to find",
+  "from": "Screens.kt:222"
+ },
+ {
+  "en": "{0}: press {1}",
+  "from": "Screens.kt:224"
+ },
+ {
+  "en": "Saved. Turn button changes on to use it.",
+  "from": "Screens.kt:225"
+ },
+ {
+  "en": "Press the button you want to change",
+  "from": "Screens.kt:233"
+ },
+ {
+  "en": "Press it once on your remote now.\n\nBack cancels. Arrows and OK can't be changed — you need them to move around.",
+  "from": "Screens.kt:234"
+ },
+ {
+  "en": "This is the mic button: while the voice button is on (Settings → Voice), holding it is for talking. Turn the voice button off there first to give it another job.",
+  "from": "Screens.kt:261"
+ },
+ {
+  "en": "Also choose what holding it does",
+  "from": "Screens.kt:272"
+ },
+ {
+  "en": "Nothing extra (same as a press)",
+  "from": "Screens.kt:285"
+ },
+ {
+  "en": "Open an app…",
+  "from": "Screens.kt:286"
+ },
+ {
+  "en": "Open the Quick panel",
+  "from": "Screens.kt:287"
+ },
+ {
+  "en": "Open a projector setting…",
+  "from": "Screens.kt:288"
+ },
+ {
+  "en": "Play / pause and other playback…",
+  "from": "Screens.kt:289"
+ },
+ {
+  "en": "Back, Home and other system…",
+  "from": "Screens.kt:290"
+ },
+ {
+  "en": "Nothing to choose here",
+  "from": "Screens.kt:298"
+ },
+ {
+  "en": "Press any button on your remote…",
+  "from": "Screens.kt:321"
+ },
+ {
+  "en": "Press any button: you'll see its name and what it does now. Nothing happens while this page is open. Press Back twice quickly to leave.",
+  "from": "Screens.kt:325"
+ },
+ {
+  "en": "Details (for troubleshooting)",
+  "from": "Screens.kt:327"
+ },
+ {
+  "en": "A button that never shows up here is handled by the projector itself and can't be changed.",
+  "from": "Screens.kt:329"
+ },
+ {
+  "en": "hold to talk (voice button)",
+  "from": "Screens.kt:358"
+ },
+ {
+  "en": "press: {0}",
+  "from": "Screens.kt:359"
+ },
+ {
+  "en": "· hold: {0}",
+  "from": "Screens.kt:359"
+ },
+ {
+  "en": "(changed by you)",
+  "from": "Screens.kt:359"
+ },
+ {
+  "en": "{0}  {1}  code={2}  scan={3}  repeat={4}",
+  "from": "Screens.kt:364"
+ },
+ {
+  "en": "Undo & safety",
+  "from": "Screens.kt:382"
+ },
+ {
+  "en": "Everything this app changed, with a way back. Undo here before uninstalling: uninstalling alone doesn't restore the language.",
+  "from": "Screens.kt:383"
+ },
+ {
+  "en": "System language",
+  "from": "Screens.kt:385"
+ },
+ {
+  "en": "Now: {0}   Original: {1}",
+  "from": "Screens.kt:386"
+ },
+ {
+  "en": "Restore original language",
+  "from": "Screens.kt:387"
+ },
+ {
+  "en": "Home opens: {0}.  Our home option: {1}",
+  "from": "Screens.kt:392"
+ },
+ {
+  "en": "Give Home back to XGIMI",
+  "from": "Screens.kt:394"
+ },
+ {
+  "en": "Done. If Android asks which app to use for Home, pick XGIMI and 'Always'.",
+  "from": "Screens.kt:396"
+ },
+ {
+  "en": "Use this app as Home",
+  "from": "Screens.kt:400"
+ },
+ {
+  "en": "Pick Lanterna and 'Always' (始终) in the next window.",
+  "from": "Screens.kt:402"
+ },
+ {
+  "en": "Remapper: {0}, {1} mapping(s)",
+  "from": "Screens.kt:409"
+ },
+ {
+  "en": "Turn remapper off",
+  "from": "Screens.kt:410"
+ },
+ {
+  "en": "Remapper off",
+  "from": "Screens.kt:410"
+ },
+ {
+  "en": "Delete all mappings",
+  "from": "Screens.kt:411"
+ },
+ {
+  "en": "Permissions",
+  "from": "Screens.kt:413"
+ },
+ {
+  "en": "Change language: {0}",
+  "from": "Screens.kt:414"
+ },
+ {
+  "en": "Turn remapper on/off: {0}",
+  "from": "Screens.kt:415"
+ },
+ {
+  "en": "Lanterna only connects to the services you set up (TMDB, Trakt, Groq, Google, Open-Meteo, picture sources). It turns on local ADB only for the steps that need it.",
+  "from": "Screens.kt:416"
  },
  {
   "en": "Nature",
@@ -6199,104 +6797,176 @@
   "from": "SelfTest.kt:55"
  },
  {
-  "en": "HDMI2設置",
+  "en": "Wall colour matching",
   "from": "SelfTest.kt:56"
+ },
+ {
+  "en": "Rainbow effect reduction",
+  "from": "SelfTest.kt:56"
+ },
+ {
+  "en": "Check for updates",
+  "from": "SelfTest.kt:56"
+ },
+ {
+  "en": "Shortcut key 1",
+  "from": "SelfTest.kt:56"
+ },
+ {
+  "en": "HDMI2設置",
+  "from": "SelfTest.kt:57"
  },
  {
   "en": "HDMI 2 settings",
-  "from": "SelfTest.kt:56"
+  "from": "SelfTest.kt:57"
+ },
+ {
+  "en": "Connected",
+  "from": "SelfTest.kt:57"
  },
  {
   "en": "More network settings",
-  "from": "SelfTest.kt:56"
+  "from": "SelfTest.kt:57"
  },
  {
   "en": "Focus & lens shift",
-  "from": "SelfTest.kt:57"
+  "from": "SelfTest.kt:58"
+ },
+ {
+  "en": "Bluetooth",
+  "from": "SelfTest.kt:58"
  },
  {
   "en": "Clear pairing",
-  "from": "SelfTest.kt:57"
+  "from": "SelfTest.kt:58"
  },
  {
   "en": "== voice",
-  "from": "SelfTest.kt:69"
+  "from": "SelfTest.kt:70"
  },
  {
   "en": "crash: {0}",
-  "from": "SelfTest.kt:72"
- },
- {
-  "en": "got: {0}",
   "from": "SelfTest.kt:73"
  },
  {
+  "en": "got: {0}",
+  "from": "SelfTest.kt:74"
+ },
+ {
   "en": "keyboard never counts as the app in front",
-  "from": "SelfTest.kt:76"
+  "from": "SelfTest.kt:77"
  },
  {
   "en": "LeanKeyboard not seen as a keyboard",
-  "from": "SelfTest.kt:76"
+  "from": "SelfTest.kt:77"
  },
  {
   "en": "== nuvio",
-  "from": "SelfTest.kt:80"
+  "from": "SelfTest.kt:81"
  },
  {
   "en": "a new title replaces the open one in Nuvio",
-  "from": "SelfTest.kt:82"
- },
- {
-  "en": "flags {0}",
   "from": "SelfTest.kt:83"
  },
  {
+  "en": "flags {0}",
+  "from": "SelfTest.kt:84"
+ },
+ {
   "en": "== english",
-  "from": "SelfTest.kt:87"
+  "from": "SelfTest.kt:88"
  },
  {
   "en": "“光圈调节 ORS” keeps the badge",
-  "from": "SelfTest.kt:93"
- },
- {
-  "en": "光圈调节 ORS",
-  "from": "SelfTest.kt:93"
- },
- {
-  "en": "badge text would be drawn over",
-  "from": "SelfTest.kt:93"
- },
- {
-  "en": "“光圈调节 @R” keeps the badge",
   "from": "SelfTest.kt:94"
  },
  {
-  "en": "== home",
-  "from": "SelfTest.kt:98"
+  "en": "光圈调节 ORS",
+  "from": "SelfTest.kt:94"
  },
  {
-  "en": "{0} loads in under 30 s{1}",
-  "from": "SelfTest.kt:104"
+  "en": "badge text would be drawn over",
+  "from": "SelfTest.kt:94"
  },
  {
-  "en": "timed out",
-  "from": "SelfTest.kt:105"
+  "en": "“光圈调节 @R” keeps the badge",
+  "from": "SelfTest.kt:95"
  },
  {
-  "en": "{0} items in {1} ms",
-  "from": "SelfTest.kt:105"
+  "en": "== nav",
+  "from": "SelfTest.kt:99"
  },
  {
-  "en": "YouTube rows",
-  "from": "SelfTest.kt:110"
+  "en": "right from the last tile left the row",
+  "from": "SelfTest.kt:111"
  },
  {
-  "en": "Continue watching is newest first",
+  "en": "left from the first tile left the row",
+  "from": "SelfTest.kt:112"
+ },
+ {
+  "en": "right inside the row was blocked",
   "from": "SelfTest.kt:113"
  },
  {
+  "en": "down to the next row was blocked",
+  "from": "SelfTest.kt:114"
+ },
+ {
+  "en": "rows keep ◀ ▶ inside, ▲ ▼ still leave",
+  "from": "SelfTest.kt:122"
+ },
+ {
+  "en": "timed out",
+  "from": "SelfTest.kt:122"
+ },
+ {
+  "en": "Metro: same line counts as the same band",
+  "from": "SelfTest.kt:124"
+ },
+ {
+  "en": "100 vs 110 not same band",
+  "from": "SelfTest.kt:124"
+ },
+ {
+  "en": "Metro: the next line down isn't the same band",
+  "from": "SelfTest.kt:125"
+ },
+ {
+  "en": "100 vs 190 counted as same band",
+  "from": "SelfTest.kt:125"
+ },
+ {
+  "en": "“{0}” {1} an XGIMI pop-up",
+  "from": "SelfTest.kt:130"
+ },
+ {
+  "en": "isPopup = {0}",
+  "from": "SelfTest.kt:130"
+ },
+ {
+  "en": "== home",
+  "from": "SelfTest.kt:135"
+ },
+ {
+  "en": "{0} loads in under 30 s{1}",
+  "from": "SelfTest.kt:141"
+ },
+ {
+  "en": "{0} items in {1} ms",
+  "from": "SelfTest.kt:142"
+ },
+ {
+  "en": "YouTube rows",
+  "from": "SelfTest.kt:147"
+ },
+ {
+  "en": "Continue watching is newest first",
+  "from": "SelfTest.kt:150"
+ },
+ {
   "en": "== {0} ({1} passed)",
-  "from": "SelfTest.kt:116"
+  "from": "SelfTest.kt:153"
  },
  {
   "en": "ADB did not start on the projector (port {0} stayed closed).",
@@ -6313,10 +6983,6 @@
  {
   "en": "Lets Lanterna change system settings and use the microphone",
   "from": "Setup.kt:193"
- },
- {
-  "en": "Key service",
-  "from": "Setup.kt:208"
  },
  {
   "en": "Voice button, remote shortcuts and sleep timer",
@@ -6336,9 +7002,8 @@
   "note": "Here \"English\" really is English (the voice model, keyboard, or the system/app language): keep it as English."
  },
  {
-  "en": "Pins every app you installed to English (XGIMI's region lock can't revert per-app language)",
-  "from": "Setup.kt:221",
-  "note": "Here \"English\" really is English (the voice model, keyboard, or the system/app language): keep it as English."
+  "en": "Pins every app you installed to English. XGIMI's own apps stay Chinese: the firmware locks the system language",
+  "from": "Setup.kt:221"
  },
  {
   "en": "Local time zone",
@@ -6368,6 +7033,10 @@
  {
   "en": "Skip for now",
   "from": "SetupFlow.kt:116"
+ },
+ {
+  "en": "Language",
+  "from": "SetupFlow.kt:124"
  },
  {
   "en": "The essentials",
@@ -6544,8 +7213,12 @@
   "from": "SetupFlow.kt:317"
  },
  {
+  "en": "You can finish setup without it and download it later in Settings → Voice.",
+  "from": "SetupFlow.kt:324"
+ },
+ {
   "en": "Offline voice is ready",
-  "from": "SetupFlow.kt:322"
+  "from": "SetupFlow.kt:325"
  },
  {
   "en": "Offline voice needs the voice pack: Settings → Voice → Offline voice pack",
@@ -6614,6 +7287,14 @@
  {
   "en": "{0} CAUGHT {1} action={2} repeat={3} device={4} flags=0x{5}",
   "from": "Speech.kt:823"
+ },
+ {
+  "en": "^/[A-Za-z0-9 ._()+,@=-]+(/[A-Za-z0-9 ._()+,@=-]+)*$",
+  "from": "Storage.kt:14"
+ },
+ {
+  "en": "-name '{0}'",
+  "from": "Storage.kt:29"
  },
  {
   "en": "Card",
@@ -6758,6 +7439,10 @@
  {
   "en": "The firmware refused the change (persist.sys.timezone is still {0}).",
   "from": "Time.kt:66"
+ },
+ {
+  "en": "Time zone & clock",
+  "from": "Time.kt:89"
  },
  {
   "en": "Now: {0}  —  {1}",
@@ -6924,10 +7609,6 @@
   "from": "Track.kt:375"
  },
  {
-  "en": "checking…",
-  "from": "Track.kt:376"
- },
- {
   "en": "mark watched",
   "from": "Track.kt:378"
  },
@@ -6962,10 +7643,6 @@
  {
   "en": "Not rated · select to rate",
   "from": "Track.kt:461"
- },
- {
-  "en": "Failed",
-  "from": "Track.kt:487"
  },
  {
   "en": "Rated {0}/10 on Trakt",
@@ -7075,10 +7752,6 @@
  },
  {
   "en": "Start key service (needed for the voice button)",
-  "from": "Voice.kt:40"
- },
- {
-  "en": "Key service on",
   "from": "Voice.kt:40"
  },
  {
@@ -7206,16 +7879,32 @@
   "from": "Voice.kt:136"
  },
  {
-  "en": "No download address in this build",
-  "from": "VoicePack.kt:43"
- },
- {
-  "en": "Already downloading",
+  "en": "Hugging Face",
   "from": "VoicePack.kt:44"
  },
  {
-  "en": "{0} didn't match its checksum — try again",
-  "from": "VoicePack.kt:67"
+  "en": "Already downloading",
+  "from": "VoicePack.kt:56"
+ },
+ {
+  "en": "{0} from {1} didn't match its checksum",
+  "from": "VoicePack.kt:84"
+ },
+ {
+  "en": "Download failed",
+  "from": "VoicePack.kt:91"
+ },
+ {
+  "en": "(Tried {0}.)",
+  "from": "VoicePack.kt:91"
+ },
+ {
+  "en": "No voice pack files found. Put {0} in the Download folder or on a USB stick (any folder up to two deep), then try again.",
+  "from": "VoicePack.kt:111"
+ },
+ {
+  "en": "Not found or not the right file: {0}. Use the files from the voice pack download (they're checked byte for byte).",
+  "from": "VoicePack.kt:124"
  },
  {
   "en": "Clear",
@@ -7519,6 +8208,10 @@
  },
  {
   "en": "Controls how much light passes, for better brightness steps and contrast",
+  "from": "settings_en.json"
+ },
+ {
+  "en": "Picture",
   "from": "settings_en.json"
  },
  {
@@ -7934,7 +8627,15 @@
   "from": "settings_en.json"
  },
  {
+  "en": "Sound",
+  "from": "settings_en.json"
+ },
+ {
   "en": "Sound effects",
+  "from": "settings_en.json"
+ },
+ {
+  "en": "Sound mode",
   "from": "settings_en.json"
  },
  {
@@ -7966,15 +8667,15 @@
   "from": "settings_en.json"
  },
  {
+  "en": "Sound output",
+  "from": "settings_en.json"
+ },
+ {
   "en": "Choose the audio output device and format",
   "from": "settings_en.json"
  },
  {
   "en": "Switches to an audio device automatically when it's connected; when off, choose the output yourself",
-  "from": "settings_en.json"
- },
- {
-  "en": "Advanced",
   "from": "settings_en.json"
  },
  {
@@ -8759,6 +9460,10 @@
  },
  {
   "en": "Remote",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Speaker",
   "from": "xgimi_zh_en.json"
  },
  {
@@ -9882,6 +10587,54 @@
   "from": "xgimi_zh_en.json"
  },
  {
+  "en": "Adjusts picture brightness to the room light",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Shortcut key",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Shortcut key 2",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Firmware update",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Battery level",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Version",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Set a shortcut key to jump straight to a feature",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "GMUI version",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Flagship",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Press OK to save",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Current version",
+  "from": "xgimi_zh_en.json"
+ },
+ {
+  "en": "Last checked",
+  "from": "xgimi_zh_en.json"
+ },
+ {
   "en": "Lanterna Remote",
   "from": "remote.html"
  },
@@ -10003,10 +10756,6 @@
  },
  {
   "en": "Saved. Attach it to a New model issue on GitHub",
-  "from": "remote.html"
- },
- {
-  "en": "Download failed",
   "from": "remote.html"
  },
  {

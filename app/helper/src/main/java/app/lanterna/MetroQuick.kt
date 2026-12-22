@@ -26,8 +26,10 @@ import org.json.JSONObject
 /**
  * The quick panel, re-thought for fewest presses:
  *   1. favourites: 4 tiles, focus starts here. Hold OK on any tile to pin/unpin it; empty slots fill with what you use most.
- *   2. one row of three: volume (◀ ▶ change, OK mutes), brightness (OK opens XGIMI's control), sleep timer (OK picks from a list);
- *      ◀ ▶ only change volume, so nothing opens or changes by accident while moving along the row
+ *   2. one row of three: volume (OK, then ◀ ▶ change it; hold OK mutes), brightness (OK opens XGIMI's control),
+ *      sleep timer (OK picks from a list); plain ◀ ▶ only move along the row, so nothing changes by accident
+ * XGIMI pop-ups (Bluetooth, sound output, picture mode…) open with the panel stepping aside; it comes back, on the same
+ * tile, when the pop-up closes. Real destinations (HDMI, pages, Home) still close the panel.
  *   3. a tab strip: sound · picture · inputs · connect · system (◀ ▶ switches; remembers the last tab)
  *   4. that tab's tiles (≤ 9)
  * Two looks, picked by Home's layout (Settings → Home → Layout): Metro (flat, square, accent bar) when Home is Metro,
@@ -128,6 +130,17 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
             if (e.action == KeyEvent.ACTION_UP) close()
             return true
         }
+        // Glass look: ▼ from the volume row and ▲ from the first row of tiles go to the current tab, never to the
+        // nearest chip (which switched the tab) nor past the strip (Android prefers whatever is straight above).
+        if (material && e.action == KeyEvent.ACTION_DOWN && ::gTabs.isInitialized && ::grid.isInitialized) {
+            val f = a.currentFocus
+            val into = when (e.keyCode) {
+                KeyEvent.KEYCODE_DPAD_DOWN -> f != null && f.parent === chipRow
+                KeyEvent.KEYCODE_DPAD_UP -> f != null && grid.childCount > 0 && f.parent === grid.getChildAt(0)
+                else -> false
+            }
+            if (into) { gTabs.findViewWithTag<View>("q:tab:$tab")?.requestFocus(); return true }
+        }
         return false
     }
 
@@ -179,7 +192,8 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
             Q("go_home", "home", "go home", null) { a.startActivity(Intent(c, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); a.finish() },
         )
     }
-    private val all: Map<String, Q> by lazy { TABS.flatMap { items(it) }.associateBy { it.id } }
+    /** Read fresh each time: values such as Bluetooth on/off change while a pop-up is open. */
+    private val all: Map<String, Q> get() = TABS.flatMap { items(it) }.associateBy { it.id }
 
     // ---- favourites: pinned first, then most used
     private fun pins(): MutableList<String> = runCatching {
@@ -190,6 +204,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
     private fun uses(): JSONObject = runCatching { JSONObject(Store.prefs(c).getString(USES, "{}")!!) }.getOrDefault(JSONObject())
     private fun used(id: String) { val u = uses(); u.put(id, u.optInt(id) + 1); Store.prefs(c).edit().putString(USES, u.toString()).apply() }
     private fun favourites(): List<Pair<Q, Boolean>> {
+        val all = all
         val p = pins().mapNotNull { all[it] }.take(4)
         val u = uses()
         val more = all.values.filter { q -> p.none { it.id == q.id } && u.optInt(q.id) > 0 }.sortedByDescending { u.optInt(it.id) }
@@ -199,7 +214,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
         val l = pins()
         if (q.id in l) { l.remove(q.id); toast("Unpinned ${q.label}") }
         else { if (l.size >= 4) l.removeAt(l.size - 1); l.add(0, q.id); toast("Pinned ${q.label}") }
-        savePins(l); rebuild("q:fav:0")
+        savePins(l); rebuild(a.currentFocus?.tag as? String ?: "q:fav:0")
     }
     private fun runItem(q: Q) { used(q.id); q.run() }
 
@@ -223,7 +238,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
         // 1. favourites
         label(if (material) "Favourites · hold OK to pin" else "favourites · hold OK to pin")
         val favs = favourites()
-        val fr = LinearLayout(c).apply { clipChildren = false; clipToPadding = false }
+        val fr = StayRow(c).apply { clipChildren = false; clipToPadding = false }
         for (i in 0 until 4) {
             val f = favs.getOrNull(i)
             val v = if (f == null) View(c) else tile("q:fav:$i", f.first, pinned = f.second, big = true)
@@ -232,7 +247,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
         body.addView(fr, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(92)).apply { bottomMargin = dp(14) })
 
         // 2. volume · brightness · sleep
-        val sr = LinearLayout(c).apply { clipChildren = false; clipToPadding = false }
+        val sr = StayRow(c).apply { clipChildren = false; clipToPadding = false }
         val vol = chip("q:volume", "volume", "", step = { d ->
             am.adjustStreamVolume(AudioManager.STREAM_MUSIC, if (d < 0) AudioManager.ADJUST_LOWER else AudioManager.ADJUST_RAISE, 0); updateVolume()
         }) { am.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, 0); updateVolume() }
@@ -307,7 +322,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
         val list = items(tab)
         val cols = 4; val h = dp(84)
         list.chunked(cols).forEachIndexed { r, chunk ->
-            val row = LinearLayout(c).apply { clipChildren = false; clipToPadding = false }
+            val row = StayRow(c).apply { clipChildren = false; clipToPadding = false }
             for (i in 0 until cols) {
                 val q = chunk.getOrNull(i)
                 row.addView(if (q == null) View(c) else tile("q:$tab:${r * cols + i}", q, pinned = q.id in pins(), big = false),
@@ -328,6 +343,9 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
     private var gVol: VolumeBar? = null
     private lateinit var gTabs: LinearLayout
 
+    /** Sentence case for the glass look, keeping names as written (HDMI, Wi-Fi). */
+    private fun gLabel(s: String) = s.replaceFirstChar { it.uppercase() }.replace("Hdmi", "HDMI").replace("Wi-fi", "Wi-Fi")
+
     private fun gSection(t: String) = body.addView(Ui.text(c, t.uppercase(), 11f, HEAD, medium = true).apply {
         letterSpacing = 0.12f; setPadding(dp(5), dp(18), 0, dp(8)) })
 
@@ -342,17 +360,21 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
         if (pinned) top.addView(View(c).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Ui.PRIMARY) } }, LinearLayout.LayoutParams(dp(6), dp(6)))
         inner.addView(top)
         inner.addView(View(c), LinearLayout.LayoutParams(1, 0, 1f))
-        inner.addView(Ui.text(c, q.label.replaceFirstChar { it.uppercase() }, 13f, LABEL, medium = true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
+        inner.addView(Ui.text(c, gLabel(q.label), 13f, LABEL, medium = true).apply { maxLines = 2; ellipsize = TextUtils.TruncateAt.END })
         if (!q.sub.isNullOrEmpty()) inner.addView(Ui.text(c, q.sub.replaceFirstChar { it.uppercase() }, 11f, VALUE).apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, 0) })
         return Ui.focusFrame(c, inner, 14, scale = 1.04f, innerOff = Ui.rounded(c, mCard, 14), innerOn = Ui.rounded(c, mCardHi, 14),
             id = tag, onFocus = { Store.prefs(c).edit().putString(LAST, tag).apply() }, onLong = { togglePin(q) },
             ringColor = Color.WHITE, ringDp = 2) { runItem(q) }
     }
 
-    private fun gRow(views: List<View?>, cols: Int) {
-        val r = LinearLayout(c).apply { clipChildren = false; clipToPadding = false }
+    /** The volume · brightness · sleep row (glass look). */
+    private var chipRow: View? = null
+
+    private fun gRow(views: List<View?>, cols: Int): LinearLayout {
+        val r = StayRow(c).apply { clipChildren = false; clipToPadding = false } // ◀ ▶ stay in the row
         for (i in 0 until cols) r.addView(views.getOrNull(i) ?: View(c), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         body.addView(r)
+        return r
     }
 
     private fun cellW(cols: Int) = (dp(PANEL_W) - 2 * dp(22)) / cols - dp(10)
@@ -398,30 +420,35 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
 
     /** Tab chips: outlined; the current tab is white with dark text. Moving onto a tab shows it. */
     private fun gTabChip(t: String): View {
-        val sel = t == tab
         val inner = LinearLayout(c).apply { gravity = Gravity.CENTER; setPadding(dp(12), 0, dp(12), 0); layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(38)) }
-        inner.addView(Ui.text(c, t.replaceFirstChar { it.uppercase() }, 13f, if (sel) Color.BLACK else LABEL, medium = true))
-        fun shape(fill: Int, edge: Boolean) = GradientDrawable().apply { cornerRadius = 9999f; setColor(fill); if (edge) setStroke(1, 0x33FFFFFF) }
-        val off = if (sel) shape(0xFFF2F2F2.toInt(), false) else shape(Color.TRANSPARENT, true)
-        val on = if (sel) shape(Color.WHITE, false) else shape(mCardHi, true)
-        return Ui.focusFrame(c, inner, 9999, scale = 1.06f, innerOff = off, innerOn = on, id = "q:tab:$t",
+        inner.addView(Ui.text(c, t.replaceFirstChar { it.uppercase() }, 13f, LABEL, medium = true))
+        val f = Ui.focusFrame(c, inner, 9999, scale = 1.06f, id = "q:tab:$t",
             onFocus = {
                 Store.prefs(c).edit().putString(LAST, "q:tab:$t").apply()
-                if (tab != t) { tab = t; Store.prefs(c).edit().putString(TAB, t).apply(); gPaintTabs(); gFillGrid() }
+                if (tab != t) { tab = t; Store.prefs(c).edit().putString(TAB, t).apply(); gFillGrid() }
             }, ringColor = Color.WHITE, ringDp = 2, onClick = null)
+        // Restyled in place (rebuilding the chips while one had focus sent focus elsewhere and could switch the tab back).
+        f.onFocusChangeListener.let { prev -> f.setOnFocusChangeListener { v, has -> prev?.onFocusChange(v, has); gStyleTabs() } }
+        return f
     }
 
-    private fun gPaintTabs() {
-        // Redraw the chips with the new selection, then put focus back on the current tab.
-        gTabs.removeAllViews(); TABS.forEach { gTabs.addView(gTabChip(it)) }
-        gTabs.post { gTabs.findViewWithTag<View>("q:tab:$tab")?.requestFocus() }
+    private fun gStyleTabs() {
+        fun shape(fill: Int, edge: Boolean) = GradientDrawable().apply { cornerRadius = 9999f; setColor(fill); if (edge) setStroke(1, 0x33FFFFFF) }
+        for (i in 0 until gTabs.childCount) {
+            val chip = gTabs.getChildAt(i) as? ViewGroup ?: continue
+            val sel = chip.tag == "q:tab:$tab"; val foc = chip.hasFocus()
+            val inner = chip.getChildAt(0) as? ViewGroup ?: continue
+            inner.background = when { sel && foc -> shape(Color.WHITE, false); sel -> shape(0xFFB4B4B4.toInt(), false) // focus must stand out from "selected"
+                foc -> shape(mCardHi, true); else -> shape(Color.TRANSPARENT, true) }
+            (inner.getChildAt(0) as? TextView)?.setTextColor(if (sel) Color.BLACK else LABEL)
+        }
     }
 
     private fun gFillGrid() {
         grid.removeAllViews()
         val cols = 4; val w = cellW(cols); val h = dp(84)
         items(tab).chunked(cols).forEachIndexed { r, chunk ->
-            val row = LinearLayout(c).apply { clipChildren = false; clipToPadding = false }
+            val row = StayRow(c).apply { clipChildren = false; clipToPadding = false } // ▶ on the last tile used to jump to a tab chip
             for (i in 0 until cols) row.addView(chunk.getOrNull(i)?.let { q -> gTile("q:$tab:${r * cols + i}", q, q.id in pins(), w, h) } ?: View(c),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             grid.addView(row)
@@ -461,12 +488,20 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
                 .setNegativeButton("Cancel", null).show()
         }
         sv = sl.second
-        gRow(listOf(vol.first, bri.first, sl.first), 3)
+        chipRow = gRow(listOf(vol.first, bri.first, sl.first), 3)
         updateVolume()
 
         gSection("More")
-        gTabs = LinearLayout(c).apply { clipChildren = false; clipToPadding = false }
+        // Coming from above or below, focus lands on the current tab (the nearest chip would switch the tab).
+        gTabs = object : StayRow(c) {
+            override fun addFocusables(views: ArrayList<View>, direction: Int, focusableMode: Int) {
+                if (findFocus() == null && (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN))
+                    findViewWithTag<View>("q:tab:$tab")?.let { views.add(it); return }
+                super.addFocusables(views, direction, focusableMode)
+            }
+        }.apply { clipChildren = false; clipToPadding = false }
         TABS.forEach { gTabs.addView(gTabChip(it)) }
+        gStyleTabs()
         body.addView(gTabs)
         grid = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; clipChildren = false; clipToPadding = false; setPadding(0, dp(8), 0, 0) }
         body.addView(grid)
@@ -682,11 +717,41 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
 
     private fun toast(m: String) = L.toast(a.applicationContext, m, Toast.LENGTH_SHORT).show()
 
-    /** XGIMI's own pop-up opens over whatever was playing, so the panel closes first. */
+    /**
+     * XGIMI pop-ups: the panel steps aside (so the picture behind is seen as it is) and comes back on the same tile when
+     * the pop-up closes. Anything else (HDMI, a page, an app) opens over whatever was playing, so the panel closes first.
+     */
     private fun shortcut(id: String) {
         val s = Shortcuts.find(c, id) ?: run { toast("Not available"); return }
+        if (s.isPopup(c)) {
+            popup = true
+            s.launch(a.applicationContext)?.let { popup = false; toast("${s.label}: $it"); return }
+            // If XGIMI's window never takes the remote, close as before so the pop-up can be used.
+            handler.postDelayed({ if (popup && a.hasWindowFocus()) { popup = false; a.finish(); a.overridePendingTransition(0, 0) } }, 1500)
+            return
+        }
         a.finish(); a.overridePendingTransition(0, 0)
         handler.postDelayed({ s.launch(a.applicationContext)?.let { L.toast(a.applicationContext, "${s.label}: $it", Toast.LENGTH_LONG).show() } }, 120)
+    }
+
+    /** An XGIMI pop-up opened from the panel is (or was) on screen. */
+    private var popup = false
+    private var aside = false
+
+    /** From the activity: the panel's window lost or got back the remote. */
+    fun windowFocus(has: Boolean) {
+        if (closing) return
+        if (!has && popup) {
+            aside = true
+            panel.animate().cancel(); scrim.animate().cancel()
+            panel.animate().alpha(0f).setDuration(120).start(); scrim.animate().alpha(0f).setDuration(120).start()
+        } else if (has && aside) {
+            aside = false; popup = false
+            panel.animate().alpha(1f).setDuration(160).start(); scrim.animate().alpha(1f).setDuration(160).start()
+            // Values may have changed in the pop-up (Bluetooth on/off, sound output, brightness).
+            val keep = a.currentFocus?.tag as? String ?: Store.prefs(c).getString(LAST, "q:fav:0")
+            rebuild(keep ?: "q:fav:0"); readPicture()
+        }
     }
 
     /** Thin progress bar (volume). */
