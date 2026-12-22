@@ -407,8 +407,11 @@ class MetroHome(private val a: Activity, private val h: Hooks) {
     val root = FrameLayout(c).apply { setBackgroundColor(Color.BLACK); clipChildren = true }
 
     // ---- artwork behind (two layers that cross-fade)
-    private val artW = (W * 0.76f).toInt()
-    private val artBoxes = Array(2) { object : FrameLayout(c) { override fun hasOverlappingRendering() = false }.apply { alpha = 0f; addView(ShadedArt(c, (W * 0.76f).toInt(), H).apply { scaleType = ImageView.ScaleType.CENTER_CROP },
+    // Same box as Cinema: top-right, 70 % wide and 68 % tall (about a backdrop's own shape, so the whole picture shows
+    // instead of a zoomed-in middle), fading into black on the left and above the rows.
+    private val artW = (W * 0.70f).toInt()
+    private val artH = (H * 0.68f).toInt()
+    private val artBoxes = Array(2) { object : FrameLayout(c) { override fun hasOverlappingRendering() = false }.apply { alpha = 0f; addView(ShadedArt(c, artW, artH).apply { scaleType = ImageView.ScaleType.CENTER_CROP },
         FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)) } }
     private var artFront = 0
     private var artKey: String? = null
@@ -455,7 +458,7 @@ class MetroHome(private val a: Activity, private val h: Hooks) {
 
     init {
         val artLeft = W - artW
-        artBoxes.forEach { root.addView(it, FrameLayout.LayoutParams(artW, H).apply { leftMargin = artLeft }) }
+        artBoxes.forEach { root.addView(it, FrameLayout.LayoutParams(artW, artH).apply { leftMargin = artLeft }) }
         // The shades (left, bottom, top) are baked into the art picture itself (ShadedArt): one full-screen layer, not four.
         pivotBox.addView(strip, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(96)))
         pivotBox.addView(underline, FrameLayout.LayoutParams(dp(100), dp(5)).apply { topMargin = dp(84) })

@@ -408,6 +408,7 @@ class HomeActivity : Activity() {
             what == "keys" -> startActivity(Intent(c, KeysActivity::class.java))
             what == "modelinfo" -> startActivity(Intent(c, ModelInfoActivity::class.java))
             what.startsWith("patterns:") -> PatternsActivity.open(c, what.removePrefix("patterns:"))
+            what == "probe" -> PatternsActivity.probeAll(c)
             what.startsWith("pick:") -> startActivity(Intent(c, PickActivity::class.java).putExtra("q", what.removePrefix("pick:")))
             // "open:movie:45745": opens a TMDB title the way a card does (tests Plex/Jellyfin/Nuvio opening).
             what.startsWith("open:") -> what.split(":").let { p -> Discover.io.execute { Discover.openTitle(c, Discover.Item("Test", "", p[1], null, p[2].toIntOrNull(), null))?.let { e -> runOnUiThread { Ui.toast(c, e) } } } }
@@ -612,24 +613,44 @@ class HomeActivity : Activity() {
         if (Discover.tmdbKey(c).isEmpty() && !Discover.traktSignedIn(c) && !YouTube.any(c) && !Jellyfin.on(c) && !Plex.on(c)) { if (!cinema) discover.removeAllViews(); return }
         if (System.currentTimeMillis() - lastDiscover < 60_000L) return // each source keeps its own cache (Trending 3 h)
         lastDiscover = System.currentTimeMillis()
-        Discover.io.execute {
+        homeLog("load queued")
+        Discover.homeIo.execute {
+            // Every source at once, each with a time limit: one slow or stuck source can't hold up the others.
+            fun <T> start(name: String, f: () -> List<T>): () -> List<T> {
+                val t0 = System.currentTimeMillis()
+                val fut = Discover.homeIo.submit(java.util.concurrent.Callable { runCatching(f).onFailure { homeLog("$name failed: $it") }.getOrDefault(emptyList()) })
+                return {
+                    runCatching { fut.get(maxOf(1L, 30_000L - (System.currentTimeMillis() - t0)), java.util.concurrent.TimeUnit.MILLISECONDS) }
+                        .onFailure { homeLog("$name timed out"); fut.cancel(true) }.getOrDefault(emptyList())
+                        .also { homeLog("$name: ${it.size} in ${System.currentTimeMillis() - t0} ms") }
+                }
+            }
+            val cw = start("continue") { Discover.withCardArt(c, Discover.withPosters(c, Discover.continueWatching(c))) }
+            val lm = start("local movies") { Discover.localTrending(c, "movie") }
+            val ls = start("local shows") { Discover.localTrending(c, "tv") }
+            val tm = start("trending movies") { Discover.trending(c, "movie") }
+            val ts = start("trending shows") { Discover.trending(c, "tv") }
+            val yt = start("youtube") { YouTube.rows(c) }
             val rows = listOf(
-                "Continue watching" to runCatching { Discover.withCardArt(c, Discover.withPosters(c, Discover.continueWatching(c))) }.getOrDefault(emptyList()),
-                "Up next" to runCatching { Discover.withPosters(c, Discover.upNext(c)) }.getOrDefault(emptyList()),
-                Region.movies(c) to runCatching { Discover.localTrending(c, "movie") }.getOrDefault(emptyList()),
-                Region.shows(c) to runCatching { Discover.localTrending(c, "tv") }.getOrDefault(emptyList()),
-                "Trending movies" to runCatching { Discover.trending(c, "movie") }.getOrDefault(emptyList()),
-                "Trending shows" to runCatching { Discover.trending(c, "tv") }.getOrDefault(emptyList()),
-            ).filter { it.second.isNotEmpty() } + runCatching { YouTube.rows(c) }.getOrDefault(emptyList())
+                "Continue watching" to cw().also { l -> homeLog("continue order: " + l.joinToString(" | ") { "${it.title} (${it.sub})" }) },
+                Region.movies(c) to lm(), Region.shows(c) to ls(), "Trending movies" to tm(), "Trending shows" to ts(),
+            ).filter { it.second.isNotEmpty() } + yt()
+            // Nothing at all (offline at boot, everything timed out): try again shortly instead of staying empty.
+            if (rows.isEmpty()) handler.postDelayed({ lastDiscover = 0L; if (!isFinishing) loadDiscover() }, 20_000L)
             handler.post {
                 if (isFinishing) return@post
                 discRows = rows
                 val m = metro
                 if (m != null) { runCatching { m.setMedia(rows) }.onFailure { android.util.Log.e("Lanterna", "metro rows failed", it) }; return@post }
                 runCatching { if (cinema) renderCinemaRows(keepFocus = true) else showDiscover(rows) }
-                    .onFailure { android.util.Log.e("Lanterna", "rows failed", it); discRows = emptyList(); runCatching { if (cinema) renderCinemaRows(false) } }
+                    .onFailure { homeLog("render failed: ${it.stackTraceToString().take(1500)}"); android.util.Log.e("Lanterna", "rows failed", it); discRows = emptyList(); runCatching { if (cinema) renderCinemaRows(false) } }
             }
         }
+    }
+
+    private fun homeLog(m: String) = if (!Diagnostics.on) Unit else runCatching {
+        val f = java.io.File(getExternalFilesDir(null), "home.log"); if (f.length() > 100_000) f.delete()
+        f.appendText(java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date()) + " " + m + "\n")
     }
 
     private fun showDiscover(rows: List<Pair<String, List<Discover.Item>>>) {

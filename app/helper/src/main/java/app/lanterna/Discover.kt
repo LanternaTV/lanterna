@@ -36,6 +36,8 @@ object Discover {
     private const val TTOK = "disc_trakt_token"; private const val TREF = "disc_trakt_refresh"; private const val TEXP = "disc_trakt_expires"
     private const val CACHE_MS = 3 * 3600_000L
     val io = Executors.newSingleThreadExecutor()
+    /** Home's rows load here, not on [io]: a stuck job there (sign-in, tracking) must not leave Home empty. */
+    val homeIo: java.util.concurrent.ExecutorService = Executors.newCachedThreadPool()
     private val main = Handler(Looper.getMainLooper())
 
     data class Item(val title: String, val sub: String, val type: String, val imdb: String?, val tmdb: Int?, val poster: String?, val progress: Int = -1,
@@ -278,10 +280,15 @@ object Discover {
         }
     }
 
-    fun continueWatching(c: Context): List<Item> =
-        note(merge(merge(runCatching { continueWatching0(c) }.getOrDefault(emptyList()), runCatching { Jellyfin.resume(c) }.getOrDefault(emptyList())),
-            runCatching { Plex.resume(c) }.getOrDefault(emptyList()))
-            .filter { hideKey(it) !in hidden(c) })
+    fun continueWatching(c: Context): List<Item> {
+        val paused = note(merge(merge(runCatching { continueWatching0(c) }.getOrDefault(emptyList()), runCatching { Jellyfin.resume(c) }.getOrDefault(emptyList())),
+            runCatching { Plex.resume(c) }.getOrDefault(emptyList())))
+        // Shows you're partway through but have no paused episode (you finished the last one): their next episode,
+        // like Trakt's own Continue watching. Sorted in by when you last watched.
+        val next = runCatching { upNext(c) }.getOrDefault(emptyList()).filter { n -> paused.none { same(it, n) } }
+        return (paused + next).withIndex().sortedWith(compareByDescending<IndexedValue<Item>> { it.value.at }.thenBy { it.index }).map { it.value }
+            .filter { hideKey(it) !in hidden(c) }
+    }
 
     /**
      * Two sources together (Trakt, Jellyfin, Plex), newest first. A title in both shows once: the first source's
@@ -298,11 +305,15 @@ object Discover {
         // Trakt items keep their own order when neither side knows a time.
         return (both + left).withIndex().sortedWith(compareByDescending<IndexedValue<Item>> { it.value.at }.thenBy { it.index }).map { it.value }
     }
+    @Volatile var lastPlaybackCount = 0
     private fun continueWatching0(c: Context): List<Item> {
         // Short cache: what you just paused in Nuvio should appear when you come back to Home.
-        val json = cached(c, "playback", 60_000L) { trakt(c, "/sync/playback?limit=20") } ?: return emptyList()
+        // All of them: Trakt doesn't return newest first, and each half-watched episode is its own entry, so a
+        // limit dropped recent shows (Succession, Spy x Family were on Trakt but not here). Sorted here instead.
+        val json = cached(c, "playback3", 60_000L) { trakt(c, "/sync/playback?page=1&limit=100") } ?: return emptyList()
         val arr = JSONArray(json)
-        return (0 until arr.length()).map { arr.getJSONObject(it) }.mapNotNull { o ->
+        lastPlaybackCount = arr.length()
+        return (0 until arr.length()).map { arr.getJSONObject(it) }.sortedByDescending { when_(it) }.mapNotNull { o ->
             val pct = o.optDouble("progress", 0.0).toInt()
             if (o.optString("type") == "movie") {
                 val m = o.getJSONObject("movie"); val ids = m.getJSONObject("ids")
@@ -313,7 +324,7 @@ object Discover {
                 Item(s.optString("title"), "S%dE%d · %d%%".format(e.optInt("season"), e.optInt("number"), pct), "series",
                     ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, pct, season = e.optInt("season"), episode = e.optInt("number"), playbackId = o.optLong("id"), at = when_(o))
             }
-        }.distinctBy { it.imdb ?: it.title }.filter { hideKey(it) !in hidden(c) }
+        }.distinctBy { it.imdb ?: it.title }.filter { hideKey(it) !in hidden(c) }.take(30)
     }
 
     private fun when_(o: JSONObject) = runCatching { java.time.Instant.parse(o.optString("paused_at")).toEpochMilli() }.getOrDefault(0L)
@@ -334,7 +345,7 @@ object Discover {
             refreshIfNeeded(c)
             val (code, text) = http("https://api.trakt.tv/sync/playback/${it.playbackId}", "DELETE", headers = traktHeaders(c))
             if (code !in 200..299) return "Trakt said $code ${text.take(80)}"
-            cacheFile(c, "playback").delete(); null
+            cacheFile(c, "playback3").delete(); null
         }.getOrElse { "Couldn't reach Trakt" }
     }
 
@@ -351,13 +362,16 @@ object Discover {
     private fun upNext0(c: Context): List<Item> {
         val hist = cached(c, "history", 15 * 60_000L) { trakt(c, "/sync/history/episodes?limit=60") } ?: return emptyList()
         val arr = JSONArray(hist)
-        val shows = (0 until arr.length()).map { arr.getJSONObject(it).getJSONObject("show") }.distinctBy { it.getJSONObject("ids").optInt("trakt") }.take(8)
-        return shows.mapNotNull { s ->
+        // Newest first, with when each show was last watched (so they sort in with paused titles).
+        val latest = (0 until arr.length()).map { arr.getJSONObject(it) }.distinctBy { it.getJSONObject("show").getJSONObject("ids").optInt("trakt") }.take(12)
+        return latest.mapNotNull { h ->
+            val s = h.getJSONObject("show")
+            val watchedAt = runCatching { java.time.Instant.parse(h.optString("watched_at")).toEpochMilli() }.getOrDefault(0L)
             val ids = s.getJSONObject("ids"); val tid = ids.optInt("trakt")
             val prog = cached(c, "prog_$tid", 15 * 60_000L) { trakt(c, "/shows/$tid/progress/watched?hidden=false&specials=false") } ?: return@mapNotNull null
             val next = JSONObject(prog).optJSONObject("next_episode") ?: return@mapNotNull null
             Item(s.optString("title"), "Next: S${next.optInt("season")}E${next.optInt("number")}", "series",
-                ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, season = next.optInt("season"), episode = next.optInt("number"))
+                ids.optString("imdb").ifEmpty { null }, ids.optInt("tmdb"), null, season = next.optInt("season"), episode = next.optInt("number"), at = watchedAt)
         }
     }
 
@@ -663,11 +677,14 @@ object Discover {
     fun setPlayer(c: Context, pkg: String) = p(c).edit().putString(PLAYER, pkg).apply()
     fun playerName(c: Context) = player(c)?.let { label(c, it) } ?: "no app"
 
+    fun titleIntentForTest(c: Context) = titleIntent(c, "movie", "tt0111161")
     private fun titleIntent(c: Context, type: String, imdb: String, season: Int = 0, episode: Int = 0): Intent? {
         val servers = setOf(Jellyfin.PKG, Plex.PKG)
         val pkg = player(c)?.takeIf { it !in servers } ?: players(c).map { it.first }.firstOrNull { it !in servers } ?: return null
         val uri = if (handles(c, pkg, nuvioUri(type, imdb)).isNotEmpty()) nuvioUri(type, imdb) else stremioUri(type, imdb, season, episode)
-        return Intent(Intent.ACTION_VIEW, uri).setPackage(pkg)
+        // Nuvio (single-top) ignores a second link while its screen is open: a new search kept showing the last title.
+        // Start its screen afresh with the new title instead.
+        return Intent(Intent.ACTION_VIEW, uri).setPackage(pkg).apply { if (pkg == "com.nuvio.tv") addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK) }
     }
 
     /** Opens the title's page in the chosen app from any context (voice). Blocking; returns an error or null. */

@@ -236,6 +236,10 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 - **Keyboard** that types into the focused box on the projector — including apps the TV keyboard struggles with.
 - **Voice** using your phone's speech recognition.
 - **Download / restore** your Lanterna settings.
+- **Optional Android app**: `Lanterna-Remote-*.apk` on the [releases page](https://github.com/LanternaTV/lanterna/releases/latest).
+  Swipe or click touchpad with Back/Home in the corners, hold-to-speed-up seeking and scrubbing, controls in the
+  notification shade and a Quick Settings tile, the phone's volume keys, and a side panel on a foldable's inner screen.
+  Pairs with the same 6-digit code.
 
 ### Picture and projector tools
 - **Picture check**: a 0–100 score with findings and fixes, for a dark or a bright room.

@@ -51,6 +51,10 @@
             </intent-filter>
         </activity-alias>
 
+        <activity android:name=".MeterActivity" android:exported="false" android:screenOrientation="landscape"
+            android:launchMode="singleTop" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:taskAffinity="app.lanterna.meter" android:excludeFromRecents="true" />
+        <activity android:name=".DolbyGuideActivity" android:exported="false" android:screenOrientation="landscape" />
         <activity android:name=".PlaybackInfoActivity" android:exported="false" android:theme="@android:style/Theme.NoDisplay"
             android:taskAffinity="" android:excludeFromRecents="true" android:noHistory="true" />
         <activity android:name=".PlexLoginActivity" android:exported="false" android:screenOrientation="landscape" />

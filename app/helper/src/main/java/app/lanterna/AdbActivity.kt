@@ -149,13 +149,22 @@ class AdbActivity : Page() {
 
         heading("Controls")
         button(if (on) "Restart ADB" else "Turn ADB on (full, waits ~20s)") {
-            val r = AdbBootstrap.start(this)
-            val up = (1..66).any { Thread.sleep(300); AdbBootstrap.listening() }
-            lastDiag = "ADB start attempt @ ${System.currentTimeMillis()}\n$r\nlistening=$up\n\n" + AdbBootstrap.diag(this)
-            val saved = AdbBootstrap.saveDiag(this, lastDiag)
-            report(if (up) null else "ADB still not listening. Diagnostics saved to USB — bring the stick back.\n\n$lastDiag",
-                "ADB is on. Port ${AdbBootstrap.PORT} is listening." + (if (saved.isNotEmpty()) "\nDiag also saved to USB." else ""))
-            refresh()
+            // Off the screen's thread: waiting up to 20 s here froze the page and Android closed it (back to Settings).
+            Ui.toast(this, "Turning ADB on… (up to 20 s)")
+            val a = this
+            Thread {
+                val r = AdbBootstrap.start(a)
+                val up = (1..66).any { Thread.sleep(300); AdbBootstrap.listening() }
+                val diag = "ADB start attempt @ ${System.currentTimeMillis()}\n$r\nlistening=$up\n\n" + AdbBootstrap.diag(a)
+                val saved = AdbBootstrap.saveDiag(a, diag)
+                runOnUiThread {
+                    if (isFinishing) return@runOnUiThread
+                    lastDiag = diag
+                    report(if (up) null else "ADB still not listening. Diagnostics saved to USB — bring the stick back.\n\n$diag",
+                        "ADB is on. Port ${AdbBootstrap.PORT} is listening." + (if (saved.isNotEmpty()) "\nDiag also saved to USB." else ""))
+                    refresh()
+                }
+            }.start()
         }
         if (on) button("Turn ADB off now") { report(null, AdbBootstrap.stop()); refresh() }
         button("Show diagnostics") {

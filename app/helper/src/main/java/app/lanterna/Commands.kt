@@ -190,7 +190,7 @@ object Commands {
         // --- apps
         val query = t.replace(Regex("^(please )?(open|launch|start|play|run|go to|show|switch to|watch)( the)?( app)? "), "").trim()
         // Not an app → treat "play/watch/open/continue X" as a movie or show.
-        return appCmd(c, query) ?: nuvio(c, t, explicitOnly = false)
+        return appCmd(c, query) ?: bareSearch(c, t) ?: nuvio(c, t, explicitOnly = false)
     }
 
     private const val YT = "(?:youtube|you tube|smart tube|smarttube|youtub)"
@@ -228,7 +228,38 @@ object Commands {
      * "search tizentube for cooking", "cricket highlights on tizentube", "find jazz in vlc".
      */
     /** The app on screen right now (not Lanterna itself), from the key service. */
-    fun frontApp(c: Context): String? = LightSaver.front?.takeIf { it != c.packageName && Apps.launchIntent(c, it) != null }
+    /** SelfTest only: pretend this app is in front ("" = Home). */
+    @Volatile var fakeFront: String? = null
+
+    fun frontApp(c: Context): String? {
+        fakeFront?.let { return it.ifEmpty { null } }
+        // The windows on screen now, top first: the first app window that isn't a keyboard, the system bars or one of
+        // ours. Lanterna's Home on top means no app is in front. The last window event is only the fallback: keyboards,
+        // XGIMI menus and our own overlays raise those too, which left "search" going to TV Bro or YouTube by mistake.
+        val svc = KeyRemapService.instance
+        val live = runCatching {
+            svc?.windows?.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }
+                ?.mapNotNull { w -> runCatching { w.root?.packageName?.toString() }.getOrNull() }
+                ?.let { pkgs ->
+                    // Only our own windows (Home is full-screen, so nothing below it is listed): no app in front.
+                    if (pkgs.isNotEmpty() && pkgs.all { it == c.packageName }) return null
+                    pkgs.firstOrNull { it != c.packageName && it !in setOf("com.android.systemui", "com.xgimi.systemui", "com.android.newsettings") && !Keyboards.isIme(c, it) }
+                }
+        }.getOrNull()
+        return (live ?: LightSaver.front)?.takeIf { it != c.packageName && !Keyboards.isIme(c, it) && Apps.launchIntent(c, it) != null }
+    }
+
+    /**
+     * No verb heard (the start of "search …" often gets clipped while the remote's mic switches on): in Nuvio or a
+     * YouTube app, a bare phrase is something to find there.
+     */
+    private fun bareSearch(c: Context, t: String): Cmd? {
+        if (Regex("^(?:please )?(?:open|launch|start|play|run|go to|show|switch to|watch|continue|resume)\\b").containsMatchIn(t)) return null
+        val front = frontApp(c) ?: return null
+        if (front == "com.nuvio.tv") return nuvio(c, "search $t in nuvio", explicitOnly = true)
+        if (front in AppActions.youtubeApps(c)) return Cmd("Searching ${AppActions.label(c, front)} for “$t”") { AppActions.search(c, front, t) }
+        return null
+    }
 
     /** "search X" with no app named: search inside the app on screen, if it supports search. */
     private fun searchFront(c: Context, t: String): Cmd? {
@@ -245,8 +276,9 @@ object Commands {
      * rewritten to "in nuvio" before any rule runs, so a plain-"search" rule can't send it to YouTube.
      */
     private fun nuvioWords(t0: String): String =
-        t0.replace(Regex("\\b(?:i ?n ?nuvio|inuvio|innuvio|inovio|in novio)\\b"), "in nuvio")
-            .replace(Regex(" (?:on|in|from|with|using|via) (?:no ?view|new ?york|new ?view|nu ?view|nubio|novio|nowyo)$"), " in nuvio")
+        t0.replace(Regex("^(?:socho|sorch|sarch|serch|surch|sach|sotch) "), "search ")   // "Socho, Monkey Man" (voice log 12-22)
+            .replace(Regex("\\b(?:i ?n ?nuvio|inuvio|innuvio|inovio|in novio)\\b"), "in nuvio")
+            .replace(Regex(" (?:on|in|from|with|using|via) (?:no ?view|new ?york|new ?view|nu ?view|nubio|novio|nowyo|new ?you|nu ?you|new ?yo)$"), " in nuvio")
             .let(::fuzzyNuvio)
 
     private fun appSearch(c: Context, t: String): Cmd? {

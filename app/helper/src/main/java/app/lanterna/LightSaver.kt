@@ -110,6 +110,15 @@ object LightSaver {
         }.start()
     }
 
+    /** Lanterna Meter: picture off now, to measure the room light alone (any thread but main; true if it went off).
+     *  Comes back on after [backMs] by itself, or with any key press like the idle light-off. */
+    fun offForMeter(c: Context, backMs: Long = 60_000): Boolean {
+        if (!call(c, false)) return false
+        isOff = true; Store.prefs(c).edit().putBoolean(OFF_FLAG, true).commit()
+        h.postDelayed({ wake(c) }, backMs)
+        return true
+    }
+
     /** Turns the picture back on (any thread). Returns true if it was off. */
     fun wake(c: Context): Boolean {
         if (!isOff) { touch(); return false }

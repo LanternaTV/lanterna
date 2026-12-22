@@ -171,7 +171,8 @@ object PhoneRemote {
                 NowPlaying.get(svc)?.let { res.put("playing", it) }
             }
             "/api/key" -> key(svc, body.optString("k"))?.let { res.put("error", it) }
-            "/api/text" -> setText(svc, body.optString("t"))?.let { res.put("error", it) }
+            "/api/text" -> if (body.optBoolean("reset")) typed = body.optString("t") // the phone started typing afresh
+                else setText(svc, body.optString("t"))?.let { res.put("error", it) }
             "/api/enter" -> enter(svc)?.let { res.put("error", it) }
             "/api/voice" -> voice(svc, body.optString("t"), res)
             "/api/voice/listen" -> if (body.optBoolean("stop")) Voice.hide() else Voice.phoneListening(svc, body.optString("t"))
@@ -180,6 +181,12 @@ object PhoneRemote {
                 val f = ModelInfo.latest(svc) ?: return json(out, JSONObject().put("error", "none"), 404)
                 return send(out, 200, "application/zip", f.readBytes())
             }
+            // Lanterna Meter (phone camera app): show measurement steps, read picture settings, save results.
+            "/api/meter/info" -> return json(out, Meter.info(svc))
+            "/api/meter/show" -> return json(out, Meter.show(svc, body.optString("clip"), body.optInt("step")))
+            "/api/meter/close" -> Meter.close()
+            "/api/meter/light" -> return json(out, Meter.light(svc, body.optBoolean("on", true)))
+            "/api/meter/save" -> return json(out, Meter.save(svc, body))
             "/api/restore" -> runCatching { res.put("restored", Backup.restore(svc, body.getJSONObject("backup"))) }
                 .onFailure { res.put("error", "Not a Lanterna backup") }
             else -> return json(out, JSONObject().put("error", "not found"), 404)
@@ -338,9 +345,12 @@ object PhoneRemote {
         return null
     }
 
+    /** What the key fallback has typed so far in the current box (so each change sends only the difference). */
+    @Volatile private var typed = ""
+
     private fun setText(svc: KeyRemapService, t: String): String? {
         LightSaver.wake(svc)
-        val n = focusedText(svc) ?: return "Select a text box on the projector first"
+        val n = focusedText(svc) ?: return typeKeys(t)
         try {
             val ok = n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT,
                 Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, t) })
@@ -350,6 +360,24 @@ object PhoneRemote {
             })
             return if (ok) null else "That text box didn't accept typing"
         } finally { n.recycle() }
+    }
+
+    /**
+     * For text boxes that aren't Android views (TizenTube / Cobalt, games, web views): types the change as real key
+     * presses through local ADB — Backspace for what was removed, `input text` for what was added. Only while ADB is
+     * already on (the phone must never be able to switch it on). Plain ASCII only: `input text` can't do more.
+     */
+    private fun typeKeys(t: String): String? {
+        if (!LocalAdb.portOpen()) return "Select a text box on the projector first (this app's box needs ADB on: Settings → Device & ADB)"
+        val keep = typed.commonPrefixWith(t).length
+        val del = typed.length - keep
+        val add = t.substring(keep)
+        if (add.any { it.code !in 32..126 }) return "Only plain letters and digits can be typed into this app"
+        val cmds = ArrayList<String>()
+        if (del > 0) cmds += "input keyevent " + List(del) { "67" }.joinToString(" ")
+        if (add.isNotEmpty()) cmds += "input text '" + add.replace("'", "'\\''").replace(" ", "%s") + "'"
+        if (cmds.isEmpty()) return null
+        return runCatching { LocalAdb.exec(cmds.joinToString("; ")); typed = t; null }.getOrElse { "Couldn't type on the projector" }
     }
 
     private fun enter(svc: KeyRemapService): String? {

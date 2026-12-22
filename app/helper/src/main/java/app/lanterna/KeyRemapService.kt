@@ -131,6 +131,12 @@ class KeyRemapService : AccessibilityService() {
         return true
     }
 
+    /** `adb shell dumpsys activity service app.lanterna/.KeyRemapService selftest [voice|nuvio|english|home]` */
+    override fun dump(fd: java.io.FileDescriptor?, pw: java.io.PrintWriter, args: Array<out String>?) {
+        if (args?.firstOrNull() == "selftest") runCatching { SelfTest.run(this, pw, args.drop(1)) }.onFailure { pw.println("FAIL selftest crashed: $it") }
+        else super.dump(fd, pw, args)
+    }
+
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
             runCatching { LiveEnglish.onWindow(this) }
@@ -143,7 +149,7 @@ class KeyRemapService : AccessibilityService() {
             val pkg = event.packageName?.toString()
             val cls = event.className?.toString() ?: ""
             val ownOverlay = pkg == packageName && (!(cls.endsWith("Activity") || cls.endsWith("HomeAlias")) || cls.endsWith("QuickPanelActivity"))
-            if (pkg != null && !ownOverlay && pkg !in setOf("com.android.systemui", "com.xgimi.systemui")) LightSaver.front = pkg
+            if (pkg != null && !ownOverlay && pkg !in setOf("com.android.systemui", "com.xgimi.systemui") && !Keyboards.isIme(this, pkg)) LightSaver.front = pkg
             // Artemis screens are com.limelight.*; its menu is a plain dialog, which must not end the stream state.
             if (pkg == ARTEMIS && cls.startsWith("com.limelight.")) artemisStream = cls == "com.limelight.Game"
             if (pkg != null && !ownOverlay && pkg != LightSaver.lastEnglishCheck) { LightSaver.lastEnglishCheck = pkg; runCatching { AutoEnglish.onFront(this, pkg) } }

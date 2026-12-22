@@ -79,6 +79,14 @@ class PatternsActivity : Activity() {
             Triple("18-photo-aurora", "Photo: aurora from the space station",
                 "Aurora over the Gulf of Alaska (NASA, ISS). Dark blues and greens with fine cloud detail: looks for crushed shadows, " +
                     "banding in the dark gradients and how bright the screen keeps a night scene."),
+            // HDR: the same frame as HDR10 (XGIMI's tone mapping) and as Dolby Vision 8.1 (Dolby's), to compare.
+            Triple("19-hdr10-test", "HDR10 test",
+                "Grey steps from 0.05 to 10,000 nits, a 100-nit field, BT.709 and BT.2020 colours, and a highlight ramp, as HDR10. " +
+                    "Shows where XGIMI's tone mapping crushes shadows and where highlights clip. Compare with the Dolby Vision version next."),
+            Triple("20-dolby-vision-test", "Dolby Vision test",
+                "The same frame as Dolby Vision (profile 8.1), so Dolby's tone mapping is used. Compare the steps and the ramp with HDR10. " +
+                    "Iris test: change the iris and watch the 100-nit field; if it stays about as bright, Dolby accounts for the iris. " +
+                    "Picture check → Dolby Vision setup works out the screen size and gain."),
             Triple("pan-24p", "Motion: 24p pan",
                 "A steady pan at film's 24 frames a second. Even steps = shown at its native rate. A regular long-short hitch = 3:2 judder from the " +
                     "60 Hz output. Compare Motion smoothing Off, Original frame rate and Weak on this."),
@@ -125,6 +133,19 @@ class PatternsActivity : Activity() {
             return null
         }
         fun dir(c: Context) = File(c.getExternalFilesDir(null), "patterns")
+        /** Test helper: what Android's file reader sees in every video in the patterns folder, to patterns.log. */
+        fun probeAll(c: Context) = Thread {
+            val out = StringBuilder()
+            dir(c).listFiles()?.sortedBy { it.name }?.forEach { f ->
+                val ex = android.media.MediaExtractor()
+                out.append(f.name).append(": ")
+                runCatching { ex.setDataSource(f.path); out.append(ex.getTrackFormat(0).getString(android.media.MediaFormat.KEY_MIME))
+                    out.append(" · decoder ").append(android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS).findDecoderForFormat(ex.getTrackFormat(0))) }
+                    .onFailure { out.append("FAILED ").append(it) }
+                out.append("\n"); ex.release()
+            }
+            runCatching { File(c.getExternalFilesDir(null), "patterns.log").appendText(out.toString()) }
+        }.start()
         fun open(c: Context, start: String = "01-alignment") = c.startActivity(Intent(c, PatternsActivity::class.java).putExtra(EXTRA, start)
             .addFlags(if (c is Activity) 0 else Intent.FLAG_ACTIVITY_NEW_TASK))
     }
@@ -205,11 +226,28 @@ class PatternsActivity : Activity() {
             else mp.setDataSource(p.file!!.path)
             mp.setDisplay(sh); mp.isLooping = true; mp.setVolume(0f, 0f)
             mp.setOnPreparedListener { it.start() }
-            mp.setOnErrorListener { _, what, extra -> Ui.toast(this, "Can't play ${p.name} ($what/$extra)"); true }
+            mp.setOnErrorListener { _, what, extra -> Ui.toast(this, "Can't play ${p.name} ($what/$extra)"); probe(p); true }
             mp.prepareAsync()
             player = mp
         } catch (t: Throwable) { mp.release(); Ui.toast(this, "Can't open ${p.name}: ${t.message}") }
     }
+
+    /** When a pattern won't play: what Android's file reader sees in it, to Android/data/app.lanterna/files/patterns.log. */
+    private fun probe(p: Pattern) = Thread {
+        val ex = android.media.MediaExtractor()
+        val out = StringBuilder("${java.util.Date()} ${p.name}\n")
+        runCatching {
+            if (p.asset != null) assets.openFd(p.asset).use { ex.setDataSource(it.fileDescriptor, it.startOffset, it.length) } else ex.setDataSource(p.file!!.path)
+            for (i in 0 until ex.trackCount) out.append("  track $i: ${ex.getTrackFormat(i)}\n")
+            val f = ex.getTrackFormat(0)
+            val mime = f.getString(android.media.MediaFormat.KEY_MIME) ?: ""
+            val list = android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS)
+            out.append("  decoder for format: ${list.findDecoderForFormat(f)}\n")
+            out.append("  decoders for $mime: " + list.codecInfos.filter { c -> !c.isEncoder && c.supportedTypes.any { it.equals(mime, true) } }.joinToString { it.name } + "\n")
+        }.onFailure { out.append("  extractor failed: $it\n") }
+        ex.release()
+        runCatching { java.io.File(getExternalFilesDir(null), "patterns.log").appendText(out.toString()) }
+    }.start()
 
     private fun release() { player?.runCatching { stop(); release() }; player = null }
 

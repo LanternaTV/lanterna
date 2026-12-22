@@ -107,7 +107,7 @@ object Media {
 
     fun track(c: Context, pkg: CharSequence?) {
         val p = pkg?.toString() ?: return
-        if (p == c.packageName || p in NOT_APPS) return
+        if (p == c.packageName || p in NOT_APPS || Keyboards.isIme(c, p)) return
         if (c.packageManager.getLaunchIntentForPackage(p) == null && c.packageManager.getLeanbackLaunchIntentForPackage(p) == null) return
         lastApp = p
     }
@@ -501,7 +501,12 @@ object HomeRole {
     }
 
     /** Shell command that makes [cn] the default Home (run through local ADB). */
-    fun setHomeCmd(cn: ComponentName) = "cmd package set-home-activity ${cn.flattenToString()}"
+    /**
+     * Makes [cn] the Home app: the Android role (set-home-activity), then the same "always" choice XGIMI's 打开方式
+     * pop-up saves (HomePin), without which that pop-up still asks on the next Home press. Output starts "Success".
+     */
+    fun setHomeCmd(cn: ComponentName) = "cmd package set-home-activity ${cn.flattenToString()}; " +
+        "CLASSPATH=\$(pm path app.lanterna | head -n1 | cut -d: -f2) app_process / app.lanterna.HomePin ${cn.flattenToString()} 2>&1 | tail -n1"
 
     /** Shell command that clears the default so Android asks on the next Home press. */
     const val ASK_CMD = "cmd role clear-role-holders --user 0 android.app.role.HOME"
@@ -510,4 +515,12 @@ object HomeRole {
     fun showChooser(c: Context) = c.startActivity(
         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     )
+}
+
+/** Keyboard apps (LeanKeyboard…): their window pops over the app you're using, so it never counts as "the app in front". */
+object Keyboards {
+    @Volatile private var cache: Set<String>? = null
+    fun isIme(c: Context, pkg: String): Boolean = pkg in (cache ?: runCatching {
+        c.getSystemService(android.view.inputmethod.InputMethodManager::class.java).inputMethodList.map { it.packageName }.toSet()
+    }.getOrDefault(emptySet()).also { cache = it })
 }

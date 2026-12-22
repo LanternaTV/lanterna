@@ -15,8 +15,8 @@ android {
         applicationId = "app.lanterna"
         minSdk = 28
         targetSdk = 34
-        versionCode = 150
-        versionName = "0.39.2"
+        versionCode = 152
+        versionName = "0.40.0"
         // The projector is 32-bit only; ship just that ABI.
         ndk { abiFilters += "armeabi-v7a" }
     }

@@ -302,6 +302,16 @@ object Tech {
                 if (film) tip = "Motion smoothing makes this film look like video. For films, set it to Off or Original frame rate."
             }
         }
+        // Dolby Vision with a narrowed iris: Dolby plans for more light than reaches the screen (dull midtones).
+        if (i.hdr == "Dolby Vision" && p.dvGain != null) {
+            val share = PictureSettings.irisShare(p.iris)
+            val match = Math.round(p.dvGain * share / 100.0).toInt().coerceAtLeast(5)
+            if (share < 95 && p.dvGain - match >= 2) {
+                out += Triple("Dolby screen gain", "%.1f".format(p.dvGain / 10.0), -1)
+                val f = "%.1f".format(java.util.Locale.US, p.iris!! / 10.0); val g = "%.1f".format(java.util.Locale.US, match / 10.0)
+                if (tip == null) tip = "Iris f/$f passes $share% of the light, so Dolby looks dull. Set Dolby screen gain to $g or open the iris."
+            }
+        }
         p.superRes?.let { sr ->
             val big = i.w >= 3800 || i.h >= 2100
             when {
@@ -412,30 +422,8 @@ object Tech {
             addView(tv(v, 14f, color).apply { gravity = Gravity.END })
         }, LinearLayout.LayoutParams(-1, -2))
         i.audio?.let { row("Audio", it) }
-        var tip: String? = null
-        val film = i.fps == "24p" || i.fps == "25p"
-        i.pic?.let { p ->
-            p.mode?.let { m -> row("Picture mode", PictureSettings.MODES[m] ?: "Mode $m") }
-            val smooth = p.memc != null && p.memc > 0 && p.originalFps != 1
-            when {
-                p.originalFps == 1 -> row("Motion smoothing", "Original frame rate", OK)
-                !smooth -> row("Motion smoothing", "Off", if (film) OK else TEXT)
-                else -> {
-                    row("Motion smoothing", PictureSettings.LEVEL.getOrElse(p.memc!!) { "${p.memc}" }, if (film) WARN else TEXT)
-                    if (film) tip = "Motion smoothing makes this film look like video. For films, set it to Off or Original frame rate."
-                }
-            }
-            p.superRes?.let { sr ->
-                val on = sr != 0
-                val big = i.w >= 3800 || i.h >= 2100
-                when {
-                    on && big -> { row("Super resolution", "On", WARN); if (tip == null) tip = "Super resolution adds artificial edges to a 4K picture. Off looks cleaner." }
-                    on -> row("Super resolution", "On · helps this stream", OK)
-                    big -> row("Super resolution", "Off · right for 4K", OK)
-                    else -> row("Super resolution", "Off")
-                }
-            }
-        }
+        val (rows, tip) = verdicts(i)
+        rows.forEach { (k, v, ok) -> row(k, v, when (ok) { 1 -> OK; -1 -> WARN; else -> TEXT }) }
         tip?.let { t ->
             box.addView(tv(t, 12.5f, 0xFFFFD9A8.toInt(), lines = 3).apply {
                 setPadding(px(11f), px(8f), px(11f), px(8f)); setLineSpacing(0f, 1.15f)

@@ -233,6 +233,9 @@ class PictureCheckActivity : Activity() {
 
         // Most important first.
         section("Geometry & optics"); order(r.geometry).forEach { item(it) }
+        // Dolby Vision setup: screen size and gain that match the real picture, checked on the Dolby Vision test pattern.
+        body.addView(chip("Dolby Vision setup →", false, "dolby") { startActivity(android.content.Intent(c, DolbyGuideActivity::class.java)) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10); leftMargin = dp(5) })
         if (advanced) { section("Picture settings"); if (r.picture.isEmpty()) hint("Couldn't read the picture settings.") else order(r.picture).forEach { item(it) } }
         hint("An estimate from the settings: it counts pixels and detail the settings throw away, not focus, screen or room light. " +
             "Nothing is changed unless you press a button.")
@@ -334,9 +337,13 @@ object PictureSettings {
         val boost: Int?, val dvMode: Int?, val dvSize: Int?, val dvGain: Int?, val ambient: Int?,
     )
 
+    /** Dolby Vision setup: laser level, iris (f × 10), Dolby screen size (inches) and gain (× 10). */
+    fun dolby() = listOf(get(DM, 7), tv(200, false), tv(76, false), tv(77, false))
+
     /** What Playback info needs: picture mode, motion smoothing level, original-frame-rate switch, super resolution, signal. */
-    data class Brief(val mode: Int?, val memc: Int?, val originalFps: Int?, val superRes: Int?, val signal: Int?)
-    fun brief() = Brief(tv(34), tv(32), tv(161), tv(121, false), tv(78, false))
+    data class Brief(val mode: Int?, val memc: Int?, val originalFps: Int?, val superRes: Int?, val signal: Int?,
+                     val iris: Int? = null, val dvGain: Int? = null)
+    fun brief(): Brief { val sig = tv(78, false); return Brief(tv(34), tv(32), tv(161), tv(121, false), sig, tv(200, false), if (sig == 2) tv(77, false) else null) }
 
     /** Just what the quick panel shows: picture mode, laser level (1–10), iris (f × 10). Needs ADB already on. */
     fun quick(): Triple<Int?, Int?, Int?> = Triple(tv(34), get(DM, 7), tv(200, false))
@@ -351,6 +358,9 @@ object PictureSettings {
 
     val MODES = mapOf(1 to "Movie", 3 to "Custom", 4 to "Game", 5 to "Performance", 9 to "Sport", 10 to "AI picture", 26 to "HDR Vivid", 29 to "Master colour accuracy", 40 to "Office", 2 to "IMAX Enhanced")
     val LEVEL = listOf("Off", "Weak", "Medium", "Strong", "Auto")
+    /** Iris f-number (× 10) → share of full light, from the firmware's table. */
+    val IRIS_PCT = mapOf(20 to 100, 30 to 80, 40 to 60, 55 to 40, 70 to 20)
+    fun irisShare(i: Int?): Int = if (i == null) 100 else IRIS_PCT[i] ?: IRIS_PCT.entries.minByOrNull { Math.abs(it.key - i) }!!.value
     private fun gammaName(g: Int) = when (g) { in 0..8 -> "Gamma %.1f".format(1.8 + g * 0.1); 10 -> "BT.1886"; 11 -> "ST.2084 (PQ)"; 12 -> "HLG"; else -> "Mode $g" }
     fun signalName(s: Int?) = when (s) { 1 -> "HDR10"; 2 -> "Dolby Vision"; 4 -> "HLG"; 5 -> "HDR10+"; 6 -> "HDR Vivid"; else -> "SDR" }
 
@@ -374,9 +384,19 @@ object PictureSettings {
                 p.dvMode == 1 -> item("Picture mode", dvName, "In a lit room Bright lifts shadows and mid-tones inside Dolby's tone mapping, without clipping.", O, 2, "picture_mode", "Picture mode")
                 else -> item("Picture mode", dvName, null, I, 0, "picture_mode", "Picture mode")
             }
-            if (p.dvSize != null && p.dvGain != null) out += item("Dolby screen", "${p.dvSize}\" · gain %.1f".format(p.dvGain / 10.0),
-                "Dolby uses these to work out how bright the picture really is (about 307 nits on a 100\", gain-1.0 screen). Enter your real screen size and gain " +
-                    "(a plain wall is about 1.0). A lower gain makes Dolby render brighter.", I, 0)
+            if (p.dvSize != null && p.dvGain != null) {
+                // Dolby tone-maps for the light it expects (screen size × gain). A narrowed iris cuts the real light, so the
+                // picture comes out darker than Dolby planned: dull midtones. Matching gain = screen gain × iris light share.
+                val share = irisShare(p.iris)
+                val match = Math.round(p.dvGain * share / 100.0).toInt().coerceAtLeast(5)   // tenths
+                val f = "%.1f".format(java.util.Locale.US, (p.iris ?: 20) / 10.0); val g = "%.1f".format(java.util.Locale.US, match / 10.0)
+                out += if (share < 95 && p.dvGain - match >= 2) item("Dolby screen", "${p.dvSize}\" · gain %.1f".format(p.dvGain / 10.0),
+                    "The iris (f/$f) lets through only $share% of the light, so Dolby expects a brighter picture than you get and midtones look dull. " +
+                        "Set the Dolby screen gain to $g, or open the iris to f/2.0.", O, 3)
+                else item("Dolby screen", "${p.dvSize}\" · gain %.1f".format(p.dvGain / 10.0),
+                    "Dolby uses these to work out how bright the picture really is (about 307 nits on a 100\", gain-1.0 screen). Enter your real screen size and gain " +
+                        "(a plain wall is about 1.0). A lower gain makes Dolby render brighter.", I, 0)
+            }
         } else p.mode?.let { m ->
             val name = MODES[m] ?: "Mode $m"
             out += when (m) {
@@ -484,7 +504,7 @@ object PictureSettings {
             else item("White balance", "Custom (${wb.joinToString("/")})", "Custom gains: fine if you calibrated with a meter; otherwise put them back to 50.", I, 0)
 
         // Light: depends on the room. Iris f-number → share of full light (firmware table).
-        val irisPct = mapOf(20 to 100, 30 to 80, 40 to 60, 55 to 40, 70 to 20)
+        val irisPct = IRIS_PCT
         p.iris?.let { i ->
             val v = "f/%.1f".format(i / 10.0) + (irisPct[i]?.let { " · $it% of full light" } ?: "")
             out += if (bright) when {

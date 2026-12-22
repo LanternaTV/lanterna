@@ -1,6 +1,7 @@
 package app.lanterna
 
 import android.app.role.RoleManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -210,10 +211,10 @@ object Setup {
             undo = { c, _ -> A11y.setEnabled(c, false) }),
         Step("home", "Lanterna as Home", "The Home button opens Lanterna instead of XGIMI's Chinese home",
             done = { c -> isHome(c) }, needsShell = true,
-            apply = { c, sh -> HomeRole.setAlias(c, true); sh("cmd package set-home-activity ${c.packageName}/${c.packageName}.HomeAlias").takeIf { !it.startsWith("Success") && it.isNotBlank() } },
+            apply = { c, sh -> HomeRole.setAlias(c, true); sh(HomeRole.setHomeCmd(ComponentName(c.packageName, "${c.packageName}.HomeAlias"))).takeIf { !it.startsWith("Success") && it.isNotBlank() } },
             undo = { _, sh ->
                 sh("pm enable com.xgimi.home") // may have been turned off by the debloat list
-                sh("cmd package set-home-activity $XGIMI_HOME").takeIf { !it.startsWith("Success") && it.isNotBlank() }
+                sh(HomeRole.setHomeCmd(ComponentName.unflattenFromString(XGIMI_HOME)!!)).takeIf { !it.startsWith("Success") && it.isNotBlank() }
             }),
         // "Free the voice button" (pm disable-user com.xgimi.duertts) removed 2026-11-18: duertts listens for XGIMI's
         // boot actions (BOOT_RUN etc.), so it counts as boot-tied. Never disable XGIMI packages from the app.

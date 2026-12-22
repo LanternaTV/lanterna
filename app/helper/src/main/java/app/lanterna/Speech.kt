@@ -325,6 +325,12 @@ object Voice {
         KeyCatcher.on(ctx)
     }
 
+    /** What was heard, the app in front and what we did: for fixing voice from real use (≤100 KB). */
+    fun voiceLog(c: Context, m: String) = if (!Diagnostics.on) Unit else runCatching {
+        val f = java.io.File(c.getExternalFilesDir(null), "voice.log"); if (f.length() > 100_000) f.delete()
+        f.appendText(java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date()) + " " + m + "\n")
+    }
+
     fun end(ctx: Context) {
         KeyCatcher.off()
         val p = ptt ?: return
@@ -362,6 +368,7 @@ object Voice {
                     else -> {
                         val said = (fixed ?: heard).trim().trimEnd('.', '!', '?').replaceFirstChar { it.uppercase() }
                         val cmd = Commands.match(ctx, fixed ?: heard)
+                        voiceLog(ctx, "heard “$heard”" + (fixed?.let { " → “$it”" } ?: "") + " · front ${Commands.frontApp(ctx) ?: "home"} · ${cmd?.description ?: "no match"}")
                         if (cmd == null) cd.show(said, "Not sure what to do with that", Card.ERR, hideAfter = 3500)
                         else {
                             cd.show(said, cmd.description, Card.DONE, hideAfter = 2500)

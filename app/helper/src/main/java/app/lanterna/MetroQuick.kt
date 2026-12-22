@@ -148,6 +148,7 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
             Q("picture_mode", "tune", "picture mode", null) { shortcut("picture_mode") },
             Q("iris", "tune", "iris", null) { shortcut("iris") },
             Q("picture_settings", "tune", "picture settings", null) { shortcut("picture_adjust") },
+            Q("3d", "tune", "3D", ThreeD.NAMES[ThreeD.last].lowercase()) { pick3d() },
             Q("picture_check", "auto_fix", "picture check", "score and tips", go(PictureCheckActivity::class.java)),
             Q("playback_info", "info", "playback info", "resolution, HDR, fps") { a.finish(); shortcut("playback_info") },
             Q("keystone", "crop_free", "keystone", null) { shortcut("keystone") },
@@ -664,6 +665,20 @@ class MetroQuick(private val a: Activity, private val material: Boolean = false)
             else -> "speaker"
         }
     }.getOrDefault("speaker")
+
+    /** 3D mode: read the current one, then Off / Top-bottom / Side-by-side. */
+    private fun pick3d() = Thread {
+        val cur = ThreeD.read(c) ?: ThreeD.last
+        handler.post {
+            if (closing) return@post
+            L.Builder(a).setTitle("3D")
+                .setSingleChoiceItems(ThreeD.NAMES.toTypedArray(), cur) { d, w ->
+                    d.dismiss()
+                    Thread { val err = ThreeD.set(c, w); handler.post { toast(err ?: "3D: ${ThreeD.NAMES[w]}"); if (err == null) a.finish() } }.start()
+                }
+                .setNegativeButton("Cancel", null).show()
+        }
+    }.start()
 
     private fun toast(m: String) = L.toast(a.applicationContext, m, Toast.LENGTH_SHORT).show()
 
