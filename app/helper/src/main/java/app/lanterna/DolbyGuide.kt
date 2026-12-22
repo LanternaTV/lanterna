@@ -62,16 +62,14 @@ class DolbyGuideActivity : Page() {
         val diag = if (w > 0 && hh > 0) Math.sqrt((w * w + hh * hh).toDouble()) else 0.0
         val pick = if (diag > 0) SIZES.minByOrNull { Math.abs(it - diag) }!! else null
         note(if (diag > 0) "Picture ${fmt(w)} × ${fmt(hh)} in, diagonal ${diag.toInt()}\" → choose $pick\"" else "Measure the lit picture (not the wall), width and height in inches.")
-        button(if (w > 0 && hh > 0) "Change picture size…" else "Enter picture size…") { askSize() }
+        row("Picture width…" to { ask("Picture width (inches)", W) }, "Picture height…" to { ask("Picture height (inches)", H) })
 
         // 2. Surface
         heading("2 · WHAT YOU PROJECT ONTO")
         val sg = p().getInt(SURFACE, 0)
         note(SURFACES.firstOrNull { it.first == sg && sg != 0 }?.let { "${it.second} · gain ${f1(it.first)}" }
             ?: if (sg > 0) "Screen gain ${f1(sg)}" else "Not chosen yet")
-        // "● " marks your current answer (the same mark as elsewhere in Lanterna).
-        val custom = sg > 0 && SURFACES.none { it.first == sg && it.first != 0 }
-        row(*SURFACES.map { (g, name) -> ((if ((g != 0 && g == sg) || (g == 0 && custom)) "● " else "") + name) to { if (g == 0) ask("Screen's rated gain (e.g. 1.1)", SURFACE) else { p().edit().putInt(SURFACE, g).apply(); refresh() } } }.toTypedArray())
+        row(*SURFACES.map { (g, name) -> name to { if (g == 0) ask("Screen's rated gain (e.g. 1.1)", SURFACE) else { p().edit().putInt(SURFACE, g).apply(); refresh() } } }.toTypedArray())
 
         // 3. Iris
         heading("3 · DOES DOLBY KNOW ABOUT THE IRIS?")
@@ -79,8 +77,8 @@ class DolbyGuideActivity : Page() {
         note("Open the Dolby Vision test pattern, then switch the iris between f/2.0 and f/4.0 and watch the 100-nit grey field. " +
             "If it clearly gets darker, Dolby doesn't know; if it stays about as bright, it does.")
         button("Open the Dolby Vision test pattern") { PatternsActivity.open(this, "20-dolby-vision-test") }
-        row((if (aware == "no") "● " else "") + "It gets darker" to { p().edit().putString(IRIS_AWARE, "no").apply(); refresh() },
-            (if (aware == "yes") "● " else "") + "It stays as bright" to { p().edit().putString(IRIS_AWARE, "yes").apply(); refresh() })
+        row("It gets darker" to { p().edit().putString(IRIS_AWARE, "no").apply(); refresh() },
+            "It stays as bright" to { p().edit().putString(IRIS_AWARE, "yes").apply(); refresh() })
         note(when (aware) { "yes" -> "Answer: Dolby accounts for the iris."; "no" -> "Answer: Dolby doesn't know about the iris."; else -> "Not tested yet: the result assumes it doesn't." })
 
         // Result
@@ -93,10 +91,7 @@ class DolbyGuideActivity : Page() {
         note("Gain: ${f1(sg)} surface × $irisShare% light through the iris" + (if (aware == "yes") " (Dolby handles the iris)" else " (f/${f1(iris ?: 20)})") +
             " × $laserShare% laser (level ${laser ?: 10}) = ${f1(gain)}. If XGIMI doesn't offer it, pick the nearest.")
         if (dvSize == pick && dvGain == gain) note("✓ That's what's set now.")
-        button("Open XGIMI picture settings") {
-            val s = Shortcuts.find(this, "picture_adjust")
-            (if (s == null) "Not available on this projector" else s.launch(this))?.let { toast(it) }
-        }
+        button("Open XGIMI picture settings") { Shortcuts.find(this, "picture_adjust")?.launch(this) }
 
         // 4. Check
         heading("4 · CHECK ON THE DOLBY VISION TEST PATTERN")
@@ -110,40 +105,12 @@ class DolbyGuideActivity : Page() {
 
     private fun fmt(v: Float) = if (v == v.toInt().toFloat()) v.toInt().toString() else "%.1f".format(java.util.Locale.US, v)
 
-    private fun number(hint: String, value: Float, last: Boolean) = EditText(this).apply {
-        setSingleLine(); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-        this.hint = hint; if (value > 0) setText(fmt(value))
-        imeOptions = if (last) android.view.inputmethod.EditorInfo.IME_ACTION_DONE else android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
-    }
-    private fun num(e: EditText) = e.text.toString().replace(',', '.').toFloatOrNull()?.takeIf { it > 0 }
-
-    /** The keyboard's Done key saves straight away (it used to need ▼ ▶ OK after closing the keyboard). */
-    private fun saveOnDone(last: EditText, d: android.app.AlertDialog) = last.setOnEditorActionListener { _, a, _ ->
-        if (a == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { d.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.performClick(); true } else false
-    }
-
-    /** Width and height in one dialog (two dialogs in a row before). */
-    private fun askSize() {
-        val wIn = number("Width (inches)", p().getFloat(W, 0f), last = false)
-        val hIn = number("Height (inches)", p().getFloat(H, 0f), last = true)
-        val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0); addView(wIn); addView(hIn) }
-        val d = L.Builder(this).setTitle("Lit picture size (inches)").setView(box).setPositiveButton("Save", null).setNegativeButton("Cancel", null).show()
-        d.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
-            val w = num(wIn); val h = num(hIn)
-            if (w == null || h == null) { toast("Enter both numbers, e.g. 100 and 56"); return@setOnClickListener }
-            p().edit().putFloat(W, w).putFloat(H, h).apply(); d.dismiss(); refresh()
-        }
-        saveOnDone(hIn, d)
-    }
-
     private fun ask(t: String, key: String) {
-        val input = number("", if (key == SURFACE) p().getInt(SURFACE, 0) / 10f else p().getFloat(key, 0f), last = true)
-        val d = L.Builder(this).setTitle(t).setView(input).setPositiveButton("Save", null).setNegativeButton("Cancel", null).show()
-        d.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
-            val v = num(input) ?: run { toast("Enter a number, e.g. 1.1"); return@setOnClickListener }
+        val input = EditText(this).apply { setSingleLine(); inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL }
+        L.Builder(this).setTitle(t).setView(input).setPositiveButton("Save") { _, _ ->
+            val v = input.text.toString().replace(',', '.').toFloatOrNull() ?: return@setPositiveButton
             if (key == SURFACE) p().edit().putInt(SURFACE, Math.round(v * 10)).apply() else p().edit().putFloat(key, v).apply()
-            d.dismiss(); refresh()
-        }
-        saveOnDone(input, d)
+            refresh()
+        }.setNegativeButton("Cancel", null).show()
     }
 }

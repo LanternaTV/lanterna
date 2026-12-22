@@ -770,34 +770,22 @@ class TraktLoginActivity : Page() {
     @Volatile private var stop = false
     private var status = "Getting a code…"
     private var msg: android.widget.TextView? = null
-    /** The page to open on the phone (shown as a QR code too), and whether only "Try again" is left. */
-    private var url: String? = null
-    private var failed = false
 
     private fun show(t: String) = h.post { status = t; msg?.text = t }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        start()
-    }
-
-    /** An expired code is replaced by itself (twice); after that, or on an error, a Try again button appears. */
-    private fun start(attempt: Int = 0) {
         Discover.io.execute {
             try {
                 val d = Discover.deviceCode(this)
-                url = d.optString("verification_url").ifEmpty { null }
                 show("On your phone, open\n\n    ${d.optString("verification_url")}\n\nand enter the code\n\n    ${d.optString("user_code")}\n\nThis page closes by itself when you're signed in.")
-                h.post { if (!isFinishing) refresh() }
                 val end = System.currentTimeMillis() + d.optLong("expires_in", 600) * 1000
                 while (!stop && System.currentTimeMillis() < end) {
                     Thread.sleep(d.optLong("interval", 5) * 1000)
                     if (Discover.pollToken(this, d.getString("device_code"))) { h.post { Ui.toast(this, "Signed in to Trakt"); finish() }; return@execute }
                 }
-                if (stop) return@execute
-                if (attempt < 2) { show("The code expired. Getting a new one…"); start(attempt + 1) }
-                else { failed = true; show("The code expired."); h.post { if (!isFinishing) refresh() } }
-            } catch (t: Throwable) { failed = true; show("Couldn't sign in: ${t.message}"); h.post { if (!isFinishing) refresh() } }
+                if (!stop) show("The code expired. Go back and try again.")
+            } catch (t: Throwable) { show("Couldn't sign in: ${t.message}") }
         }
     }
 
@@ -805,14 +793,6 @@ class TraktLoginActivity : Page() {
         title("Sign in to Trakt")
         msg = Ui.text(this, status, 22f, Ui.TEXT).apply { setLineSpacing(0f, 1.3f) }
         body.addView(msg)
-        url?.takeIf { !failed }?.let { u ->
-            runCatching { QrCode.bitmap(u, 8) }.getOrNull()?.let { bmp ->
-                body.addView(android.widget.ImageView(this).apply { setImageBitmap(bmp); adjustViewBounds = true },
-                    android.widget.LinearLayout.LayoutParams(dp(220), dp(220)).apply { topMargin = dp(12) })
-                note("Or scan this with the phone's camera.")
-            }
-        }
-        if (failed) button("Try again") { failed = false; url = null; status = "Getting a code…"; refresh(); start() }
     }
 
     override fun onDestroy() { stop = true; super.onDestroy() }

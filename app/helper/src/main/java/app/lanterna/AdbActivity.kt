@@ -197,7 +197,7 @@ class AdbActivity : Page() {
         if (on == true) button("Turn ADB off now") {
             L.Builder(this).setTitle("Turn ADB off?").setMessage("A computer connected over the network loses its connection.")
                 .setPositiveButton("Turn off") { _, _ -> work("Turning ADB off…") { null to AdbBootstrap.stop() } }
-                .setNegativeButton("Cancel", null).show().focusCancel()
+                .setNegativeButton("Cancel", null).show()
         }
         button("Show diagnostics") {
             val a = this

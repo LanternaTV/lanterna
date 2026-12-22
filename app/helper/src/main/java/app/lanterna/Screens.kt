@@ -178,12 +178,12 @@ class KeysActivity : Page() {
                     else defs.joinToString("\n") { d -> "• ${KeyNames.name(this, d.keyCode)}: press ${KeyNames.does(d.short)}" + (d.long?.let { ", hold ${KeyNames.does(it)}" } ?: "") } +
                         "\n\nOther changed buttons go back to their normal job.") + " You can undo this.")
                 .setPositiveButton("Reset") { _, _ -> Rules.remember(this); Rules.resetToDefaults(this); toast("Back to the defaults"); refresh() }
-                .setNegativeButton("Cancel", null).show().focusCancel()
+                .setNegativeButton("Cancel", null).show()
         }
         if (rules.isNotEmpty()) button("Every button back to its normal job") {
             L.Builder(this).setTitle("Undo every button change?").setMessage("All ${rules.size} changed buttons go back to their normal job. You can undo this.")
                 .setPositiveButton("Undo all") { _, _ -> Rules.remember(this); Rules.save(this, emptyList()); toast("Every button does its normal job"); refresh() }
-                .setNegativeButton("Cancel", null).show().focusCancel()
+                .setNegativeButton("Cancel", null).show()
         }
         if (enabled && !paused) button("Pause button changes") { Store.prefs(this).edit().putBoolean(KeyRemapService.PAUSED, true).apply(); refresh() }
         note("Holding means keeping the button down for about half a second. Arrows, OK, Home and Power can't be changed.")
@@ -416,6 +416,3 @@ class UndoActivity : Page() {
         note("Lanterna only connects to the services you set up (TMDB, Trakt, Groq, Google, Open-Meteo, picture sources). It turns on local ADB only for the steps that need it.")
     }
 }
-
-/** Put the highlight on Cancel, so one stray OK on a reset or turn-off question changes nothing. */
-internal fun AlertDialog.focusCancel(): AlertDialog = apply { getButton(AlertDialog.BUTTON_NEGATIVE)?.requestFocus() }
