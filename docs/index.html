@@ -30,7 +30,7 @@
   "url": "https://lanternatv.github.io/",
   "screenshot": ["https://lanternatv.github.io/assets/shots/cinema.webp?v=20261211c", "https://lanternatv.github.io/assets/shots/xgimi-page.webp?v=20261211c", "https://lanternatv.github.io/assets/shots/pick.webp?v=20261211c"],
   "description": "English home screen for the China-firmware XGIMI RS 30 Ultra Max: open-ended English voice commands (offline or online), Trakt continue watching that opens in Stremio or Nuvio, YouTube rows, a natural-language movie picker, remote button remapping, a quick panel, and English over XGIMI's Chinese settings. No root, every change reversible.",
-  "featureList": ["Open-ended English voice commands that search inside any app, offline or online", "Trakt continue watching on Home that opens in Stremio or Nuvio", "Jellyfin continue watching and next up on Home, opening in the Jellyfin app", "Plex On Deck on Home without Plex Pass, opening in the Plex app", "Playback info on pause: resolution, HDR, codec, real frame rate, audio and motion-smoothing tips", "YouTube subscriptions, recommended and continue watching on Home", "Natural-language movie and show picker", "Country setting for local trending rows", "Walks XGIMI's settings menu to the chosen row using on-device OCR", "Live English overlay on XGIMI's Chinese settings", "Interface and overlay in German, French, Spanish, Italian, Portuguese, Dutch and Polish", "Remote button remapping with short press and hold", "Quick panel with favourites", "Guided first-run setup", "Phone remote at lanterna.local", "Picture score and true 4K test patterns"]
+  "featureList": ["Open-ended English voice commands that search inside any app, offline or online", "Trakt continue watching on Home that opens in Stremio or Nuvio", "Jellyfin continue watching and next up on Home, opening in the Jellyfin app", "Plex On Deck on Home without Plex Pass, opening in the Plex app", "Playback info on pause: resolution, HDR, codec, real frame rate, audio and motion-smoothing tips", "YouTube subscriptions, recommended and continue watching on Home", "Natural-language movie and show picker", "Country setting for local trending rows", "Walks XGIMI's settings menu to the chosen row using on-device OCR", "Live English overlay on XGIMI's Chinese settings", "Interface and overlay in German, French, Spanish, Italian, Portuguese, Dutch and Polish", "Remote button remapping with short press and hold", "Quick panel with favourites", "Guided first-run setup", "Phone remote at lanterna.local and an optional Android remote app", "Picture score and true 4K test patterns", "Dolby Vision setup guide with HDR10 and Dolby Vision test clips", "3D switch for the playing video", "Downloads that work behind networks that block GitHub"]
 }
 </script>
 <script type="application/ld+json">
@@ -244,16 +244,69 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
 .paused,.paused *{animation-play-state:paused!important}
 @keyframes blink{50%{opacity:0}}
 @keyframes slide{to{transform:translateX(-50%)}}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:980px;margin-left:auto;margin-right:auto}
+.tile{position:relative;overflow:hidden;background:linear-gradient(180deg,#1a1616,#131010);border:1px solid var(--line);border-radius:18px;padding:0 18px 16px;transition:transform .5s var(--ease),border-color .5s}
+.tile:hover{transform:translateY(-4px);border-color:rgba(255,107,94,.28)}.tile.wide{grid-column:span 2}
+.tile h4{margin:0 0 2px;font-size:15.5px;font-weight:600;letter-spacing:-.2px}.tile p{margin:0;color:var(--sub);font-size:13px}
+.viz{height:88px;margin:0 -18px 12px;display:flex;align-items:center;justify-content:center;gap:8px;background:radial-gradient(120% 90% at 50% 0%,rgba(230,57,70,.16),transparent 70%)}
+.v-info span{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--cream);background:rgba(255,255,255,.04);opacity:0;transform:translateY(8px)}
+.tile.in .v-info span{animation:chip .6s var(--ease) forwards}.v-info span:nth-child(2){animation-delay:.12s!important;color:#ffd7a3;border-color:rgba(255,200,120,.4)}.v-info span:nth-child(3){animation-delay:.24s!important}.v-info span:nth-child(4){animation-delay:.36s!important}.v-info span:nth-child(5){animation-delay:.48s!important}
+@keyframes chip{to{opacity:1;transform:none}}
+.v-phone .ph{width:40px;height:68px;border-radius:14px;border:2px solid rgba(255,255,255,.25);position:relative;display:block}
+.v-phone .ph b{position:absolute;width:14px;height:14px;border-radius:50%;background:var(--red2);left:11px;top:26px;box-shadow:0 0 16px var(--red);animation:swipe 2.6s var(--ease) infinite}
+@keyframes swipe{0%{transform:translate(-12px,10px);opacity:0}15%{opacity:1}60%{transform:translate(14px,-18px);opacity:1}100%{transform:translate(14px,-18px);opacity:0}}
+.v-sleep{gap:18px}.v-sleep .bar{width:96px;height:4px;border-radius:4px;background:rgba(255,255,255,.1);display:block;overflow:hidden}
+.v-sleep .bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));animation:ep 4s var(--ease) infinite}
+.v-sleep .moon{width:26px;height:26px;border-radius:50%;box-shadow:inset -8px -2px 0 0 var(--cream);opacity:.25;animation:moon 4s var(--ease) infinite}
+@keyframes ep{0%{width:0}70%,100%{width:100%}}@keyframes moon{0%,65%{opacity:.2}80%,100%{opacity:1}}
+.v-dv{gap:0}.v-dv b{width:16px;height:48px;display:block}
+.v-dv b:nth-child(1){background:#0d0d0d}.v-dv b:nth-child(2){background:#262626}.v-dv b:nth-child(3){background:#424242}.v-dv b:nth-child(4){background:#626262}.v-dv b:nth-child(5){background:#868686}.v-dv b:nth-child(6){background:#aeaeae}.v-dv b:nth-child(7){background:#d8d8d8}.v-dv b:nth-child(8){background:#fff;box-shadow:0 0 22px rgba(255,255,255,.35)}
+.v-3d{position:relative}.v-3d i{position:absolute;width:62px;height:40px;border-radius:8px;border:2px solid;display:block;animation:merge 3.2s var(--ease) infinite alternate}
+.v-3d i:first-child{border-color:rgba(255,80,80,.8);margin-left:-10px}.v-3d i:last-child{border-color:rgba(80,200,255,.8);margin-left:10px;animation-name:merge2}
+@keyframes merge{to{margin-left:0}}@keyframes merge2{to{margin-left:0}}
+.v-lang{position:relative;font-size:21px;font-weight:600}.v-lang span{position:absolute;transition:opacity .6s}.v-lang .zh{color:var(--dim);animation:lz 3.6s infinite}.v-lang .en{color:var(--cream);opacity:0;animation:le 3.6s infinite}
+@keyframes lz{0%,38%{opacity:1}46%,92%{opacity:0}100%{opacity:1}}@keyframes le{0%,38%{opacity:0}46%,92%{opacity:1}100%{opacity:0}}
+.v-apps i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:#fff;background:#2a2424;border:1px solid rgba(255,255,255,.1)}
+.v-apps i:nth-child(1){background:#c4302b}.v-apps i:nth-child(2){background:#5b4bdb}.v-apps i:nth-child(3){background:#2a7a6f}.v-apps i:nth-child(4){background:#3f6fd8}.v-apps i:nth-child(5){background:#1e8a5a}
+.v-apps .ok{background:transparent!important;border:2px solid var(--red2);color:var(--red2);border-radius:50%;width:28px;height:28px;opacity:0;transform:scale(.6)}
+.tile.in .v-apps .ok{animation:okin .5s .6s var(--ease) forwards}@keyframes okin{to{opacity:1;transform:none}}
+.v-beam i{width:0;height:0;border-left:48px solid transparent;border-right:48px solid transparent;border-top:66px solid rgba(255,236,210,.22);filter:blur(2px);display:block;animation:beam 4s ease-in-out infinite}
+@keyframes beam{0%,30%{opacity:1}50%,80%{opacity:.08}100%{opacity:1}}
+.v-score{position:relative}.v-score svg{width:64px;height:64px;transform:rotate(-90deg)}.v-score circle{fill:none;stroke:rgba(255,255,255,.1);stroke-width:6}
+.v-score .arc{stroke:var(--red2);stroke-linecap:round;stroke-dasharray:201;stroke-dashoffset:201}.tile.in .v-score .arc{animation:arc 1.6s .3s var(--ease) forwards}
+.v-score b{position:absolute;font-size:17px;color:var(--cream)}@keyframes arc{to{stroke-dashoffset:28}}
+.v-info .pcard{background:rgba(20,18,18,.85);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 12px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.v-info .pcard em{display:block;font-style:normal;font-size:10.5px;color:var(--sub);margin-bottom:6px;letter-spacing:.02em}
+.v-info .pcard div{display:flex;gap:6px}.v-info .dv{color:#ffd7a3!important;border-color:rgba(255,200,120,.45)!important}
+.v-phone{align-items:flex-end;overflow:hidden}.v-phone .ph{width:64px;height:92px;border-radius:14px 14px 0 0;border:2px solid rgba(255,255,255,.28);border-bottom:0;position:relative;display:block;overflow:hidden;margin-bottom:-2px}
+.v-phone .ph img{width:100%;display:block;opacity:.9}
+.v-phone .ph b{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--red2);left:26px;top:52px;box-shadow:0 0 14px var(--red);animation:swipe 2.6s var(--ease) infinite}
+.v-3d span{font-size:44px;font-weight:800;letter-spacing:-1px;color:rgba(255,255,255,.92);animation:ana 3.2s var(--ease) infinite alternate}
+@keyframes ana{from{text-shadow:-7px 0 0 rgba(255,60,60,.85),7px 0 0 rgba(60,200,255,.85)}to{text-shadow:0 0 0 rgba(255,60,60,0),0 0 0 rgba(60,200,255,0)}}
+.v-lang{flex-direction:column;gap:6px}.v-lang .row{position:relative;width:220px;height:30px;border-radius:9px;background:#f2ede8;display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:600;color:#1a1414}
+.v-lang .row.dim{background:rgba(255,255,255,.06);color:var(--cream)}.v-lang .row i{margin-left:auto;font-style:normal;opacity:.5}
+.v-lang .row span{position:absolute;left:12px;color:inherit!important;font-size:13px}.v-lang .zh{animation:lz 3.6s infinite}.v-lang .en{opacity:0;animation:le 3.6s infinite}
+.v-beam{gap:0}.v-beam .proj{width:26px;height:16px;border-radius:4px;background:#3a3333;border:1px solid rgba(255,255,255,.15);position:relative;z-index:1}
+.v-beam i{width:96px;height:56px;clip-path:polygon(0 42%,100% 0,100% 100%,0 58%);background:linear-gradient(90deg,rgba(255,236,210,.35),rgba(255,236,210,.08));display:block;animation:beam 4s ease-in-out infinite}
+.v-beam .scr{width:6px;height:62px;border-radius:2px;background:rgba(255,236,210,.5);animation:beam 4s ease-in-out infinite}
+.v-off .pic{position:relative;width:132px;height:74px;border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:linear-gradient(135deg,#f2a35c 0%,#c4543e 45%,#3b2236 100%);box-shadow:0 0 30px rgba(242,163,92,.25);animation:offglow 5s ease-in-out infinite}
+.v-off .pic::before{content:"";position:absolute;left:18px;bottom:12px;width:26px;height:26px;border-radius:50%;background:#ffe2b0;opacity:.85}
+.v-off .pic i{position:absolute;inset:0;background:#070606;opacity:0;animation:offdim 5s ease-in-out infinite}
+.v-off .pic em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:10.5px;color:var(--sub);opacity:0;animation:offtxt 5s ease-in-out infinite}
+@keyframes offdim{0%,30%{opacity:0}45%,80%{opacity:.96}92%,100%{opacity:0}}
+@keyframes offtxt{0%,40%{opacity:0}50%,78%{opacity:1}88%,100%{opacity:0}}
+@keyframes offglow{0%,30%{box-shadow:0 0 30px rgba(242,163,92,.25)}45%,80%{box-shadow:none}92%,100%{box-shadow:0 0 30px rgba(242,163,92,.25)}}
+.bento.paused *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}h1 .w{opacity:1;transform:none;filter:none}}
 @media (max-width:980px){
   nav .links{display:none}.switch,.feat,.feat.flip,.voice,.remote-wrap,.setup,.modes{grid-template-columns:1fr}.feat.flip .txt{order:0}
-  .tabs{flex-direction:row;overflow-x:auto}.tab{min-width:160px}.grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}
+  .tabs{flex-direction:row;overflow-x:auto}.tab{min-width:160px}.grid{grid-template-columns:1fr 1fr}.bento{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr 1fr}
   .stats div:nth-child(2){border-right:0}.stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
   .stack{padding-bottom:0}.stack .shot+.shot{position:relative;width:100%;right:0;margin-top:16px}.feat{gap:32px;margin-bottom:100px}section{padding:90px 0}
   .compare{font-size:13px}.compare th,.compare td{padding:12px 6px}
 }
 @media (max-width:600px){
-  .tab{flex:none}
+  .tab{flex:none}.bento{grid-template-columns:1fr}.tile.wide{grid-column:auto}
   .said{min-height:2.9em}
   .remote-wrap .rvis{order:2}
   .map.on{transform:none}
@@ -296,7 +349,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
       <div class="hero-lamp" aria-hidden="true"><img class="lamp" src="assets/lantern-hang.svg?v=20261211c" alt="" width="96" height="165"></div>
       <div class="eyebrow">For the XGIMI RS 30 Ultra Max · China firmware</div>
       <h1><span class="w">Your</span> <span class="w">projector,</span><br><b class="w">in&nbsp;English</b><span class="w dot">.</span></h1>
-      <p class="lead reveal">The China-market RS 30 Ultra Max has a gorgeous picture, but its menus are Chinese, its settings switch back to Chinese every time they open, and the voice button only understands Mandarin. Lanterna began as a fix for one of these projectors and grew into a whole home screen: it speaks English, understands what you say, remembers what you were watching, and lets every remote button do what you want. No root, nothing flashed, everything undoable.</p>
+      <p class="lead reveal">An English home screen, English menus, English voice and a remote that does what you want, for the China-firmware RS 30 Ultra Max. No root, nothing flashed, everything undoable.</p>
       <div class="cta reveal d1">
         <a class="btn primary" href="https://github.com/LanternaTV/lanterna/releases/latest">Download the APK</a>
         <a class="btn ghost" href="#layouts">See it in action ↓</a>
@@ -312,12 +365,27 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
   </div>
 </header>
 
-<section style="padding-top:40px"><div class="wrap">
-  <div class="stats reveal">
-    <div><b data-n="5">0</b><span>home layouts, plus Liquid Glass</span></div>
-    <div><b data-n="173">0</b><span>XGIMI settings mapped in English</span></div>
-    <div><b data-n="0">0</b><span>root, flashing or system changes</span></div>
-    <div><b data-n="1" data-post=" press">0</b><span>to set up the essentials</span></div>
+<section id="glance" style="padding-top:40px"><div class="wrap">
+  <div class="center"><div class="kicker reveal">At a glance</div><h2 class="reveal d1">More than a <b>home screen</b></h2></div>
+  <div class="bento" style="margin-top:44px">
+    <div class="tile wide reveal"><div class="viz v-info"><div class="pcard"><em>Paused · 1:12:40</em><div><span>2160p</span><span class="dv">Dolby Vision</span><span>HEVC 10-bit</span><span>23.976 fps</span><span>Atmos</span></div></div></div>
+      <h4>What's really playing</h4><p>Pause anything to see it.</p></div>
+    <div class="tile reveal d1"><div class="viz v-phone"><i class="ph"><img src="assets/shots/phone-remote.webp?v=20261211c" alt="" loading="lazy"><b></b></i></div>
+      <h4>Phone remote</h4><p>In the browser, or the app.</p></div>
+    <div class="tile reveal"><div class="viz v-sleep"><i class="bar"><b></b></i><span class="moon"></span></div>
+      <h4>Sleep after this</h4><p>When the episode really ends.</p></div>
+    <div class="tile reveal d1"><div class="viz v-dv"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+      <h4>Dolby Vision, set right</h4><p>Screen size and gain, worked out.</p></div>
+    <div class="tile reveal d2"><div class="viz v-3d"><span>3D</span></div>
+      <h4>3D in one press</h4><p>Top-bottom or side-by-side.</p></div>
+    <div class="tile wide reveal"><div class="viz v-lang"><div class="row"><span class="zh">图像模式</span><span class="en">Picture mode</span><i>›</i></div><div class="row dim"><span class="zh">亮度调节</span><span class="en">Brightness</span><i>›</i></div></div>
+      <h4>English everywhere</h4><p>XGIMI's menus, and every app you install.</p></div>
+    <div class="tile wide reveal d1"><div class="viz v-apps"><i>S</i><i>T</i><i>N</i><i>A</i><i>L</i><i class="ok">✓</i></div>
+      <h4>Get apps, safely</h4><p>Signature-checked, even behind a blocked network.</p></div>
+    <div class="tile reveal d2"><div class="viz v-off"><div class="pic"><i></i><em>Light off · any button</em></div></div>
+      <h4>Laser-hours saver</h4><p>Light off when nothing plays.</p></div>
+    <div class="tile reveal"><div class="viz v-score"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32"/><circle class="arc" cx="40" cy="40" r="32"/></svg><b>86</b></div>
+      <h4>Picture score</h4><p>And true 4K test patterns.</p></div>
   </div>
 </div></section>
 
@@ -352,13 +420,11 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="txt reveal">
       <span class="badge">Trakt × Nuvio</span>
       <h3>Pick up exactly where you left off</h3>
-      <p>Your in-progress movies and episodes sit at the top of Home with their artwork and progress. Press OK and Stremio opens that exact episode, or Nuvio opens the show with Resume ready. No hunting through menus.</p>
+      <p>What you're partway through sits at the top of Home. One press and it plays.</p>
       <ul class="dots">
-        <li>Continue watching and Up next from Trakt, with episode and percentage</li>
-        <li>Opens in Nuvio or any Stremio-style player you choose</li><li>Your Jellyfin server's Continue watching joins in, and opens in the Jellyfin app</li><li>Plex too, free: your server's On Deck joins in and opens in the Plex app</li>
-        <li>Notices when a film or episode ends, logs it and asks for a rating</li>
-        <li>A title sheet over any app: rate, add to watchlist, mark watched</li>
-        <li>Pause and see cast, rating and when it'll end</li>
+        <li>Trakt progress, with the next episode, into Nuvio or Stremio</li>
+        <li>Your Jellyfin and Plex servers join in, free</li>
+        <li>Rate it when it ends, in one press</li>
       </ul>
     </div>
     <div class="stack reveal d2">
@@ -370,12 +436,10 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="txt reveal">
       <span class="badge">YouTube</span>
       <h3>YouTube lives on your home screen</h3>
-      <p>New videos from your subscriptions, what you were halfway through, and recommendations, as rows next to your films. Each one plays in the YouTube app you like.</p>
+      <p>Subscriptions, recommendations and what you were watching, right next to your films.</p>
       <ul class="dots">
-        <li>New from subscriptions with your own free Google client</li>
-        <li>Optional Recommended and Continue watching rows</li>
-        <li>Plays in SmartTube, TizenTube or any YouTube app; hold OK to choose</li>
-        <li>Say "search YouTube for lofi" and it opens the results</li>
+        <li>Plays in SmartTube, TizenTube or any YouTube app</li>
+        <li>"Search YouTube for lofi" opens the results</li>
       </ul>
     </div>
     <div class="reveal d2"><div class="shot tilt"><img decoding="async" src="assets/shots/youtube.webp?v=20261211c" srcset="assets/shots/youtube-800.webp?v=20261211c 800w, assets/shots/youtube.webp?v=20261211c 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="YouTube continue watching row on Lanterna's home screen"></div></div>
@@ -384,12 +448,10 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="txt reveal">
       <span class="badge">Smart search</span>
       <h3>"Something funny, under two hours."</h3>
-      <p>Say or type what you're in the mood for, the way you'd say it to a friend. Lanterna turns it into three picks that fit your mood, length and language, and three more if you press ▶.</p>
+      <p>Say what you're in the mood for. Get three picks, and ▶ for three more.</p>
       <ul class="dots">
-        <li>Understands moods, genres, runtimes, languages, decades and subjects</li>
-        <li>Checks your watchlist first and skips what you've seen</li>
-        <li>Trending in your country, for the country you choose</li>
-        <li>Search by remote, voice or your phone's keyboard</li>
+        <li>Moods, genres, runtimes, languages, decades</li>
+        <li>Skips what you've seen</li>
       </ul>
     </div>
     <div class="reveal d2"><div class="shot tilt"><img decoding="async" src="assets/shots/pick.webp?v=20261211c" srcset="assets/shots/pick-800.webp?v=20261211c 800w, assets/shots/pick.webp?v=20261211c 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="Picked for you: three comedy picks under two hours"></div></div>
@@ -401,12 +463,11 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="reveal">
       <div class="kicker">Voice</div>
       <h2>Talk to it <b>like a person</b></h2>
-      <p class="sec-lead" style="margin-bottom:22px">Hold the mic button on XGIMI's remote and just say it. Not a list of magic phrases: Lanterna works out which app, which title and which action you meant, and a language model fixes what the microphone misheard.</p>
+      <p class="sec-lead" style="margin-bottom:22px">Hold the mic button and just say it, in your own words.</p>
       <ul class="dots">
-        <li>Search inside any app: "find jazz in VLC", "search TizenTube for cooking"</li>
-        <li>Fully offline on the projector, or faster online with a free Groq key</li>
-        <li>"Play jailer in new view" becomes <i>play Jailer in Nuvio</i></li>
-        <li>Types into any search box that's open</li>
+        <li>Searches inside any app, or the one you're in</li>
+        <li>Offline on the projector, or online with a free key</li>
+        <li>Fixes what the mic misheard</li>
       </ul>
     </div>
     <div class="vbox reveal d2" aria-live="polite">
@@ -422,16 +483,16 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
 <section id="settings"><div class="wrap">
   <div class="center"><div class="kicker reveal">English settings</div>
   <h2 class="reveal d1">XGIMI's menus, <b>finally readable</b></h2>
-  <p class="sec-lead reveal d2">The China firmware forces its settings back to Chinese every time they open. Lanterna doesn't fight that. It reads the screen and helps from the outside.</p></div>
+  <p class="sec-lead reveal d2">XGIMI keeps its settings in Chinese. Lanterna reads them in English.</p></div>
   <div class="feat">
     <div class="txt reveal">
       <span class="badge">Live overlay</span>
       <h3>English painted over Chinese, as you move</h3>
-      <p>After each press, Lanterna reads XGIMI's menu with on-device text recognition and draws colour-matched English right on top: labels, values, tooltips, even device names mixed with Chinese.</p>
-      <ul class="dots"><li>Runs on the projector; nothing leaves it</li><li>Only while XGIMI Settings is open</li><li>One switch to turn it off</li><li>Also in Deutsch, Français, Español, Italiano, Português, Nederlands and Polski</li></ul>
+      <p>Colour-matched English drawn over XGIMI's menus as you move, on the projector itself.</p>
+      <ul class="dots"><li>Labels, values, tips and device names</li><li>Also in 7 other languages</li></ul>
     </div>
     <div class="stack reveal d2">
-      <div class="shot tilt"><img decoding="async" src="assets/shots/xgimi-menu.webp?v=20261211c" srcset="assets/shots/xgimi-menu-800.webp?v=20261211c 800w, assets/shots/xgimi-menu.webp?v=20261211c 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="XGIMI settings main menu shown in English by Lanterna's overlay"></div>
+      <div class="shot tilt"><img decoding="async" src="assets/shots/xgimi-menu.webp?v=20261222" srcset="assets/shots/xgimi-menu-800.webp?v=20261222 800w, assets/shots/xgimi-menu.webp?v=20261222 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="XGIMI settings main menu shown in English by Lanterna's overlay"></div>
       <div class="shot tilt"><img decoding="async" src="assets/shots/xgimi-page.webp?v=20261211c" srcset="assets/shots/xgimi-page-800.webp?v=20261211c 800w, assets/shots/xgimi-page.webp?v=20261211c 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="XGIMI picture correction page with English overlay and tooltip"></div>
     </div>
   </div>
@@ -439,8 +500,8 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="txt reveal">
       <span class="badge">Walk to the row</span>
       <h3>Pick a setting in English. Land right on it.</h3>
-      <p>A complete English map of all 173 XGIMI settings, with what each does and a warning when it moves the picture. Choose one and Lanterna opens XGIMI Settings and steps the cursor to that exact row, the same way you would, so sub-pages keep working.</p>
-      <ul class="dots"><li>Search in English or Chinese; pin the ones you use</li><li>Only moves the cursor with ▲ ▼; never changes a value</li><li>Picture-moving settings are flagged and never touched</li></ul>
+      <p>An English list of every XGIMI setting. Pick one and Lanterna lands right on it.</p>
+      <ul class="dots"><li>Search and pin</li><li>Never changes a value</li></ul>
     </div>
     <div class="reveal d2"><div class="shot tilt"><img decoding="async" src="assets/shots/english.webp?v=20261211c" srcset="assets/shots/english-800.webp?v=20261211c 800w, assets/shots/english.webp?v=20261211c 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="Lanterna's English map of XGIMI projector settings"></div></div>
   </div>
@@ -455,7 +516,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="reveal d2">
       <div class="kicker">Remote</div>
       <h2>Every button, <b>your way</b></h2>
-      <p class="sec-lead" style="margin-bottom:24px">Remap any button XGIMI's remote sends, separately for a short press and a hold. Arrows and OK stay as they are so you can always get around.</p>
+      <p class="sec-lead" style="margin-bottom:24px">Any button, a tap and a hold, doing what you choose.</p>
       <div class="maps">
         <div class="map" data-k="0"><b>Mic</b><span>Push-to-talk English voice</span><em>hold</em></div>
         <div class="map" data-k="1"><b>Quick-panel key</b><span>Quick panel · <b style="min-width:0;color:var(--red2)">hold for brightness / iris</b></span><em>press / hold</em></div>
@@ -468,7 +529,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
       <div class="hold">
         <div class="press" id="press">hold</div>
         <div><h4>Hold the quick-panel button: brightness or iris, instantly</h4>
-          <p>Tap it for the quick panel over anything. Hold it and the brightness or iris control comes straight up, so you can dim the picture for a dark scene without leaving the movie or digging through XGIMI's menus.</p>
+          <p>Tap for the quick panel. Hold to dim the picture without leaving the film.</p>
           <div class="tagline"><span>Tap → quick panel</span><span>Hold → brightness / iris</span><span>Works over any app</span></div></div>
       </div>
     </div>
@@ -477,8 +538,8 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="txt reveal">
       <span class="badge">On the projector</span>
       <h3>Set it up with the remote in your hand</h3>
-      <p>Remote keys lives in Lanterna's settings: press the button you want to change, choose what it does on a tap and on a hold, done.</p>
-      <ul class="dots"><li>Button tester shows the code every button sends</li><li>Pause turns every mapping off without deleting them</li><li>Push-to-talk on the mic button never leaks into the app underneath</li></ul>
+      <p>Press the button, choose what it does. Done.</p>
+      <ul class="dots"><li>Buttons by name, on any remote</li><li>Pause all mappings in one press</li></ul>
     </div>
     <div class="reveal d2"><div class="shot tilt"><img decoding="async" src="assets/shots/remote-keys.webp?v=20261211c" srcset="assets/shots/remote-keys-800.webp?v=20261211c 800w, assets/shots/remote-keys.webp?v=20261211c 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="Lanterna settings: Remote keys with mappings and button tester"></div></div>
   </div>
@@ -486,31 +547,31 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="txt reveal">
       <span class="badge">Quick panel</span>
       <h3>Everything you reach for, over anything playing</h3>
-      <p>One button opens a panel over whatever is on screen: your four favourite toggles, volume, brightness and sleep, then tabs for sound, picture, inputs, connections and system.</p>
-      <ul class="dots"><li><b>Hold the button instead for brightness or iris</b>, straight from whatever you're watching</li><li>Pin and reorder favourites: Bluetooth, sound output, English settings…</li><li>Volume adjusts in place; brightness and sleep never trap you in XGIMI's menus</li><li>Follows your layout and accent colour</li></ul>
+      <p>Favourites, volume, brightness, sleep and 3D, over whatever is playing.</p>
+      <ul class="dots"><li>Pin what you use most</li><li>Never traps you in XGIMI's menus</li></ul>
     </div>
-    <div class="reveal d2"><div class="shot tilt"><img decoding="async" src="assets/shots/quick.webp?v=20261211c" srcset="assets/shots/quick-800.webp?v=20261211c 800w, assets/shots/quick.webp?v=20261211c 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="Lanterna quick panel over the home screen"></div></div>
+    <div class="reveal d2"><div class="shot tilt"><img decoding="async" src="assets/shots/quick.webp?v=20261222" srcset="assets/shots/quick-800.webp?v=20261222 800w, assets/shots/quick.webp?v=20261222 1600w" sizes="(max-width: 980px) 100vw, 60vw" alt="Lanterna quick panel over the home screen"></div></div>
   </div>
 </div></section>
 
 <section id="install"><div class="wrap">
   <div class="center"><div class="kicker reveal">Install</div>
   <h2 class="reveal d1">Install it with a <b>USB stick</b></h2>
-  <p class="sec-lead reveal d2">No computer on the projector side, no root, no developer options. About five minutes.</p></div>
+  <p class="sec-lead reveal d2">No computer, no root. About five minutes.</p></div>
   <div class="grid install reveal d2">
-    <div class="card"><h4>1 · Copy into QNYK</h4><p>Get <code>Lanterna.apk</code> from the latest release. On a USB stick, make a folder named exactly <b>QNYK</b> at the top level and copy the APK into it: XGIMI's File Manager only installs APKs from that folder.</p></div>
+    <div class="card"><h4>1 · Copy into QNYK</h4><p>Put the APK in a folder named <b>QNYK</b> at the top of a USB stick. XGIMI only installs from there.</p></div>
     <div class="card"><h4>2 · Plug it in</h4><p>Put the stick in the projector's USB port.</p></div>
-    <div class="card"><h4>3 · Open File Manager</h4><p>Choose <b>全部文件</b> ("All files") if a pop-up appears, or open <b>File Manager</b> (资源管理器) on XGIMI's home screen. Then the USB drive → <b>QNYK</b>.</p></div>
-    <div class="card"><h4>4 · Install</h4><p>Select the APK (green Android icon) and choose <b>Install</b> (安装). If it asks whether File Manager may install apps, allow it (允许).</p></div>
-    <div class="card"><h4>5 · Open Lanterna</h4><p>Find it in XGIMI's app list. The guided setup below does the rest with the remote.</p></div>
-    <div class="card"><h4>Have a computer?</h4><p>If the projector's ADB is already on: <code>adb install Lanterna.apk</code>. Updating works the same way; your settings stay.</p></div>
+    <div class="card"><h4>3 · Open File Manager</h4><p><b>资源管理器</b> → USB drive → <b>QNYK</b>.</p></div>
+    <div class="card"><h4>4 · Install</h4><p>Select the APK → <b>安装</b> (Install). Allow (允许) if asked.</p></div>
+    <div class="card"><h4>5 · Open Lanterna</h4><p>From the app list. Setup does the rest.</p></div>
+    <div class="card"><h4>Have adb?</h4><p><code>adb install Lanterna.apk</code></p></div>
   </div>
   <div class="feat reveal" style="margin:56px 0 0">
     <div class="txt">
       <span class="badge">If a Chinese pop-up appears</span>
       <h3>Choose Lanterna, then 始终</h3>
-      <p>After installing or updating, pressing Home can bring up XGIMI's <b>打开方式</b> ("Open with") pop-up asking which home screen to use.</p>
-      <ul class="dots"><li>Select <b>Lanterna</b> (not 极米桌面, XGIMI's home)</li><li>Then <b>始终</b> ("Always"). 仅此一次 means "just once", 取消 is "cancel"</li><li>The guided setup normally sets this for you; this is only if you're asked</li></ul>
+      <p>If Home asks <b>打开方式</b> ("Open with"), pick Lanterna.</p>
+      <ul class="dots"><li><b>Lanterna</b>, not 极米桌面</li><li>Then <b>始终</b> ("Always")</li></ul>
     </div>
     <div><div class="shot" style="max-width:460px;margin:0 auto"><img decoding="async" src="assets/shots/home-chooser.webp?v=20261211c" alt="XGIMI's Open with pop-up: choose Lanterna, then 始终 (Always)" style="aspect-ratio:auto"></div></div>
   </div>
@@ -521,7 +582,7 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
     <div class="reveal">
       <div class="kicker">Guided setup</div>
       <h2>Set up in <b>about a minute</b></h2>
-      <p class="sec-lead" style="margin-bottom:26px">Install it from a USB stick (APK in a <b>QNYK</b> folder) with XGIMI's own File Manager. After that it's all on the projector, one screen at a time, and OK is always the recommended choice.</p>
+      <p class="sec-lead" style="margin-bottom:26px">All on the projector, one screen at a time. OK is always the right choice.</p>
       <ol class="steps" id="steps">
         <li class="on"><div><b>Welcome</b>What will happen, and that every change can be undone</div></li>
         <li><div><b>The essentials, in one press</b>Permissions, key service, Home button, your apps in English, ticking off live</div></li>
@@ -543,58 +604,32 @@ nav .navbtns{display:flex;gap:8px;align-items:center}
 <section><div class="wrap">
   <div class="center"><div class="kicker reveal">Your call</div>
   <h2 class="reveal d1">Minimal, or <b>the whole thing</b></h2>
-  <p class="sec-lead reveal d2">Lanterna is useful with nothing connected. Each extra is free, optional and typed with the remote or dropped in as a file.</p></div>
+  <p class="sec-lead reveal d2">Useful with nothing connected. Every extra is free and optional.</p></div>
   <div class="modes">
     <div class="mode reveal">
       <h3>Minimal</h3><p>A clean English projector. Nothing to sign in to.</p>
-      <ul><li><i>✓</i>English home with your apps and inputs</li><li><i>✓</i>English over XGIMI's settings</li><li><i>✓</i>Remote remapping and quick panel</li><li><i>✓</i>Offline voice with the optional pack</li><li><i>✓</i>Phone remote, clock, weather, sleep timers</li></ul>
+      <ul><li><i>✓</i>English home with your apps and inputs</li><li><i>✓</i>English over XGIMI's settings</li><li><i>✓</i>Remote remapping and quick panel</li><li><i>✓</i>Offline voice with the optional pack</li></ul>
       <div class="need">Needs: nothing</div>
     </div>
     <div class="mode full reveal d2">
       <h3>The whole thing</h3><p>A media centre that knows what you watch.</p>
-      <ul><li><i>✓</i>Everything in Minimal</li><li><i>✓</i>Continue watching and Up next (Trakt) into Nuvio</li><li><i>✓</i>Trending in your country, search and the picker (TMDB)</li><li><i>✓</i>YouTube subscriptions and recommendations</li><li><i>✓</i>Faster, smarter voice (Groq)</li></ul>
+      <ul><li><i>✓</i>Everything in Minimal</li><li><i>✓</i>Continue watching with next episodes (Trakt) into Nuvio</li><li><i>✓</i>Trending in your country, search and the picker (TMDB)</li><li><i>✓</i>YouTube subscriptions and recommendations</li></ul>
       <div class="need">Needs: free TMDB, Trakt, Groq and Google keys, any you like</div>
     </div>
   </div>
 </div></section>
 
-<section><div class="wrap">
-  <div class="center"><div class="kicker reveal">And more</div><h2 class="reveal d1">The little things <b>add up</b></h2></div>
-  <div class="grid" style="margin-top:44px">
-    <div class="card reveal"><h4>Phone remote, no app</h4><p>Open lanterna.local on your phone: touchpad, a keyboard that types into any app, voice, seek, backup.</p></div>
-    <div class="card reveal d1"><h4>Your apps stay English</h4><p>Pins every app you install to English so XGIMI's region lock can't switch it back, and sets a real local time zone.</p></div>
-    <div class="card reveal d2"><h4>Sleep after this</h4><p>Goes to standby when the episode actually ends, not after a guessed number of minutes.</p></div>
-    <div class="card reveal"><h4>Laser-hours saver</h4><p>Turns the light off when nothing has played for a while; any button brings it back.</p></div>
-    <div class="card reveal d1"><h4>Picture score &amp; 4K patterns</h4><p>Reads the projector's own picture pipeline and scores it, plus true 4K test patterns played as video.</p></div>
-    <div class="card reveal d2"><h4>Get apps, safely</h4><p>SmartTube, TizenTube, Nuvio, Artemis, Nightjar, LeanKeyboard, LocalSend and Obtainium from their official releases, each checked for the developer's signature before Android installs it.</p></div>
-  </div>
-</div></section>
 
-<section><div class="wrap">
-  <div class="center"><div class="kicker reveal">Why Lanterna</div><h2 class="reveal d1">Compared with what you have</h2></div>
-  <div class="reveal d2" style="overflow-x:auto;margin-top:40px">
-  <table class="compare">
-    <tr><th></th><th class="us">Lanterna</th><th>XGIMI China launcher</th><th>Typical Android TV launcher</th></tr>
-    <tr><td>English home screen</td><td class="us">✓</td><td class="n">—</td><td class="y">✓</td></tr>
-    <tr><td>English for XGIMI's own settings</td><td class="us">✓</td><td class="n">—</td><td class="n">—</td></tr>
-    <tr><td>English voice from the remote's mic</td><td class="us">✓ offline too</td><td class="n">Chinese only</td><td class="n">—</td></tr>
-    <tr><td>Open-ended voice: search inside any app</td><td class="us">✓</td><td class="n">—</td><td class="n">—</td></tr>
-    <tr><td>Trakt continue watching into Nuvio</td><td class="us">✓</td><td class="n">—</td><td class="n">rare</td></tr>
-    <tr><td>YouTube rows on Home</td><td class="us">✓</td><td class="n">—</td><td class="n">some</td></tr>
-    <tr><td>Remap remote buttons, press and hold</td><td class="us">✓</td><td class="n">—</td><td class="n">separate app</td></tr>
-    <tr><td>No ads, no account</td><td class="us">✓</td><td class="n">—</td><td class="n">varies</td></tr>
-  </table></div>
-</div></section>
 
 <section><div class="wrap" style="max-width:900px">
   <div class="center"><div class="kicker reveal">Honestly</div><h2 class="reveal d1">What it doesn't do <b>(yet)</b></h2>
-  <p class="sec-lead reveal d2">So you know before you install.</p></div>
+  </div>
   <ul class="honest reveal d2" style="margin:0 auto">
-    <li><b>One projector.</b> Built and tested on the RS 30 Ultra Max with Chinese firmware (Android 14). Other XGIMI models may work in parts; <a href="https://github.com/LanternaTV/lanterna/blob/main/docs/NEW-MODEL.md" rel="noopener">help add yours</a>.</li>
-    <li><b>XGIMI's settings stay Chinese underneath.</b> The English overlay is painted on top and catches up a second or two after each press.</li>
-    <li><b>No app store listing.</b> You install it from a USB stick (APK in a <code>QNYK</code> folder) or adb, and update it the same way.</li>
-    <li><b>Metro has no top bar.</b> Its shortcuts live on its own pages.</li>
-    <li><b>YouTube recommendations use an unofficial sign-in</b> that could stop working.</li>
+    <li><b>Made for the RS 30 Ultra Max</b> (China firmware). RS30 Pro: first support. Others: <a href="https://github.com/LanternaTV/lanterna/blob/main/docs/NEW-MODEL.md" rel="noopener">help add yours</a>.</li>
+    <li><b>The English is drawn on top</b> of XGIMI's menus, a moment after each press.</li>
+    <li><b>No app store.</b> Install and update from a USB stick.</li>
+    
+    <li><b>YouTube recommendations</b> use an unofficial sign-in.</li>
   </ul>
 </div></section>
 
@@ -714,7 +749,7 @@ lb.addEventListener('click', () => lb.classList.remove('on'));
 addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('on'); });
 // Pause looping animations while they're off screen.
 const pio = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('paused', !e.isIntersecting)));
-document.querySelectorAll('.hero, .marquee, .vbox, .remote, .final').forEach(el => pio.observe(el));
+document.querySelectorAll('.hero, .marquee, .vbox, .remote, .final, .bento').forEach(el => pio.observe(el));
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "81847731399a492c958343da76744dae"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

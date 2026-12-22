@@ -182,7 +182,8 @@ class PatternsActivity : Activity() {
         })
         name = Ui.text(c, "", 20f, Color.WHITE, medium = true)
         tip = Ui.text(c, "", 14f, 0xFFD0D0D0.toInt()).apply { setPadding(0, Ui.dp(c, 4), 0, 0); setLineSpacing(0f, 1.15f) }
-        val keys = Ui.text(c, "◀ ▶  pattern   ·   OK  hide text   ·   Back  close", 12f, 0xFF8C8C8C.toInt()).apply { setPadding(0, Ui.dp(c, 8), 0, 0) }
+        val groups = list.map { it.group }.distinct().size
+        val keys = Ui.text(c, "◀ ▶  pattern   ·   " + (if (groups > 1) "▲ ▼  set   ·   " else "") + "OK  hide text   ·   Back  close", 12f, 0xFF8C8C8C.toInt()).apply { setPadding(0, Ui.dp(c, 8), 0, 0) }
         caption = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL; setPadding(Ui.dp(c, 22), Ui.dp(c, 16), Ui.dp(c, 22), Ui.dp(c, 16))
             background = GradientDrawable().apply { cornerRadius = Ui.dp(c, 18).toFloat(); setColor(0xE6101010.toInt()); setStroke(1, 0x26FFFFFF) }
@@ -251,18 +252,48 @@ class PatternsActivity : Activity() {
 
     private fun release() { player?.runCatching { stop(); release() }; player = null }
 
-    private fun go(d: Int) { index = (index + d + list.size) % list.size; label(); play() }
+    /** The label changes at once; the video starts only once you stop on a pattern (holding ◀ ▶ used to restart the
+     *  player on every repeat, on the main thread, which made the remote lag). */
+    private val startPlay = Runnable { play() }
+    private fun go(d: Int) {
+        index = (index + d + list.size) % list.size; label()
+        h.removeCallbacks(startPlay); h.postDelayed(startPlay, 250)
+        peek()
+    }
+
+    /** ▲ ▼: the first pattern of the next / previous set (yours, an AVS set…), when there is more than one set. */
+    private fun jumpGroup(d: Int) {
+        val groups = list.map { it.group }.distinct()
+        if (groups.size < 2) { go(d); return }
+        val g = (groups.indexOf(list[index].group) + d + groups.size) % groups.size
+        go(list.indexOfFirst { it.group == groups[g] } - index)
+    }
+
+    /** Text hidden with OK: show the new pattern's name for a moment, then hide it again. */
+    private var textHidden = false
+    private val hideAgain = Runnable { if (textHidden) caption.animate().alpha(0f).setDuration(160).start() }
+    private fun peek() {
+        if (!textHidden) return
+        caption.animate().cancel(); caption.alpha = 1f
+        h.removeCallbacks(hideAgain); h.postDelayed(hideAgain, 1500)
+    }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
         if (e.action != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e)
         when (e.keyCode) {
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> { go(1); return true }
-            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { go(-1); return true }
-            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> { caption.animate().alpha(if (caption.alpha > 0.5f) 0f else 1f).setDuration(160).start(); return true }
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_MEDIA_NEXT -> { go(1); return true }
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { go(-1); return true }
+            KeyEvent.KEYCODE_DPAD_DOWN -> { if (e.repeatCount == 0) jumpGroup(1); return true }
+            KeyEvent.KEYCODE_DPAD_UP -> { if (e.repeatCount == 0) jumpGroup(-1); return true }
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                if (e.repeatCount > 0) return true // holding OK used to flicker the text
+                textHidden = !textHidden; h.removeCallbacks(hideAgain)
+                caption.animate().alpha(if (textHidden) 0f else 1f).setDuration(160).start(); return true
+            }
         }
         return super.dispatchKeyEvent(e)
     }
 
     override fun onPause() { super.onPause(); if (isFinishing) release() }
-    override fun onDestroy() { release(); super.onDestroy() }
+    override fun onDestroy() { h.removeCallbacks(startPlay); h.removeCallbacks(hideAgain); release(); super.onDestroy() }
 }

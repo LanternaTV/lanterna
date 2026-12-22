@@ -63,7 +63,33 @@ class SetupFlowActivity : Activity() {
         show()
     }
 
-    override fun onResume() { super.onResume(); if (!busy) show() }
+    /** Where you were when another screen opened (Useful apps, Settings, All time zones): focus goes back there. */
+    private var resumeIndex = -1
+    private var zoneAtPause: String? = null
+
+    override fun onPause() {
+        super.onPause()
+        resumeIndex = focusables(col).indexOf(currentFocus)
+        zoneAtPause = Clock.zoneId(this)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (busy) return
+        // A zone picked in "All time zones…" answers this step: move on, as picking one of the pills does.
+        val zoneChanged = zoneAtPause != null && zoneAtPause != Clock.zoneId(this)
+        zoneAtPause = null
+        if (zoneChanged && PAGES[page] == "time") { resumeIndex = -1; go(3); return }
+        val keep = resumeIndex; resumeIndex = -1
+        show(animate = keep < 0)
+        if (keep >= 0) col.post { focusables(col).getOrNull(keep)?.requestFocus() }
+    }
+
+    private fun focusables(v: View, out: MutableList<View> = mutableListOf()): List<View> {
+        if (v.isFocusable && v.visibility == View.VISIBLE) out += v
+        if (v is ViewGroup) for (i in 0 until v.childCount) focusables(v.getChildAt(i), out)
+        return out
+    }
 
     /** "Run guided setup again" while this screen is still open: start from the page that was asked for. */
     override fun onNewIntent(intent: Intent) {
@@ -86,7 +112,7 @@ class SetupFlowActivity : Activity() {
         show()
     }
 
-    private fun show() {
+    private fun show(animate: Boolean = true) {
         col.removeAllViews()
         when (PAGES[page]) {
             "welcome" -> welcome()
@@ -100,8 +126,10 @@ class SetupFlowActivity : Activity() {
         if (page in 1 until PAGES.size - 1) for (i in 1 until PAGES.size - 1) dots.addView(View(this).apply {
             background = GradientDrawable().apply { cornerRadius = dp(4).toFloat(); setColor(if (i == page) accent else 0x33FFFFFF) }
         }, LinearLayout.LayoutParams(dp(if (i == page) 22 else 8), dp(8)).apply { marginStart = dp(4); marginEnd = dp(4) })
-        col.alpha = 0f; col.translationY = dp(12).toFloat()
-        col.animate().alpha(1f).translationY(0f).setDuration(260).start()
+        if (animate) {
+            col.alpha = 0f; col.translationY = dp(12).toFloat()
+            col.animate().alpha(1f).translationY(0f).setDuration(260).start()
+        }
     }
 
     // ------------------------------------------------------------------ pages
@@ -209,8 +237,11 @@ class SetupFlowActivity : Activity() {
         }
         col.addView(grid, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(20) })
         if (!Region.chosen(this)) sub("Trending lists and YouTube follow the country of your time zone. Change it in Settings → Movies & shows.")
-        buttons("All time zones…" to { startActivity(Intent(this, TimeActivity::class.java)) }, "Skip" to { go(3) }, primary = false)
-        grid.post { grid.getChildAt(0)?.requestFocus() }
+        val more = buttons("All time zones…" to { startActivity(Intent(this, TimeActivity::class.java)) }, "Skip" to { go(3) }, primary = false)
+        // Still on China time with no guess from Wi-Fi: the first pill would be an unrelated zone that one OK sets.
+        // Start on "All time zones…" instead.
+        if (now == "Asia/Shanghai" && guess == null) more.post { more.getChildAt(0)?.requestFocus() }
+        else grid.post { grid.getChildAt(0)?.requestFocus() }
     }
 
     private fun look() {

@@ -1682,11 +1682,16 @@ object OptionsMenu {
     private fun versionOf(c: Context, pkg: String) = runCatching { c.packageManager.getPackageInfo(pkg, 0).versionName }.getOrNull()
 
     private fun rename(c: Context, pkg: String, current: String, onChanged: () -> Unit) {
-        val input = EditText(c).apply { setText(current); inputType = InputType.TYPE_CLASS_TEXT; setSelectAllOnFocus(true) }
-        L.Builder(c).setTitle("Rename").setView(input)
+        val input = EditText(c).apply { setText(current); inputType = InputType.TYPE_CLASS_TEXT; setSelectAllOnFocus(true)
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE; setSingleLine() }
+        val d = L.Builder(c).setTitle("Rename").setView(input)
             .setPositiveButton("Save") { _, _ -> Layout.rename(c, pkg, input.text.toString()); onChanged() }
             .setNeutralButton("Reset name") { _, _ -> Layout.rename(c, pkg, null); onChanged() }
             .setNegativeButton("Cancel", null).show()
+        // The keyboard's Done key saves (it used to need ▼ ▶ OK after closing the keyboard).
+        input.setOnEditorActionListener { _, a, _ ->
+            if (a == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) { d.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.performClick(); true } else false
+        }
     }
 
     private fun info(c: Context, pkg: String, label: String) {
@@ -2286,7 +2291,7 @@ class LauncherSettingsActivity : Activity() {
             if (adbOn) pillButton("Turn off") {
                 L.Builder(c).setTitle("Turn ADB off?").setMessage("A computer connected over the network loses its connection.")
                     .setPositiveButton("Turn off") { _, _ -> Ui.toast(c, AdbState.disable(c) ?: "ADB turned off"); rebuildKeep() }
-                    .setNegativeButton("Cancel", null).show()
+                    .setNegativeButton("Cancel", null).show().focusCancel()
             } else null, onClick = null)
         toggle(k, "Keep ADB on afterwards", "Off is safer: this projector's ADB has no password, so while it's on anything on your Wi-Fi can control the projector.",
             Store.prefs(c).getBoolean(Setup.KEEP_ADB, false)) { on ->
@@ -2454,7 +2459,7 @@ class LauncherSettingsActivity : Activity() {
             L.Builder(c).setTitle("Reset Home layout?")
                 .setMessage("Favourites, order, renamed and hidden apps go back to the defaults.")
                 .setPositiveButton("Reset") { _, _ -> Layout.reset(c); Ui.toast(c, "Layout reset"); rebuildKeep() }
-                .setNegativeButton("Cancel", null).show()
+                .setNegativeButton("Cancel", null).show().focusCancel()
         }
         row(k, "Saved Home setup", DefaultSetup.savedAt(c).takeIf { it > 0 }?.let { "Saved " + java.text.SimpleDateFormat("d MMM, HH:mm", java.util.Locale.ENGLISH).format(java.util.Date(it)) +
             " · layout, theme, app rows, remote buttons, motion" } ?: "Not saved yet · save how Home looks now, to come back to later", chevron()) {
@@ -3092,7 +3097,7 @@ class LauncherSettingsActivity : Activity() {
                     L.Builder(c).setTitle("Restore settings?").setMessage("Restores ${Backup.describe(o)}. Settings not in the backup stay as they are.")
                         .setPositiveButton("Restore") { _, _ ->
                             Ui.toast(c, runCatching { "Restored ${Backup.restore(c, o)} settings" }.getOrElse { "That file isn't a Lanterna backup" }); rebuildKeep()
-                        }.setNegativeButton("Cancel", null).show()
+                        }.setNegativeButton("Cancel", null).show().focusCancel()
                 }
             }.start()
         }
@@ -3107,7 +3112,7 @@ class LauncherSettingsActivity : Activity() {
                 L.Builder(c).setTitle("Turn the key service off?")
                     .setMessage("Changed remote buttons, the voice button, the quick panel button and the phone remote stop working until you turn it back on.")
                     .setPositiveButton("Turn off") { _, _ -> Ui.toast(c, A11y.setEnabled(c, false) ?: "Key service off"); rebuildKeep() }
-                    .setNegativeButton("Cancel", null).show()
+                    .setNegativeButton("Cancel", null).show().focusCancel()
             } else pillButton("Turn on") { Ui.toast(c, A11y.setEnabled(c, true) ?: "Key service on"); rebuildKeep() }, onClick = null)
         val china = Clock.zoneId(c) == "Asia/Shanghai"
         row(k, "Time zone", Clock.zoneId(c) + if (china) " · XGIMI's default" else " · XGIMI's default is China time (Asia/Shanghai, automatic)",

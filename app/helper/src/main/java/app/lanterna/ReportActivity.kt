@@ -17,6 +17,8 @@ class ReportActivity : Page() {
     private val PICK = 1
     private var report: String? = null
     private var results: List<String> = emptyList()
+    /** Collecting runs in the background (it reads every app and decoder): the remote stays responsive. */
+    private var working = false
 
     override fun build() {
         title("Save device report")
@@ -24,11 +26,18 @@ class ReportActivity : Page() {
 
         heading("Save the report")
         note("Plug in the USB stick, then press this. No file picker needed.")
-        button("Generate and save to USB + internal") {
-            val text = DeviceReport.build(this).also { report = it }
-            results = saveEverywhere(text)
-            toast("Report generated (${text.length} chars)")
-            refresh()
+        button(if (working) "Working…" else "Generate and save to USB + internal") {
+            if (working) return@button
+            working = true; refresh()
+            val app = applicationContext
+            Discover.io.execute {
+                val text = runCatching { DeviceReport.build(app) }.getOrElse { "Report failed: $it" }
+                val saved = runCatching { saveEverywhere(text) }.getOrElse { listOf("✗ $it") }
+                runOnUiThread {
+                    working = false; report = text; results = saved
+                    if (!isFinishing) { toast("Report generated (${text.length} chars)"); refresh() }
+                }
+            }
         }
 
         if (results.isNotEmpty()) {

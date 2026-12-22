@@ -61,8 +61,8 @@ Things Lanterna does that, as far as we know, no other Android TV launcher does:
 
 | | |
 |---|---|
-| **Talk to it like a person** | Hold the mic button and say what you want: *"continue Jailer"*, *"search TizenTube for cooking"*, *"find jazz in VLC"*, *"sleep after this episode"*. Commands are open-ended, not a fixed list: Lanterna searches inside the app you name, and a language model repairs what the microphone misheard (*"play jailer in new view"* → play *Jailer* in **Nuvio**). Works offline too. |
-| **Continue watching that opens where you left off** | Your Trakt progress sits on Home with the episode and percentage. One press opens that exact episode in **Stremio**, or the show in **Nuvio** with its Resume button ready. When it ends, Lanterna notices, logs it to Trakt and offers a one-press rating. |
+| **Talk to it like a person** | Hold the mic button and say what you want: *"continue Jailer"*, *"search TizenTube for cooking"*, *"find jazz in VLC"*, *"sleep after this episode"*. Commands are open-ended, not a fixed list: Lanterna searches inside the app you name (or the one on screen), and a language model repairs what the microphone misheard (*"play jailer in new view"* → play *Jailer* in **Nuvio**). Works offline too. |
+| **Continue watching that opens where you left off** | Your Trakt progress sits on Home with the episode and percentage, and shows you're partway through appear with their next episode. One press opens that exact episode in **Stremio**, or the show in **Nuvio** with its Resume button ready. When it ends, Lanterna notices, logs it to Trakt and offers a one-press rating. |
 | **What's really playing** | Pause any app and a small card shows the video's resolution, HDR type, codec, real frame rate and audio, next to what the projector does to it (picture mode, motion smoothing, super resolution) — with a one-line tip when a setting works against the film. Also in the quick panel. |
 | **Your Jellyfin server too** | Connect Jellyfin with a 6-digit Quick Connect code (no typing passwords on the remote). Its Continue watching and Next up join the same rows, mixed with Trakt by when you watched, and one press opens the title in the Jellyfin app with its Resume button ready. Works with or without Trakt. |
 | **And Plex, free** | Connect Plex with a plex.tv/link code: no Plex Pass, no Trakt VIP. Your server's On Deck joins the same rows, and a press opens the title's page in the Plex app, where Watch Now lists your server first. |
@@ -71,7 +71,8 @@ Things Lanterna does that, as far as we know, no other Android TV launcher does:
 | **Walks XGIMI's own menu for you** | Pick a setting in English and Lanterna opens XGIMI Settings and moves the cursor to exactly that row, by looking at the screen: it screenshots the menu, finds the cursor, reads the Chinese with on-device OCR and presses ▲ ▼. It never changes a value. |
 | **Live English over Chinese menus** | An optional overlay paints colour-matched English over XGIMI's Chinese settings after every key press: labels, values, tooltips, even device names mixed with Chinese. |
 | **Remaps the remote** | Every button the firmware delivers can do something else, on a short press and on a hold: apps, HDMI inputs, any XGIMI page, media keys, Lanterna screens. |
-| **Phone remote with no app** | Open `lanterna.local` on your phone: D-pad or touchpad, a keyboard that types into any app, voice, seek, backup and restore. |
+| **Phone remote with no app** | Open `lanterna.local` on your phone: D-pad or touchpad, a keyboard that types into any app, voice, seek, backup and restore. Or install the optional Android app for a touchpad with hold-to-speed-up seeking and controls in the notification shade. |
+| **Downloads that get through** | If the projector can't reach GitHub, Lanterna looks the address up another way, fetches the voice pack from a mirror and apps from IzzyOnDroid, or installs them from a USB stick, checking every file either way. |
 | **Self-healing** | If a layout fails, Home falls back to a simpler one, then to a safe screen. A bug in key handling lets the key through instead of locking the remote. |
 
 And the projector-nerd extras: a **picture score** read from the projector's own registers, **true 4K test patterns**
@@ -136,8 +137,8 @@ time Home opens and deletes it.
   (the original glowing look with a "Jump back in" banner, now in the Lanterna accent). Optional **Liquid Glass** style: frosted glass
   panels and tiles. The accent colour (lantern red by default) is yours to pick.
 - **Top bar**: English settings (projector icon), voice, quick menu and settings buttons, top right, on every layout except Metro.
-- **Rows**: Continue watching (Trakt, with episode, % and progress), Your apps, YouTube continue watching /
-  subscriptions / recommended, Up next, Trending in *your country* (movies and shows made there; set in Settings → Movies & shows → Country, follows your time zone until you pick one, or Off), Trending movies and shows.
+- **Rows**: Continue watching (Trakt, with episode, % and progress, plus the next episode of shows you're partway
+  through), Your apps, YouTube continue watching / subscriptions / recommended, Trending in *your country* (movies and shows made there; set in Settings → Movies & shows → Country, follows your time zone until you pick one, or Off), Trending movies and shows.
 - **Spotlight** follows the focused card with TMDB's best text-free backdrop and English title logo.
 - **Clock and weather**: 24- or 12-hour, any time zone, optional weather and sunrise/sunset (Open-Meteo).
 - **Your apps**: favourites with move, rename, hide, app info and uninstall (user apps only). Apps you install later
@@ -158,6 +159,9 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 - **Volume · Brightness · Sleep** in one row (OK on volume to adjust with ◀ ▶; brightness opens XGIMI's control;
   sleep picks 30–120 min or *after this*).
 - **Tabs**: sound, picture, inputs, connect, system — moving onto a tab shows it.
+- **3D**: Off, Top-bottom or Side-by-side for the video that's playing (XGIMI's own switch; it turns off when the
+  video stops).
+- Stays open when a tile opens one of XGIMI's pop-ups (Bluetooth, Wi-Fi, sound output), and remembers its tab.
 - Two looks: flat Metro, or frosted glass for every other layout.
 
 ### English for XGIMI's settings
@@ -172,7 +176,9 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 - **Walk to the row**: choose any row and Lanterna opens XGIMI Settings from its main menu and puts the cursor on it
   (OCR + ▲ ▼ only). Sub-pages keep working because it arrives the same way you would.
 - **Live English overlay** (optional, on by default): colour-matched English painted over XGIMI's Chinese settings,
-  updated after each key press. About 430 phrases, with tolerance for OCR misreads.
+  updated after each key press. About 740 phrases, with tolerance for OCR misreads and look-alike characters. The
+  English matches the size of the original, long lines wrap inside their row, and badges and device names stay as
+  they are, with only the Chinese replaced.
 - **English in your apps**: pins every app you install to English, so the region lock can't switch them back.
 - **System language and time zone**: English UI where the firmware allows, and a real local time zone instead of
   China time — both reversible. On China firmware the system language itself stays Chinese (the firmware switches it
@@ -188,7 +194,9 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
   picture-in-picture full screen / close; Back, Home, Recents, Notifications, Power menu; or block the button.
 - Defaults: left app button → SmartTube, right app button → Nuvio, SHORTCUT → quick panel, hold SHORTCUT →
   brightness or iris.
-- **Button tester** shows the code of every button. **Pause** turns all mappings off without deleting them.
+- **Button tester** shows every button by name. **Pause** turns all mappings off without deleting them.
+- **Knows your remote**: buttons show by name for the projector's own remote, and on one Lanterna doesn't know yet
+  you can **name a button** yourself. The button you're setting up never does its normal job meanwhile.
 - Built-in fixes: push-to-talk on the voice button without the key repeating into the app underneath; Back opens
   Artemis' own menu during game streaming; the first press wakes the picture when it's off.
 
@@ -198,6 +206,8 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 - **Smarter understanding** (online): a language model rewrites misheard commands and titles into ones that work.
 - **Mic choice**: the remote's mic or the projector's own.
 - When a search box is open, speech types into it.
+- **Searches the app you're in**: "search Dune" inside Nuvio searches Nuvio; inside TizenTube or SmartTube it
+  searches there. A bare title works too if the remote clipped "search".
 - See [all voice commands](#voice-commands).
 
 ### Movies & shows
@@ -220,6 +230,9 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 - Every download is checked before Android's installer sees it: GitHub's published SHA-256, the package name, and
   the developer's signing certificate (pinned in the app). Android still asks you to confirm each install.
 - It shows what's installed and when an update is out. For automatic updates, install Obtainium.
+- **Behind a blocked network**: if GitHub can't be looked up, Lanterna asks a public DNS service (Cloudflare or
+  Google), falls back to the developer-signed copy on IzzyOnDroid, or installs an APK you put on a USB stick or in
+  Download, still checking the signature. If a download fails it says why and offers **Try again**.
 
 ### YouTube
 
@@ -243,8 +256,14 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
   Pairs with the same 6-digit code.
 
 ### Picture and projector tools
+
+<p align="center"><img src="docs/assets/shots/picture-check.webp" alt="Picture check: a score with findings and fixes" width="640"></p>
+
 - **Picture check**: a 0–100 score with findings and fixes, for a dark or a bright room.
-- **Test patterns**: alignment grid, focus, 4K pixel detail, sharpness, overscan — plus any videos you add.
+- **Test patterns**: alignment grid, focus, 4K pixel detail, sharpness, overscan, grey steps, colour bars, HDR10 and
+  Dolby Vision test clips — plus any videos you add.
+- **Dolby Vision setup**: works out the screen size and gain to enter in XGIMI's Dolby Vision settings from your
+  picture's size, your screen and the iris, and shows how to check it on the test clips.
 - **Remove keystone** (digital only, asks first; the lens motors are never moved).
 - **Power-on source**, **ADB on/off**, **device report**, **backup and restore**, **apps that may install updates**.
 
@@ -303,8 +322,9 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 
 ## What it doesn't do (yet)
 
-- **One projector.** Built and tested on the RS 30 Ultra Max with Chinese firmware (Android 14). Other XGIMI models may
-  work in parts. Own a different one? [Here's how to help add it](docs/NEW-MODEL.md).
+- **Mostly one projector.** Built and tested on the RS 30 Ultra Max with Chinese firmware (Android 14). The RS30 Pro
+  Flagship has first support from an owner's report; other XGIMI models may work in parts. Own a different one?
+  [Here's how to help add it](docs/NEW-MODEL.md).
 - **XGIMI's settings stay Chinese underneath.** The English overlay is painted on top and catches up a second or two
   after each press.
 - **No app store listing.** You install it from a USB stick (APK in a `QNYK` folder) or adb, and update it the same way.
@@ -313,7 +333,8 @@ Opens over whatever is playing (Menu key on Home, the remote's SHORTCUT key by d
 
 ## Safety and undo
 Lanterna only uses standard Android mechanisms and XGIMI's own pages:
-- It **never** disables or uninstalls XGIMI system apps, never writes picture settings (it opens XGIMI's own controls),
+- It **never** disables or uninstalls XGIMI system apps, never writes picture settings (it opens XGIMI's own controls;
+  the one exception is the quick panel's 3D switch, which uses XGIMI's own call and resets when the video stops),
   never moves the lens, zoom or focus motors, never writes the power-on source, never remaps the arrows or OK, and
   never flashes, roots or touches system partitions.
 - Every change it makes — default Home, key service, per-app English, system language, time zone, ADB, keyboard,

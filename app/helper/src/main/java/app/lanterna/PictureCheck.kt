@@ -279,7 +279,7 @@ class PictureCheckActivity : Activity() {
         if (it.fix != null && it.level != PictureCheck.Level.GOOD) card.addView(Ui.text(c, "OK → ${it.fixLabel ?: "Fix"}", 12f, LABEL, medium = true).apply { setPadding(dp(19), dp(8), 0, 0) })
         val focusable = it.fix != null && it.level != PictureCheck.Level.GOOD
         val v = Ui.focusFrame(c, card, 14, scale = 1.02f, innerOff = Ui.rounded(c, TILE, 14), innerOn = Ui.rounded(c, TILE_ON, 14),
-            id = "pc:${it.title}", ringColor = Color.WHITE, ringDp = 2) { if (focusable) fix(it.fix!!) else L.toast(c, it.value, Toast.LENGTH_SHORT).show() }
+            id = "pc:${it.title}", ringColor = Color.WHITE, ringDp = 2) { if (focusable) fix(it.fix!!) } // no fix: OK does nothing (a toast only repeated the card)
         body.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(4) })
     }
 
